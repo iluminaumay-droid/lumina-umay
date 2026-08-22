@@ -61,39 +61,46 @@
 ## Code Layout
 ```
 c:/LUMINAPROJECT/
+├── api/
+│   └── index.ts                    # Vercel serverless entry (bootstraps app + DB + hydration)
 ├── src/
 │   ├── server/
-│   │   ├── index.ts                # Express application entry point
-│   │   ├── config.ts               # Environment and pricing configuration
+│   │   ├── index.ts                # Express application entry point (standalone run)
+│   │   ├── app.ts                  # Express app factory (routes, middleware, static)
+│   │   ├── config.ts               # Environment configuration (secrets via env only)
 │   │   ├── db/
 │   │   │   ├── schema.sql          # SQLite table definitions
 │   │   │   ├── database.ts         # Better-SQLite3 connection & WAL setup
-│   │   │   └── seed.ts             # Default slot seeding script
+│   │   │   ├── seed.ts             # Fallback slot seeding script
+│   │   │   └── supabase.ts         # Cloud mirror: write-through sync + cold-start hydration
 │   │   ├── routes/
-│   │   │   ├── slots.routes.ts     # Slot query and lock routes
-│   │   │   ├── checkout.routes.ts  # Preference creation & status routes
-│   │   │   └── webhook.routes.ts   # Mercado Pago webhook verification
+│   │   │   ├── slots.routes.ts     # Slot query/lock/release (refreshes availability first)
+│   │   │   ├── checkout.routes.ts  # Preference creation & order status routes
+│   │   │   └── webhook.routes.ts   # Mercado Pago webhook verification & fulfillment
 │   │   ├── services/
 │   │   │   ├── slot.service.ts     # Atomic soft-locking & TTL sweeper
+│   │   │   ├── availability.service.ts  # Calendar-driven slot derivation (buffer-aware)
+│   │   │   ├── google-calendar.service.ts # FreeBusy reads + appointment event creation
 │   │   │   ├── mercadopago.service.ts # MP SDK & payment verification
-│   │   │   └── email.service.ts    # Nodemailer/Resend/Mock dispatcher
+│   │   │   └── email.service.ts    # SMTP/Resend/Mock/Console dispatcher
 │   │   └── templates/
 │   │       ├── claudia-notification.html
 │   │       └── customer-confirmation.html
 │   └── client/
 │       ├── index.html              # Main HTML entry with Cormorant Garamond / Jost
-│       ├── styles/
-│       │   ├── tokens.css          # Design tokens (--teal, --gold, --cream)
-│       │   └── main.css            # Mobile-first app shell & accordion styles
-│       └── js/
-│           ├── app.js              # State management & dynamic tier switching
-│           ├── slots.js            # Live slot calendar picker & hold timer
-│           ├── faq.js              # Interactive Spanish FAQ accordion
-│           └── checkout.js         # Form validation & MP redirect handler
+│       ├── styles.css              # Mobile-first app shell, tokens & accordion styles
+│       ├── app.js                  # State management, tier forms, slot picker, FAQ
+│       └── images/                 # Brand imagery (logo, hero, Claudia portrait)
 ├── tests/
 │   ├── e2e/                        # Opaque-box E2E test suite (Tiers 1-4)
 │   ├── unit/                       # Unit tests for services & validators
 │   └── adversarial/                # Tier 5 stress & concurrency tests
+├── scripts/
+│   └── google-auth-setup.mjs       # One-time Google OAuth refresh-token setup
+├── demo-email.ts                   # Console preview of both email templates
+├── SETUP-TOMORROW.md               # Go-live checklist (MP, Calendar, Vercel)
+├── vercel.json                     # Vercel build/rewrite config
+├── render.yaml                     # Alternative single-process deployment config
 ├── package.json
 ├── tsconfig.json
 ├── .env.example

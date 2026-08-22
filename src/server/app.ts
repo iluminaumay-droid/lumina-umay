@@ -43,6 +43,13 @@ export function createApp(): Express {
     path.join(process.cwd(), 'dist', 'client'),
   ];
   const clientPath = candidateClientPaths.find((p) => fs.existsSync(p)) || path.join(process.cwd(), 'src', 'client');
+
+  // Legacy alias: very old cached clients may still request /style.css
+  // (singular). Serve the canonical stylesheet instead of the SPA shell.
+  app.get('/style.css', (_req: Request, res: Response) => {
+    res.sendFile(path.join(clientPath, 'styles.css'));
+  });
+
   app.use(express.static(clientPath));
 
   // Health check endpoints
