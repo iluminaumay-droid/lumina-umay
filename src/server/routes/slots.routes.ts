@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { SlotService } from '../services/slot.service.js';
+import { AvailabilityService } from '../services/availability.service.js';
 import { SlotError } from '../types/slot.types.js';
 import { SlotIdParamSchema, ReleaseSlotBodySchema, GetSlotsQuerySchema } from '../validators/slot.validator.js';
 
@@ -8,9 +9,11 @@ export const slotsRouter = Router();
 /**
  * GET /api/slots
  * Returns all currently available upcoming slots (auto-sweeping expired locks).
+ * Refreshes bookable availability from Claudia's calendar first (TTL-cached).
  */
 slotsRouter.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    await AvailabilityService.ensureUpcomingSlots();
     const query = GetSlotsQuerySchema.parse(req.query);
     const filter = query.date || query.from;
     const slots = SlotService.getAvailableSlots(filter);
@@ -30,6 +33,8 @@ slotsRouter.get('/', async (req: Request, res: Response, next: NextFunction) => 
  */
 slotsRouter.post('/:id/lock', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    // Materialize candidates first so freshly-opened calendar windows are lockable.
+    await AvailabilityService.ensureUpcomingSlots();
     const params = SlotIdParamSchema.parse(req.params);
     const lockResult = SlotService.acquireSoftLock(params.id);
 
