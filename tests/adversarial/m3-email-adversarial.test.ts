@@ -206,16 +206,51 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
         EmailService.clearCapturedEmails();
         const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-        const fetchMock = vi.fn().mockResolvedValue({
-          ok: false,
-          status: code,
-          text: async () => JSON.stringify({ statusCode: code, message: error }),
-        });
+        // Save/restore explicitly: vi.restoreAllMocks() does NOT undo raw
+        // global assignments, which would poison fetch for later suites.
+        const originalFetch = global.fetch;
+
+        try {
+          const fetchMock = vi.fn().mockResolvedValue({
+            ok: false,
+            status: code,
+            text: async () => JSON.stringify({ statusCode: code, message: error }),
+          });
+          global.fetch = fetchMock as any;
+
+          const resendConfig: AppConfig = {
+            ...config,
+            resendApiKey: 're_dummy_test_key',
+          };
+
+          const provider = new ResendEmailProvider(resendConfig);
+          const result = await provider.sendEmail(payload);
+
+          expect(result.success).toBe(false);
+          expect(result.fallbackUsed).toBe(true);
+          expect(result.error).toContain(error);
+          expect(errorSpy).toHaveBeenCalled();
+
+          const captured = EmailService.getCapturedEmails();
+          expect(captured.length).toBe(1);
+          expect(captured[0].provider).toBe('resend-api-error-fallback');
+        } finally {
+          global.fetch = originalFetch;
+        }
+      }
+    });
+
+    it('1.8 ResendProvider: handles fetch network abort / DNS resolution failure', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const originalFetch = global.fetch;
+
+      try {
+        const fetchMock = vi.fn().mockRejectedValue(new TypeError('fetch failed: getaddrinfo ENOTFOUND api.resend.com'));
         global.fetch = fetchMock as any;
 
         const resendConfig: AppConfig = {
           ...config,
-          resendApiKey: 're_dummy_test_key',
+          resendApiKey: 're_valid_looking_key',
         };
 
         const provider = new ResendEmailProvider(resendConfig);
@@ -223,52 +258,40 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
 
         expect(result.success).toBe(false);
         expect(result.fallbackUsed).toBe(true);
-        expect(result.error).toContain(error);
+        expect(result.error).toContain('ENOTFOUND');
         expect(errorSpy).toHaveBeenCalled();
 
         const captured = EmailService.getCapturedEmails();
         expect(captured.length).toBe(1);
-        expect(captured[0].provider).toBe('resend-api-error-fallback');
+        expect(captured[0].provider).toBe('resend-network-error-fallback');
+      } finally {
+        global.fetch = originalFetch;
       }
-    });
-
-    it('1.8 ResendProvider: handles fetch network abort / DNS resolution failure', async () => {
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const fetchMock = vi.fn().mockRejectedValue(new TypeError('fetch failed: getaddrinfo ENOTFOUND api.resend.com'));
-      global.fetch = fetchMock as any;
-
-      const resendConfig: AppConfig = {
-        ...config,
-        resendApiKey: 're_valid_looking_key',
-      };
-
-      const provider = new ResendEmailProvider(resendConfig);
-      const result = await provider.sendEmail(payload);
-
-      expect(result.success).toBe(false);
-      expect(result.fallbackUsed).toBe(true);
-      expect(result.error).toContain('ENOTFOUND');
-      expect(errorSpy).toHaveBeenCalled();
-
-      const captured = EmailService.getCapturedEmails();
-      expect(captured.length).toBe(1);
-      expect(captured[0].provider).toBe('resend-network-error-fallback');
     });
 
     it('1.9 EmailService.getProvider: properly selects provider based on config and case insensitivity', () => {
       EmailService.resetProvider();
 
-      // Test default mock
-      const defaultProvider = EmailService.getProvider();
-      expect(defaultProvider.name).toBe('mock');
+      // Pin the configured provider so ambient .env values (e.g. EMAIL_PROVIDER=smtp)
+      // cannot make this test environment-dependent.
+      const originalProvider = config.emailProvider;
+      try {
+        (config as { emailProvider: string }).emailProvider = 'mock';
 
-      // Test custom provider override
-      const customMock: any = { name: 'mock', sendEmail: vi.fn() };
-      EmailService.setProvider(customMock);
-      expect(EmailService.getProvider()).toBe(customMock);
+        // Test default mock
+        const defaultProvider = EmailService.getProvider();
+        expect(defaultProvider.name).toBe('mock');
 
-      EmailService.resetProvider();
-      expect(EmailService.getProvider().name).toBe('mock');
+        // Test custom provider override
+        const customMock: any = { name: 'mock', sendEmail: vi.fn() };
+        EmailService.setProvider(customMock);
+        expect(EmailService.getProvider()).toBe(customMock);
+
+        EmailService.resetProvider();
+        expect(EmailService.getProvider().name).toBe('mock');
+      } finally {
+        (config as { emailProvider: string }).emailProvider = originalProvider;
+      }
     });
   });
 
