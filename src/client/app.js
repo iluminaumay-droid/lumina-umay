@@ -486,7 +486,7 @@ function startOrderPolling(orderId) {
       clearInterval(state.pollTimer);
       if (statePolling) {
         statePolling.innerHTML = `
-          <div class="modal-icon-badge">⏳</div>
+          <div class="modal-icon-badge" aria-hidden="true">✦</div>
           <h2 class="modal-title">Pago en Proceso</h2>
           <p class="modal-description">Tu comprobante está siendo procesado por Mercado Pago. Te notificaremos a tu correo en cuanto se complete la confirmación.</p>
           <button type="button" class="btn-modal-close" id="btn-polling-timeout-back">Volver al Inicio</button>
@@ -531,6 +531,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Back Buttons
   document.getElementById('btn-back-lectura')?.addEventListener('click', () => navigateTo('screen-inicio'));
   document.getElementById('btn-back-sesion')?.addEventListener('click', () => navigateTo('screen-inicio'));
+
+  // Cross-screen CTAs (FAQ banner on Inicio, booking CTA on Sobre Claudia)
+  document.getElementById('btn-goto-faq')?.addEventListener('click', () => navigateTo('screen-sobre'));
+  document.getElementById('btn-about-lectura')?.addEventListener('click', () => navigateTo('screen-lectura'));
 
   // Tier Selector Segments
   document.querySelectorAll('.tier-segment-btn').forEach(btn => {

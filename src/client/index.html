@@ -2,19 +2,20 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#081414">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f7f2e8">
   <meta name="description" content="Lumina Umay — Lecturas de tarot terapéutico y claridad espiritual personalizadas por Claudia. Respuesta garantizada en 24 horas y sesiones en vivo.">
   <title>Lumina Umay — Lecturas de Tarot &amp; Claridad Espiritual</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23081414'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%234bbfbf'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
-  
-  <!-- Modern Typography: Cormorant Garamond & Jost -->
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f7f2e8'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%2322302b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+
+  <!-- Typography: Cormorant Garamond (Editorial Display) & Jost (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
+
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
 <div class="site-shell">
 
   <!-- ═════════════════════════════════════════════════════════════
-       DESKTOP TOP NAVIGATION BAR (SLEEK GLASSMORPHIC)
+       DESKTOP TOP NAVIGATION BAR
   ═════════════════════════════════════════════════════════════ -->
   <header class="desktop-navbar" role="banner">
     <div class="nav-inner">
@@ -40,13 +41,6 @@
         <button class="nav-item" id="d-nav-sesion">Sesión en Vivo</button>
         <button class="nav-item" id="d-nav-sobre">Sobre Claudia &amp; FAQ</button>
       </nav>
-
-      <div class="nav-actions">
-        <a href="tel:+528701713372" class="phone-action-btn" aria-label="Llamar o contactar al +52 870 171 3372">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1zM19 12h2c0-4.97-4.03-9-9-9v2c3.87 0 7 3.13 7 7zm-4 0h2c0-2.76-2.24-5-5-5v2c1.66 0 3 1.34 3 3z"/></svg>
-          <span>+52 870 171 3372</span>
-        </a>
-      </div>
     </div>
   </header>
 
@@ -57,24 +51,35 @@
 
     <!-- ══ SCREEN 1: INICIO (HOME / SANCTUARY) ══ -->
     <section id="screen-inicio" class="screen active" aria-labelledby="hero-main-title">
-      
-      <!-- HERO SHOWCASE -->
+
+      <!-- HERO — ASYMMETRIC EDITORIAL -->
       <div class="hero-section">
         <div class="hero-container">
-          
-          <!-- Left / Mobile Main: Content -->
+
+          <!-- Engraved celestial line-art (decorative) -->
+          <svg class="hero-crescent" viewBox="0 0 380 380" fill="none" aria-hidden="true">
+            <circle cx="190" cy="190" r="152" stroke="currentColor" stroke-width="1" stroke-dasharray="2 8"/>
+            <path d="M252 78a112 112 0 1 0 52 148 90 90 0 0 1-52-148z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M108 118l4.5 13.5L126 136l-13.5 4.5L108 154l-4.5-13.5L90 136l13.5-4.5z" fill="currentColor"/>
+            <path d="M296 262l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="currentColor"/>
+            <circle cx="92" cy="238" r="2.5" fill="currentColor"/>
+            <circle cx="300" cy="130" r="2" fill="currentColor"/>
+          </svg>
+
           <div class="hero-content">
             <div class="hero-pill">
               <span class="pill-sparkle" aria-hidden="true">✦</span>
               <span>Tarot Terapéutico &amp; Guía Espiritual</span>
             </div>
-            
+
             <h1 class="hero-main-title" id="hero-main-title">Lumina Umay</h1>
             <p class="hero-subtitle">Claridad, Introspección y Paz para tu Camino</p>
-            
+
             <p class="hero-description">
               Respuestas profundas y personalizadas para disipar dudas en el amor, trabajo y decisiones de vida. Consulta con Claudia de forma privada y en sintonía con tu energía.
             </p>
+
+            <div class="hero-rule" aria-hidden="true">✦</div>
 
             <div class="hero-cta-group">
               <button type="button" class="btn-primary-hero" id="btn-hero-lectura">
@@ -89,30 +94,18 @@
             <!-- Trust Features Row -->
             <div class="hero-trust-bar">
               <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">⏳</span>
+                <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
                 <span>Entrega en 24 Horas</span>
               </div>
-              <div class="trust-dot" aria-hidden="true">•</div>
+              <div class="trust-dot" aria-hidden="true">✦</div>
               <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">🔒</span>
+                <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                 <span>Pago 100% Seguro</span>
               </div>
-              <div class="trust-dot" aria-hidden="true">•</div>
+              <div class="trust-dot" aria-hidden="true">✦</div>
               <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">✨</span>
+                <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span>
                 <span>100% Confidencial</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Tarot Card Showcase Frame -->
-          <div class="hero-visual">
-            <div class="card-frame">
-              <div class="card-glow" aria-hidden="true"></div>
-              <img class="card-artwork" src="/images/hero.jpg" alt="Lumina Umay La Emperatriz Tarot" width="480" height="676">
-              <div class="card-caption">
-                <span class="card-tag">Arquetipo Regente</span>
-                <span class="card-name">III • The Empress</span>
               </div>
             </div>
           </div>
@@ -129,15 +122,16 @@
         </div>
 
         <div class="services-grid">
-          
+
           <!-- Service Card 1: Lectura de Tarot -->
           <article class="service-box" id="btn-goto-lectura" tabindex="0" role="button" aria-label="Lectura de Tarot desde $150 MXN">
-            <div class="service-box-glow" aria-hidden="true"></div>
             <div class="service-header">
-              <div class="service-icon-wrap" aria-hidden="true">🔮</div>
+              <div class="service-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><path d="M12 7l3.2 5L12 17l-3.2-5z"/></svg>
+              </div>
               <span class="service-badge">Respuesta en 24h</span>
             </div>
-            
+
             <h3 class="service-title">Lecturas de Tarot</h3>
             <p class="service-summary">
               Tirada personalizada a distancia enviada en audio/texto detallado a tu correo dentro de las próximas 24 horas.
@@ -163,12 +157,13 @@
 
           <!-- Service Card 2: Sesión por Llamada -->
           <article class="service-box service-box-featured" id="btn-goto-sesion" tabindex="0" role="button" aria-label="Sesión por Llamada $450 MXN">
-            <div class="service-box-glow" aria-hidden="true"></div>
             <div class="service-header">
-              <div class="service-icon-wrap" aria-hidden="true">🌙</div>
+              <div class="service-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4z"/></svg>
+              </div>
               <span class="service-badge badge-gold">En Vivo • 45 Minutos</span>
             </div>
-            
+
             <h3 class="service-title">Sesión por Llamada</h3>
             <p class="service-summary">
               45 minutos en vivo 1 a 1 con Claudia. Tirada completa, preguntas y respuestas directas con orientación en tiempo real.
@@ -194,16 +189,16 @@
 
         </div>
 
-        <!-- Direct Contact Banner -->
+        <!-- Questions Banner → routes to FAQ -->
         <div class="support-card">
-          <div class="support-icon-circle" aria-hidden="true">💬</div>
           <div class="support-details">
-            <span class="support-title">¿Tienes preguntas antes o después de agendar?</span>
-            <p class="support-subtitle">Claudia y su equipo te atienden con gusto por llamada o mensaje:</p>
+            <span class="support-title">¿Tienes preguntas antes de agendar?</span>
+            <p class="support-subtitle">Encuentra tiempos de entrega, procesos de pago y respuestas a las dudas más frecuentes.</p>
           </div>
-          <a href="tel:+528701713372" class="support-tel-btn">
-            <span>+52 870 171 3372</span>
-          </a>
+          <button type="button" class="support-faq-btn" id="btn-goto-faq">
+            <span>Ver Preguntas Frecuentes</span>
+            <span class="action-arrow" aria-hidden="true">›</span>
+          </button>
         </div>
 
         <!-- Spiritual blessing quote -->
@@ -218,16 +213,18 @@
     <!-- ══ SCREEN 2: LECTURA (ASYNC 1, 3, 5 CARTAS) ══ -->
     <section id="screen-lectura" class="screen" aria-labelledby="lectura-main-title">
       <div class="form-wrapper">
-        
+
         <button class="back-link-btn" id="btn-back-lectura" type="button" aria-label="Volver al inicio">
           <span aria-hidden="true">‹</span>
           <span>Volver al Inicio</span>
         </button>
 
         <div class="form-card">
-          
+
           <div class="form-header-box">
-            <div class="form-icon-emblem" aria-hidden="true">🔮</div>
+            <div class="form-icon-emblem" aria-hidden="true">
+              <svg viewBox="0 0 96 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="4" y1="12" x2="34" y2="12" stroke-dasharray="1 4"/><path d="M48 4l2.8 5.2L56 12l-5.2 2.8L48 20l-2.8-5.2L40 12l5.2-2.8z" fill="currentColor" stroke="none"/><line x1="62" y1="12" x2="92" y2="12" stroke-dasharray="1 4"/></svg>
+            </div>
             <h2 class="form-main-title" id="lectura-main-title">Lectura de Tarot</h2>
             <p class="form-intro-desc">
               Selecciona la modalidad de tu tirada y completa los datos de tu consulta. Tu lectura será realizada con absoluta dedicación y enviada a tu correo dentro de 24 horas.
@@ -267,9 +264,9 @@
           <form id="booking-form" class="clean-form">
             <!-- Hidden Tier Indicator for tests/form state -->
             <input type="hidden" name="tier_id" id="tier_id_input" value="1_carta">
-            
+
             <div class="form-fields-grid">
-              
+
               <!-- Full Name -->
               <div class="input-field-wrap">
                 <label for="customer_name" class="input-label">
@@ -292,7 +289,7 @@
                 <label for="customer_phone" class="input-label">
                   Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
                 </label>
-                <input type="tel" id="customer_phone" name="customer_phone" class="text-input" placeholder="Ej. +52 870 171 3372" autocomplete="tel">
+                <input type="tel" id="customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
               </div>
 
               <!-- Birthdate -->
@@ -352,9 +349,9 @@
               <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </button>
 
-            <!-- Support Note -->
+            <!-- Reassurance Note -->
             <div class="form-contact-footer">
-              <span>¿Dudas con tu orden? Contáctanos directamente: <a href="tel:+528701713372">+52 870 171 3372</a></span>
+              <span>Tu pago se procesa de forma cifrada a través de Mercado Pago.</span>
             </div>
 
           </form>
@@ -366,16 +363,18 @@
     <!-- ══ SCREEN 3: SESIÓN POR LLAMADA (LIVE CALL $450) ══ -->
     <section id="screen-sesion" class="screen" aria-labelledby="sesion-main-title">
       <div class="form-wrapper">
-        
+
         <button class="back-link-btn" id="btn-back-sesion" type="button" aria-label="Volver al inicio">
           <span aria-hidden="true">‹</span>
           <span>Volver al Inicio</span>
         </button>
 
         <div class="form-card">
-          
+
           <div class="form-header-box">
-            <div class="form-icon-emblem" aria-hidden="true">🌙</div>
+            <div class="form-icon-emblem" aria-hidden="true">
+              <svg viewBox="0 0 96 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="4" y1="12" x2="34" y2="12" stroke-dasharray="1 4"/><path d="M54.5 5A11.5 11.5 0 0 1 41.5 18 11.5 11.5 0 1 0 54.5 5z" fill="currentColor" stroke="none"/><line x1="62" y1="12" x2="92" y2="12" stroke-dasharray="1 4"/></svg>
+            </div>
             <h2 class="form-main-title" id="sesion-main-title">Sesión por Llamada</h2>
             <p class="form-intro-desc">
               45 minutos en vivo 1 a 1 con Claudia. Elige tu fecha y hora en el calendario interactivo.
@@ -386,13 +385,13 @@
           <!-- CALL BOOKING FORM -->
           <form id="form-llamada" class="clean-form">
             <div class="form-fields-grid">
-              
+
               <!-- Slot Picker Section -->
               <div class="input-field-wrap span-full" id="slot-picker-section">
                 <label class="input-label">
                   Elige Fecha &amp; Horario Disponible <span class="req-star">*</span>
                 </label>
-                
+
                 <div class="slots-box" id="slots-container">
                   <div class="slots-loading" id="slots-loading-indicator">
                     <span class="spinner-dot" aria-hidden="true"></span>
@@ -402,9 +401,9 @@
                 </div>
 
                 <input type="hidden" id="selected_slot_id" name="slot_id" required>
-                
+
                 <div id="slot-lock-banner" class="slot-lock-banner hidden">
-                  <span>⏱ Horario apartado por 15 minutos mientras completas tu pago.</span>
+                  <span>Horario apartado por 15 minutos mientras completas tu pago.</span>
                 </div>
               </div>
 
@@ -430,7 +429,7 @@
                 <label for="call_customer_phone" class="input-label">
                   Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
                 </label>
-                <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" placeholder="Ej. +52 870 171 3372" autocomplete="tel">
+                <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
               </div>
 
               <!-- Customer Birthdate -->
@@ -472,9 +471,9 @@
               <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </button>
 
-            <!-- Support Note -->
+            <!-- Reassurance Note -->
             <div class="form-contact-footer">
-              <span>¿Necesitas reprogramar o tienes dudas? Teléfono / WhatsApp: <a href="tel:+528701713372">+52 870 171 3372</a></span>
+              <span>Los datos de conexión llegarán a tu correo una vez confirmado el pago.</span>
             </div>
 
           </form>
@@ -486,12 +485,11 @@
     <!-- ══ SCREEN 4: SOBRE CLAUDIA & FAQ ══ -->
     <section id="screen-sobre" class="screen" aria-labelledby="sobre-claudia-title">
       <div class="about-container">
-        
+
         <!-- ABOUT PROFILE CARD -->
         <div class="profile-card">
           <div class="profile-artwork-frame">
             <img class="profile-img" src="/images/claudia.jpg" alt="Claudia Tarotista &amp; Guía Espiritual" width="480" height="676">
-            <div class="profile-gradient-mask" aria-hidden="true"></div>
           </div>
 
           <div class="profile-info-body">
@@ -507,17 +505,17 @@
               "El tarot no predice un destino inamovible: es un espejo sagrado que revela las energías presentes para que tomes las mejores decisiones desde el amor y la consciencia."
             </blockquote>
 
-            <!-- Direct Contact Card -->
+            <!-- Booking CTA Card -->
             <div class="claudia-direct-card">
               <div class="claudia-direct-info">
-                <span class="direct-badge">Atención Directa</span>
-                <span class="direct-title">Contacto &amp; Acompañamiento Personal</span>
-                <p class="direct-desc">Para dudas antes de tu compra, seguimiento de tu orden o reprogramaciones:</p>
+                <span class="direct-badge">Atención Personal</span>
+                <span class="direct-title">Reserva tu Consulta con Claudia</span>
+                <p class="direct-desc">Elige tu lectura o agenda tu sesión en vivo. Para seguimiento de tu orden o reprogramaciones, responde el correo de confirmación.</p>
               </div>
-              <a href="tel:+528701713372" class="btn-direct-contact">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>
-                <span>Llamar / Mensaje Directo (+52 870 171 3372)</span>
-              </a>
+              <button type="button" class="btn-direct-contact" id="btn-about-lectura">
+                <span>Ver Lecturas Disponibles</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -526,12 +524,12 @@
         <div class="faq-card-section" id="faq-accordion">
           <div class="faq-heading-box">
             <span class="faq-eyebrow">Dudas Habituales</span>
-            <h3 class="faq-section-title">✦ Preguntas Frecuentes</h3>
+            <h3 class="faq-section-title">Preguntas Frecuentes</h3>
             <p class="faq-section-subtitle">Todo lo que necesitas saber sobre el proceso, pagos y tiempos de entrega.</p>
           </div>
-          
+
           <div class="faq-items-list">
-            
+
             <!-- Q1 -->
             <div class="faq-item" id="faq-item-1">
               <button class="faq-trigger" type="button" aria-expanded="false">
@@ -561,7 +559,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Si surge algún imprevisto, puedes reprogramar tu sesión avisando con al menos <strong>4 horas de anticipación</strong> respondiendo a tu correo o enviando un mensaje directo a WhatsApp o teléfono al <strong>+52 870 171 3372</strong>.</p>
+                <p>Si surge algún imprevisto, puedes reprogramar tu sesión avisando con al menos <strong>4 horas de anticipación</strong> respondiendo al correo de confirmación de tu reserva.</p>
               </div>
             </div>
 
@@ -583,7 +581,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Si necesitas corregir o agregar información, puedes responder a tu correo o escribirnos al teléfono (<strong>+52 870 171 3372</strong>) dentro de las primeras <strong>2 horas</strong> tras realizar tu pago.</p>
+                <p>Si necesitas corregir o agregar información, responde al correo de confirmación dentro de las primeras <strong>2 horas</strong> tras realizar tu pago y con gusto lo ajustamos.</p>
               </div>
             </div>
 
@@ -615,7 +613,7 @@
         <!-- SITE FOOTER -->
         <footer class="site-footer">
           <p class="footer-blessing">Con luz, gratitud y bendiciones — Claudia</p>
-          <p class="footer-contact">Atención al cliente: <a href="tel:+528701713372" class="footer-tel-link">+52 870 171 3372</a></p>
+          <p class="footer-contact">Todas las consultas se agendan en línea con confirmación por correo.</p>
           <p class="footer-copy">© 2026 Lumina Umay. Todos los derechos reservados.</p>
         </footer>
 
@@ -625,7 +623,7 @@
   </main>
 
   <!-- ═════════════════════════════════════════════════════════════
-       MOBILE BOTTOM TAB BAR (iOS / APP STYLE)
+       MOBILE BOTTOM TAB BAR
   ═════════════════════════════════════════════════════════════ -->
   <nav class="mobile-tabbar" role="navigation" aria-label="Navegación móvil">
     <button class="tab-btn active" id="nav-inicio" type="button">
@@ -651,7 +649,7 @@
   ═════════════════════════════════════════════════════════════ -->
   <div class="modal-backdrop hidden" id="confirmation-modal" role="dialog" aria-modal="true">
     <div class="modal-dialog">
-      
+
       <!-- Polling State -->
       <div class="modal-state" id="confirmation-polling">
         <div class="spinner-loader" aria-hidden="true"></div>
@@ -661,15 +659,17 @@
 
       <!-- Success: Async Reading -->
       <div class="modal-state hidden" id="confirmation-success-async">
-        <div class="modal-icon-badge">✨</div>
+        <div class="modal-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"/><path d="M19 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" stroke-width="1"/></svg>
+        </div>
         <h2 class="modal-title">¡Pago Confirmado con Éxito!</h2>
         <p class="modal-order-number">Orden: <strong id="async-order-id">#ORD-XXXX</strong></p>
-        
+
         <div class="modal-receipt-box">
           <p class="receipt-highlight"><strong>Garantía de Entrega en 24 Horas</strong></p>
           <p id="async-turnaround-text">Claudia revisará tu consulta con total dedicación. Tu lectura será enviada directamente a tu correo (<span id="async-customer-email">tu correo</span>) dentro de las próximas 24 horas.</p>
           <div class="receipt-support-line">
-            <span>Dudas con tu orden: Teléfono / WhatsApp <a href="tel:+528701713372">+52 870 171 3372</a></span>
+            <span>Dudas con tu orden: responde directamente a tu correo de confirmación.</span>
           </div>
         </div>
 
@@ -678,16 +678,18 @@
 
       <!-- Success: Live Call -->
       <div class="modal-state hidden" id="confirmation-success-call">
-        <div class="modal-icon-badge">📞</div>
+        <div class="modal-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><path d="M9 15.5l2 2 4-4.5"/></svg>
+        </div>
         <h2 class="modal-title">¡Cita Confirmada!</h2>
         <p class="modal-order-number">Orden: <strong id="call-order-id">#ORD-XXXX</strong></p>
-        
+
         <div class="modal-receipt-box">
           <p class="receipt-highlight"><strong>Tu Sesión en Vivo con Claudia</strong></p>
           <p>Fecha: <strong id="call-slot-date">-</strong></p>
           <p>Horario: <strong id="call-slot-time">-</strong> (Hora CDMX)</p>
           <div class="receipt-support-line">
-            <span>Para cualquier ajuste: Teléfono / WhatsApp <a href="tel:+528701713372">+52 870 171 3372</a></span>
+            <span>El enlace y los datos de conexión llegarán a tu correo. Para cualquier ajuste, responde a ese correo.</span>
           </div>
         </div>
 
@@ -696,11 +698,13 @@
 
       <!-- Overbooked / Rescheduling -->
       <div class="modal-state hidden" id="confirmation-overbooked">
-        <div class="modal-icon-badge">⚠️</div>
+        <div class="modal-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4.5"/><circle cx="12" cy="15.8" r="0.4" fill="currentColor"/></svg>
+        </div>
         <h2 class="modal-title">Pago Recibido — Reprogramación Requerida</h2>
         <div class="modal-receipt-box">
           <p>Tu pago fue recibido, pero el horario seleccionado expiró justo antes del pago.</p>
-          <p>Claudia se pondrá en contacto contigo de inmediato a tu correo o por teléfono (+52 870 171 3372) para acordar un horario preferencial.</p>
+          <p>Claudia se pondrá en contacto contigo de inmediato a tu correo registrado para acordar un horario preferencial.</p>
         </div>
         <button type="button" class="btn-modal-close" id="btn-close-modal-overbooked">Volver al Inicio</button>
       </div>
