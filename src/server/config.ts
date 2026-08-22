@@ -24,7 +24,47 @@ export interface AppConfig {
   smtpPass: string;
   supabaseUrl: string;
   supabaseServiceKey: string;
+  // Availability engine
+  availabilityEnabled: boolean;
+  slotTemplatesCdmx: string[];
+  slotDurationMinutes: number;
+  slotBufferMinutes: number;
+  minLeadTimeMinutes: number;
+  workdaysIso: number[];
+  availabilityDaysAhead: number;
+  availabilityCacheTtlSeconds: number;
 }
+
+/**
+ * Parses "HH:MM,HH:MM,..." slot start-time templates (CDMX local time).
+ */
+function parseSlotTemplates(raw: string | undefined): string[] {
+  const defaults = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+  if (!raw || !raw.trim()) return defaults;
+  const parsed = raw
+    .split(',')
+    .map((t) => t.trim())
+    .filter((t) => /^\d{1,2}:\d{2}$/.test(t));
+  return parsed.length > 0 ? parsed : defaults;
+}
+
+/**
+ * Parses "1,2,3" ISO weekday numbers (0=Sunday .. 6=Saturday).
+ */
+function parseWorkdays(raw: string | undefined): number[] {
+  if (!raw || !raw.trim()) return [1, 2, 3, 4, 5]; // Monday-Friday default
+  const parsed = raw
+    .split(',')
+    .map((d) => parseInt(d.trim(), 10))
+    .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  return parsed.length > 0 ? parsed : [1, 2, 3, 4, 5];
+}
+
+/**
+ * Unit tests manage the slots table themselves, so the availability engine's
+ * background reconciliation must stay off in test runs.
+ */
+const isTestRun = process.env.NODE_ENV === 'test';
 
 export const config: AppConfig = {
   port: parseInt(process.env.PORT || '3000', 10),
@@ -43,7 +83,16 @@ export const config: AppConfig = {
   smtpSecure: process.env.SMTP_SECURE === 'true' || parseInt(process.env.SMTP_PORT || '587', 10) === 465,
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
-  supabaseUrl: process.env.SUPABASE_URL || 'https://goqtztjhvtvwsegvpszq.supabase.co',
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvcXR6dGpodnR2d3NlZ3Zwc3pxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NzEwOTgyNywiZXhwIjoyMTAyNjg1ODI3fQ.ZM-wu_AnasY5D_cpl_ifUmOM0H8vCo9nXo_1nLf7B8c',
+  // SECURITY: credentials are only ever read from the environment — never hardcoded.
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '',
+  // Availability engine (see services/availability.service.ts)
+  availabilityEnabled: !isTestRun && process.env.AVAILABILITY_ENGINE !== 'off',
+  slotTemplatesCdmx: parseSlotTemplates(process.env.SLOT_TEMPLATES),
+  slotDurationMinutes: parseInt(process.env.SLOT_DURATION_MINUTES || '45', 10),
+  slotBufferMinutes: parseInt(process.env.SLOT_BUFFER_MINUTES || '10', 10),
+  minLeadTimeMinutes: parseInt(process.env.MIN_LEAD_TIME_MINUTES || '120', 10),
+  workdaysIso: parseWorkdays(process.env.WORKDAYS),
+  availabilityDaysAhead: parseInt(process.env.AVAILABILITY_DAYS_AHEAD || '21', 10),
+  availabilityCacheTtlSeconds: parseInt(process.env.AVAILABILITY_CACHE_TTL_SECONDS || '60', 10),
 };
-
