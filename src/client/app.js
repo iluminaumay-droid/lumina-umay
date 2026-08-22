@@ -65,7 +65,8 @@ function navigateTo(screenId) {
   if (target) {
     target.classList.add('active');
     state.activeScreen = screenId;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }
 
   // Update Navbar & Mobile Tabbar Active States
@@ -174,10 +175,11 @@ function renderSlots(slots) {
 
   grid.innerHTML = '';
   slots.forEach(slot => {
-    const chip = document.createElement('div');
+    const chip = document.createElement('button');
+    chip.type = 'button';
     chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''}`;
     chip.id = `slot-chip-${slot.id}`;
-    chip.tabIndex = 0;
+    chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
 
     // CDMX formatting
     const slotDate = new Date(slot.start_time);
@@ -235,9 +237,15 @@ async function handleSlotSelect(slotId) {
     if (inputSlotId) inputSlotId.value = slotId;
 
     // Update UI chips
-    document.querySelectorAll('.slot-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.slot-chip').forEach(c => {
+      c.classList.remove('selected');
+      c.setAttribute('aria-pressed', 'false');
+    });
     const chip = document.getElementById(`slot-chip-${slotId}`);
-    if (chip) chip.classList.add('selected');
+    if (chip) {
+      chip.classList.add('selected');
+      chip.setAttribute('aria-pressed', 'true');
+    }
 
     // Show Lock Banner
     const banner = document.getElementById('slot-lock-banner');
@@ -550,6 +558,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-close-modal-async')?.addEventListener('click', closeModalAndGoHome);
   document.getElementById('btn-close-modal-call')?.addEventListener('click', closeModalAndGoHome);
   document.getElementById('btn-close-modal-overbooked')?.addEventListener('click', closeModalAndGoHome);
+
+  // Keyboard activation for role="button" elements (brand link, service cards)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest('[role="button"]');
+    if (!el || el.tagName === 'BUTTON' || el.tagName === 'A') return;
+    e.preventDefault();
+    el.click();
+  });
 
   // Check URL params for order redirect
   checkForRedirectOrder();
