@@ -36,22 +36,32 @@ use `--gold`, never `--gold-ornament`. Wine marks everything "live/en vivo".
 
 ## 2. Typography
 
-- Display: **Cormorant Garamond** (500–600 weights) — hero, titles, prices.
-- UI: **Jost** — controls, body, labels.
+- Display serif: **Libre Caslon Text** (400 / 700 + italics) — hero, titles,
+  prices, quotes. It ships ONLY weights 400 and 700: never declare 500/600 on
+  serif text (browsers synthesize fake bold). Large display sizes use 400;
+  smaller titles use 700.
+- UI sans: **Archivo** (300–700) — controls, body, labels, buttons.
+- Chosen deliberately against the AI-default pairings (Cormorant Garamond,
+  Playfair Display, Jost/Poppins): Caslon carries antique-print DNA that fits
+  the parchment identity without reading as generated.
 - Hero title `clamp(46…82px)` uppercase, tracked; section titles `clamp(30…46px)`;
   `text-wrap: balance` on headings; `tabular-nums` on all prices/times.
-- Subtitle & blessing are italic Cormorant in solid `--gold` (no gradient text).
+- Subtitle & blessing are italic Caslon in solid `--gold` (no gradient text).
 
 ## 3. Surface & Structure
 
-- One layer per section: cards sit directly on paper — no card-in-card.
-- Cards: `--paper-raised`, hairline border `rgba(34,48,43,.14)`, radius lg 20,
-  single soft warm shadow (`--shadow-card`). Featured service card: wine-tinted
-  border + wine price.
+- One layer per section: content sits directly on paper — no card-in-card.
+- Services render as an editorial **index list** — full-width rows separated by
+  hairlines (menu style), not a card grid. The live-session row carries wine
+  accents (price + action link).
+- Cards where cards remain (forms, FAQ, profile): `--paper-raised`, hairline
+  border `rgba(34,48,43,.14)`, radius lg 20, single soft warm shadow.
+- Desktop nav is plain tracked-out text links with an animated gold underline;
+  no pill container, no filled active pill.
 - Asymmetric hero: left-aligned text block max-width 680px; large engraved
   crescent line-art (dashed orbit + diamond stars) floats right at ≥1260px.
 - Page texture: 3% monochrome grain + a faint gold wash at top edge.
-- Radii: sm 8 · md 14 · lg 20 · pill reserved for nav & badges.
+- Radii: sm 8 · md 14 · lg 20 · pill reserved for badges only.
 
 ## 4. Motion
 

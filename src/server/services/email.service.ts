@@ -431,9 +431,9 @@ export class EmailService {
     if (templateName === 'claudia-notification') {
       return `<!DOCTYPE html>
 <html>
-<body style="font-family: sans-serif; background-color: #fbf8f2; color: #1f2937; padding: 20px;">
-  <div style="max-width: 600px; margin: auto; background: white; border: 1px solid #d4af37; padding: 20px; border-radius: 8px;">
-    <h1 style="color: #0d2b2a; border-bottom: 2px solid #d4af37; padding-bottom: 10px;">LUMINA UMAY — Nueva Consulta Pagada</h1>
+<body style="font-family: sans-serif; background-color: #f7f2e8; color: #1f2937; padding: 20px;">
+  <div style="max-width: 600px; margin: auto; background: white; border: 1px solid #8a6a14; padding: 20px; border-radius: 8px;">
+    <h1 style="color: #22302b; border-bottom: 2px solid #8a6a14; padding-bottom: 10px;">LUMINA UMAY — Nueva Consulta Pagada</h1>
     <p><strong>Orden:</strong> {{order_id}}</p>
     <p><strong>Pago MP:</strong> {{mp_payment_id}}</p>
     <p><strong>Fecha:</strong> {{date}}</p>
@@ -453,7 +453,7 @@ export class EmailService {
     <p><strong>Fecha:</strong> {{slot_date}}</p>
     <p><strong>Horario:</strong> {{slot_time_start}} - {{slot_time_end}} hrs (CDMX)</p>
     {{else}}
-    <p style="background: #f0f7f6; padding: 10px; border-left: 4px solid #0d2b2a;"><strong>SLA:</strong> Entrega requerida en un plazo máximo de 24 horas.</p>
+    <p style="background: #efe8d8; padding: 10px; border-left: 4px solid #22302b;"><strong>SLA:</strong> Entrega requerida en un plazo máximo de 24 horas.</p>
     {{/if}}
   </div>
 </body>
@@ -462,9 +462,9 @@ export class EmailService {
 
     return `<!DOCTYPE html>
 <html>
-<body style="font-family: sans-serif; background-color: #fbf8f2; color: #1f2937; padding: 20px;">
-  <div style="max-width: 600px; margin: auto; background: white; border: 1px solid #d4af37; padding: 20px; border-radius: 8px;">
-    <h1 style="color: #0d2b2a; border-bottom: 2px solid #d4af37; padding-bottom: 10px;">LUMINA UMAY — Confirmación de Consulta</h1>
+<body style="font-family: sans-serif; background-color: #f7f2e8; color: #1f2937; padding: 20px;">
+  <div style="max-width: 600px; margin: auto; background: white; border: 1px solid #8a6a14; padding: 20px; border-radius: 8px;">
+    <h1 style="color: #22302b; border-bottom: 2px solid #8a6a14; padding-bottom: 10px;">LUMINA UMAY — Confirmación de Consulta</h1>
     <h2>¡Hola {{customer_name}}!</h2>
     <p>Hemos recibido tu pago con éxito.</p>
     {{#if is_call}}

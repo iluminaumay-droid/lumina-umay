@@ -5,8 +5,9 @@ Google-Calendar-driven availability, and automated Spanish email notifications.
 
 - **Backend**: Node.js + Express + TypeScript, SQLite (WAL) with soft-lock
   concurrency, HMAC-verified webhooks, Supabase cloud mirror for serverless.
-- **Frontend**: vanilla JS/CSS app (`src/client`) with brand tokens
-  (teal `#0d2b2a`, gold `#d4af37`, cream `#fbf8f2`), Cormorant Garamond + Jost.
+- **Frontend**: vanilla JS/CSS app (`src/client`) with the Ivory Sanctuary
+  brand (ivory `#f7f2e8`, ink green `#22302b`, gold `#8a6a14`), Libre Caslon
+  Text + Archivo. See `DESIGN.md`.
 
 ## Quick start
 

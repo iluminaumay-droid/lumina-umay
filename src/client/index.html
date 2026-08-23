@@ -11,10 +11,10 @@
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f7f2e8'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%2322302b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 
-  <!-- Typography: Cormorant Garamond (Editorial Display) & Jost (UI) -->
+  <!-- Typography: Libre Caslon Text (Editorial Serif) & Archivo (Grotesque UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -79,8 +79,6 @@
               Respuestas profundas y personalizadas para disipar dudas en el amor, trabajo y decisiones de vida. Consulta con Claudia de forma privada y en sintonía con tu energía.
             </p>
 
-            <div class="hero-rule" aria-hidden="true">✦</div>
-
             <div class="hero-cta-group">
               <button type="button" class="btn-primary-hero" id="btn-hero-lectura">
                 <span>Elegir mi Lectura</span>
@@ -121,69 +119,60 @@
           <p class="section-desc">Selecciona la opción que mejor se adapte a tu duda o momento actual.</p>
         </div>
 
-        <div class="services-grid">
+        <!-- SERVICES — EDITORIAL INDEX LIST -->
+        <div class="services-list">
 
-          <!-- Service Card 1: Lectura de Tarot -->
-          <article class="service-box" id="btn-goto-lectura" tabindex="0" role="button" aria-label="Lectura de Tarot desde $150 MXN">
-            <div class="service-header">
-              <div class="service-icon-wrap" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><path d="M12 7l3.2 5L12 17l-3.2-5z"/></svg>
-              </div>
-              <span class="service-badge">Respuesta en 24h</span>
+          <!-- Row 1: Lecturas de Tarot -->
+          <article class="service-row" id="btn-goto-lectura" tabindex="0" role="button" aria-label="Lecturas de Tarot desde $150 MXN">
+            <div class="service-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><path d="M12 7l3.2 5L12 17l-3.2-5z"/></svg>
             </div>
 
-            <h3 class="service-title">Lecturas de Tarot</h3>
-            <p class="service-summary">
-              Tirada personalizada a distancia enviada en audio/texto detallado a tu correo dentro de las próximas 24 horas.
-            </p>
+            <div class="service-body">
+              <h3 class="service-title">Lecturas de Tarot</h3>
+              <p class="service-summary">
+                Tirada personalizada a distancia enviada en audio/texto detallado a tu correo dentro de las próximas 24 horas.
+              </p>
+              <ul class="service-features">
+                <li><span>✦</span> 1 Carta ($150 MXN) — Respuesta puntual</li>
+                <li><span>✦</span> 3 Cartas ($350 MXN) — Pasado, presente y consejo</li>
+                <li><span>✦</span> 5 Cartas ($500 MXN) — Análisis profundo y desenlace</li>
+              </ul>
+            </div>
 
-            <ul class="service-features">
-              <li><span>✦</span> 1 Carta ($150 MXN) — Respuesta puntual</li>
-              <li><span>✦</span> 3 Cartas ($350 MXN) — Pasado, presente y consejo</li>
-              <li><span>✦</span> 5 Cartas ($500 MXN) — Análisis profundo y desenlace</li>
-            </ul>
-
-            <div class="service-footer">
+            <div class="service-end">
               <div class="service-pricing">
                 <span class="price-label">Inversión</span>
-                <span class="price-value">Desde $150 MXN</span>
+                <span class="price-value">Desde $150</span>
               </div>
-              <div class="service-action-pill">
-                <span>Elegir Tirada</span>
-                <span class="action-arrow" aria-hidden="true">›</span>
-              </div>
+              <span class="service-action-pill"><span>Elegir Tirada</span> <span class="action-arrow" aria-hidden="true">›</span></span>
             </div>
           </article>
 
-          <!-- Service Card 2: Sesión por Llamada -->
-          <article class="service-box service-box-featured" id="btn-goto-sesion" tabindex="0" role="button" aria-label="Sesión por Llamada $450 MXN">
-            <div class="service-header">
-              <div class="service-icon-wrap" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4z"/></svg>
-              </div>
-              <span class="service-badge badge-gold">En Vivo • 45 Minutos</span>
+          <!-- Row 2: Sesión por Llamada -->
+          <article class="service-row service-row-featured" id="btn-goto-sesion" tabindex="0" role="button" aria-label="Sesión por Llamada a $450 MXN">
+            <div class="service-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4z"/></svg>
             </div>
 
-            <h3 class="service-title">Sesión por Llamada</h3>
-            <p class="service-summary">
-              45 minutos en vivo 1 a 1 con Claudia. Tirada completa, preguntas y respuestas directas con orientación en tiempo real.
-            </p>
+            <div class="service-body">
+              <h3 class="service-title">Sesión por Llamada</h3>
+              <p class="service-summary">
+                45 minutos en vivo 1 a 1 con Claudia. Tirada completa, preguntas y respuestas directas con orientación en tiempo real.
+              </p>
+              <ul class="service-features">
+                <li><span>✦</span> Diálogo fluido y privado en tiempo real</li>
+                <li><span>✦</span> Preguntas ilimitadas durante los 45 minutos</li>
+                <li><span>✦</span> Elige tu horario disponible en el calendario</li>
+              </ul>
+            </div>
 
-            <ul class="service-features">
-              <li><span>✦</span> Diálogo fluido y privado en tiempo real</li>
-              <li><span>✦</span> Preguntas ilimitadas durante los 45 minutos</li>
-              <li><span>✦</span> Elige tu horario disponible en el calendario</li>
-            </ul>
-
-            <div class="service-footer">
+            <div class="service-end">
               <div class="service-pricing">
                 <span class="price-label">Inversión</span>
-                <span class="price-value">$450 MXN</span>
+                <span class="price-value">$450</span>
               </div>
-              <div class="service-action-pill pill-gold">
-                <span>Agendar Horario</span>
-                <span class="action-arrow" aria-hidden="true">›</span>
-              </div>
+              <span class="service-action-pill pill-gold"><span>Agendar Horario</span> <span class="action-arrow" aria-hidden="true">›</span></span>
             </div>
           </article>
 

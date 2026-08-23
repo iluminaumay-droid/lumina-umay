@@ -6,24 +6,24 @@
   <title>Nueva Consulta Pagada — Lumina Umay</title>
   <style>
     :root {
-      --teal: #0d2b2a;
-      --teal-deep: #081d1c;
-      --gold: #d4af37;
+      --teal: #22302b;
+      --teal-deep: #182420;
+      --gold: #8a6a14;
       --gold-light: #e8c85a;
-      --cream: #fbf8f2;
+      --cream: #f7f2e8;
       --text-dark: #1f2937;
     }
     body {
       margin: 0;
       padding: 0;
-      background-color: #fbf8f2;
-      font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f7f2e8;
+      font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #1f2937;
       line-height: 1.6;
     }
     .wrapper {
       width: 100%;
-      background-color: #fbf8f2;
+      background-color: #f7f2e8;
       padding: 30px 15px;
       box-sizing: border-box;
     }
@@ -33,28 +33,28 @@
       background-color: #ffffff;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(13, 43, 42, 0.08);
+      box-shadow: 0 4px 20px rgba(34, 48, 43, 0.10);
       border: 1px solid #eedec3;
     }
     .header {
-      background: linear-gradient(135deg, #0d2b2a 0%, #081d1c 100%);
+      background: #22302b;
       padding: 36px 24px 28px;
       text-align: center;
-      border-bottom: 3px solid #d4af37;
+      border-bottom: 3px solid #8a6a14;
     }
     .header-logo {
-      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-family: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
       font-size: 28px;
       font-weight: 700;
       letter-spacing: 4px;
-      color: #d4af37;
+      color: #8a6a14;
       text-transform: uppercase;
       margin: 0 0 6px 0;
     }
     .header-subtitle {
       font-size: 14px;
       letter-spacing: 2px;
-      color: #fbf8f2;
+      color: #f7f2e8;
       text-transform: uppercase;
       margin: 0;
       opacity: 0.9;
@@ -63,8 +63,8 @@
       padding: 32px 28px;
     }
     .order-badge-box {
-      background-color: #fbf8f2;
-      border: 1px dashed #d4af37;
+      background-color: #f7f2e8;
+      border: 1px dashed #8a6a14;
       border-radius: 8px;
       padding: 16px 20px;
       margin-bottom: 28px;
@@ -86,7 +86,7 @@
     .order-meta-value {
       display: table-cell;
       font-size: 13px;
-      color: #0d2b2a;
+      color: #22302b;
       font-weight: 600;
       text-align: right;
       padding: 4px 0 4px 8px;
@@ -99,10 +99,10 @@
       margin-bottom: 20px;
     }
     .section-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: 'Libre Caslon Text', Georgia, serif;
       font-size: 20px;
       font-weight: 600;
-      color: #0d2b2a;
+      color: #22302b;
       margin: 0 0 14px 0;
       padding-bottom: 8px;
       border-bottom: 1px solid #eedec3;
@@ -130,30 +130,30 @@
       word-break: break-word;
     }
     .highlight-box {
-      background-color: #fbf8f2;
-      border-left: 4px solid #d4af37;
+      background-color: #f7f2e8;
+      border-left: 4px solid #8a6a14;
       padding: 14px 18px;
       border-radius: 0 8px 8px 0;
       margin-top: 14px;
     }
     .call-box {
-      background: linear-gradient(135deg, rgba(13, 43, 42, 0.05) 0%, rgba(212, 175, 55, 0.1) 100%);
-      border: 1px solid #d4af37;
+      background: #f7f2e8;
+      border: 1px solid #8a6a14;
       border-radius: 8px;
       padding: 18px 20px;
       margin-top: 20px;
     }
     .sla-banner {
-      background-color: #f0f7f6;
-      border-left: 4px solid #0d2b2a;
+      background-color: #efe8d8;
+      border-left: 4px solid #22302b;
       padding: 14px 18px;
       border-radius: 0 8px 8px 0;
       margin-top: 20px;
       font-size: 14px;
-      color: #0d2b2a;
+      color: #22302b;
     }
     .footer {
-      background-color: #fbf8f2;
+      background-color: #f7f2e8;
       border-top: 1px solid #eedec3;
       padding: 24px;
       text-align: center;
@@ -161,10 +161,10 @@
       color: #78716c;
     }
     .footer-brand {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: 'Libre Caslon Text', Georgia, serif;
       font-size: 16px;
       font-weight: 600;
-      color: #0d2b2a;
+      color: #22302b;
       margin-bottom: 4px;
     }
   </style>
@@ -259,7 +259,7 @@
         <!-- CALL OR ASYNC SLA -->
         {{#if is_call}}
         <div class="call-box">
-          <div class="section-title" style="color: #0d2b2a; border-bottom-color: #d4af37;">Horario de Llamada Reservado</div>
+          <div class="section-title" style="color: #22302b; border-bottom-color: #8a6a14;">Horario de Llamada Reservado</div>
           <div class="field-row">
             <div class="field-label">Fecha de la Sesión</div>
             <div class="field-value"><strong>{{slot_date}}</strong></div>

@@ -2,7 +2,7 @@
 
 ## Architecture
 - **Backend**: Node.js + Express + TypeScript with SQLite (`better-sqlite3` in WAL mode) for atomic transaction support, slot soft-locking with TTL, Mercado Pago SDK/REST integration, HMAC SHA-256 webhook validation, and pluggable email notification engine (Nodemailer/Resend/Mock Logger).
-- **Frontend**: Mobile-first responsive web application preserving exact brand tokens (`--teal: #0d2b2a`, `--teal-deep: #081d1c`, `--gold: #d4af37`, `--cream: #fbf8f2`), Cormorant Garamond headings, Jost body font, dynamic form validation per tier, real-time slot calendar picker, interactive Mexican Spanish FAQ accordion (replacing WhatsApp CTA), and tailored post-payment confirmation views.
+- **Frontend**: Mobile-first responsive web application following the "Ivory Sanctuary" design system in `DESIGN.md` (ivory paper `#f7f2e8`, ink green `#22302b`, antique gold `#8a6a14`, oxblood `#6d2f28`; Libre Caslon Text display serif, Archivo UI sans), dynamic form validation per tier, real-time slot calendar picker, interactive Mexican Spanish FAQ accordion, and tailored post-payment confirmation views.
 - **Security & Integrity Model**: Zero-trust client redirects. Order fulfillment and slot permanence are exclusively executed upon server-side webhook verification of `payment.status === 'approved'`. Concurrency locks prevent race conditions and double-booking.
 
 ## Feature Inventory
@@ -21,7 +21,7 @@
 | 11 | Claudia Order Notification Email | Comprehensive HTML/text email with full client, tier, question, and slot context | M3 | Original Request R4 |
 | 12 | Customer Confirmation Email | Email receipt with 24h async turnaround SLA or confirmed call appointment details | M3 | Spec v2 § Required flow |
 | 13 | Multi-Provider Dispatcher | Pluggable email provider supporting SMTP, Resend, and Mock/Console Logger | M3 | Spec v2 § Context |
-| 14 | Design Tokens & Mobile Shell | CSS variables (`--teal`, `--gold`, etc.), Cormorant Garamond/Jost, mobile container | M4 | Original Request R5 |
+| 14 | Design Tokens & Mobile Shell | CSS variables (`--paper`, `--ink`, etc.), Libre Caslon Text/Archivo, mobile container | M4 | Original Request R5 (superseded by DESIGN.md v3) |
 | 15 | Dynamic Tier Forms | Client form rendering specific required/optional fields for 1, 3, 5 cartas and calls | M4 | Spec v2 § Product menu |
 | 16 | Category Dropdown & Validation | Mexican Spanish form validation (`Amor`, `Trabajo/Dinero`, `Familia`, `Otro`, DOB, Question) | M4 | Original Request R1 |
 | 17 | Interactive Slot Calendar UI | Real-time date/slot picker with instant soft-lock reservation feedback | M4 | Original Request R2 |
