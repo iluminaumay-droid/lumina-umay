@@ -76,6 +76,13 @@ use `--gold`, never `--gold-ornament`. Wine marks everything "live/en vivo".
 - `:focus-visible`: 2px solid ink ring, 3px offset, on every button/link/role=button.
 - Inputs: ink border focus + `0 0 0 3px rgba(34,48,43,.12)` ring.
 - Hover = lift/border-deepen, never color-only. Active = scale(.98).
+- Mobile feel (non-negotiable): form controls ≥16px so iOS never
+  auto-zooms into a field; no nested scroll traps (`overscroll-behavior:
+  contain`, slot grid unclamped on phones); tab bar honors
+  `env(safe-area-inset-bottom)` (requires `viewport-fit=cover`);
+  brand-tinted `-webkit-tap-highlight-color`; `100dvh` shells.
+- The brand mark is `src/client/images/logo.svg` (ivory medallion · gold
+  orbit · ink crescent cradling a star) — never reintroduce raster logos.
 
 ## 6. Accessibility Invariants
 

@@ -1643,3 +1643,60 @@ a:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* ═════════════════════════════════════════════════════════════
+   V3.2 · MOBILE FEEL
+   Fixes for iOS input auto-zoom, nested scroll traps, dynamic
+   viewport height, safe-area insets, and tap feedback.
+═════════════════════════════════════════════════════════════ */
+
+/* Dynamic viewport height (URL-bar-safe shells on iOS) */
+@supports (height: 100dvh) {
+  html, body { min-height: 100dvh; }
+}
+
+/* Intentional, brand-tinted tap highlight instead of the OS default */
+* {
+  -webkit-tap-highlight-color: rgba(34, 48, 43, 0.08);
+}
+
+/* Scroll chaining never leaks out of contained areas */
+.slots-box,
+.modal-backdrop {
+  overscroll-behavior: contain;
+}
+
+/* Home-indicator-aware tab bar (viewport-fit=cover required in HTML) */
+.mobile-tabbar {
+  padding-bottom: max(env(safe-area-inset-bottom), 6px);
+}
+
+@media (max-width: 740px) {
+  /* 16px floor stops iOS Safari auto-zooming into fields */
+  .text-input,
+  .select-input {
+    font-size: 16px;
+    padding: 13px 14px;
+  }
+
+  /* No nested scroll trap: show every slot, let the page scroll */
+  .slots-grid {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .hero-section { padding-top: 44px; }
+
+  /* Tracked-out uppercase gets quieter at small sizes */
+  .hero-main-title { letter-spacing: 0.03em; }
+
+  .price-value { font-size: 21px; }
+
+  /* Confirmation dialog scrolls internally instead of overflowing */
+  .modal-dialog {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 30px 20px;
+  }
+}

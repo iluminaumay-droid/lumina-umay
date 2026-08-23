@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lumina Umay mark: ivory medallion · gold orbit · ink crescent cradling a star -->
+  <circle cx="32" cy="32" r="31" fill="#fdfaf3"/>
+  <circle cx="32" cy="32" r="29.75" fill="none" stroke="#b8922e" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="23.5" fill="none" stroke="#b8922e" stroke-width="1" stroke-dasharray="1.5 4.5" opacity="0.55"/>
+
+  <!-- crescent (ink disc masked by an offset disc) -->
+  <mask id="cut">
+    <rect width="64" height="64" fill="#fff"/>
+    <circle cx="44" cy="25" r="15.5" fill="#000"/>
+  </mask>
+  <circle cx="35" cy="36" r="16.5" fill="#22302b" mask="url(#cut)"/>
+
+  <!-- the star the crescent holds, plus quiet companions -->
+  <path d="M45 38l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z" fill="#b8922e"/>
+  <path d="M18 22l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z" fill="#b8922e" opacity="0.9"/>
+  <circle cx="47.5" cy="20" r="1.4" fill="#8a6a14"/>
+  <circle cx="20.5" cy="46" r="1.2" fill="#b8922e" opacity="0.8"/>
+</svg>
