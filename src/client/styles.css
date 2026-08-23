@@ -982,32 +982,18 @@ a:focus-visible,
   line-height: 1.5;
 }
 
-/* Two-step picker: day strip → times */
-.day-strip-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin: 4px 0 8px;
-}
-
-.day-strip {
+/* Wizard step 1: day cards on a wrapping grid — never scrolls sideways */
+.day-grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(64px, 1fr);
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  margin-bottom: 12px;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 10px;
 }
 
 .day-pill {
   background: var(--paper-raised);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  padding: 9px 6px;
+  padding: 14px 6px;
   text-align: center;
   cursor: pointer;
   font-family: inherit;
@@ -1776,4 +1762,190 @@ a:focus-visible,
     overflow-y: auto;
     padding: 30px 20px;
   }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   BOOKING WIZARD (SESIÓN) — Día → Horario → Tus datos
+   One focused question per screen; nothing overflows on phones.
+═════════════════════════════════════════════════════════════ */
+
+.booking-wizard {
+  gap: 0;
+  scroll-margin-top: 90px; /* clears the sticky desktop navbar on step jumps */
+}
+
+.wizard-progress {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 28px;
+  padding: 0;
+  width: 100%;
+  max-width: 460px;
+}
+
+.wizard-step-ind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wizard-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  font-size: 11px;
+  color: var(--ink-soft);
+  transition: background-color 0.25s var(--ease-spring), color 0.25s var(--ease-spring),
+    border-color 0.25s var(--ease-spring);
+}
+
+.wizard-step-ind.active { color: var(--ink-strong); }
+
+.wizard-step-ind.active .wizard-step-num {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-raised);
+}
+
+.wizard-step-ind.done { color: var(--gold); }
+
+.wizard-step-ind.done .wizard-step-num {
+  background: transparent;
+  border-color: var(--gold-ornament);
+  color: var(--gold);
+}
+
+.wizard-step-ind.done .wizard-step-num::before { content: '✓'; }
+
+.wizard-step-line {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Panels: exactly one visible at a time */
+.wizard-panel { display: none; width: 100%; }
+
+.wizard-panel.active {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: wizardPanelIn 0.35s var(--ease-spring);
+}
+
+@keyframes wizardPanelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.wizard-question {
+  font-family: 'Libre Caslon Text', Georgia, serif;
+  font-size: clamp(21px, 2.6vw, 26px);
+  font-weight: 400;
+  color: var(--ink-strong);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.wizard-back-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.wizard-back-btn:hover {
+  color: var(--ink-strong);
+  transform: translateX(-3px);
+}
+
+.wizard-day-chosen {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: -6px;
+}
+
+/* Chosen-slot receipt on the details step */
+.wizard-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+}
+
+.wizard-summary-icon {
+  display: flex;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.wizard-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wizard-summary-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.wizard-summary-text span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.wizard-summary-tag {
+  margin-left: auto;
+  max-width: 96px;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Time chips carry their 30-minute span */
+.slot-dur {
+  font-size: 11px;
+  opacity: 0.65;
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .wizard-progress { gap: 6px; }
+  .wizard-step-name { font-size: 10px; }
 }

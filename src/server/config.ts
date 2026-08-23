@@ -37,14 +37,14 @@ export interface AppConfig {
 
 /**
  * Parses "HH:MM,HH:MM,..." slot start-time templates (CDMX local time).
- * Default windows: 9:00-14:00 and 16:00-18:00; 30-minute sessions starting
- * every half hour, with the last session of each window ending 30 minutes
- * before the window closes (13:00-13:30 and 17:00-17:30 respectively).
+ * Default windows: 9:00-14:00 and 16:00-18:00. Sessions start on the hour
+ * and last SLOT_DURATION_MINUTES (30 min), leaving the rest of each hour
+ * free so Claudia can prepare between calls and do her async readings.
  */
 function parseSlotTemplates(raw: string | undefined): string[] {
   const defaults = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00',
-    '16:00', '16:30', '17:00',
+    '09:00', '10:00', '11:00', '12:00', '13:00',
+    '16:00', '17:00',
   ];
   if (!raw || !raw.trim()) return defaults;
   const parsed = raw

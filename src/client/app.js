@@ -54,6 +54,7 @@ const state = {
   slots: [],
   slotsByDay: {},
   selectedDay: null,
+  wizardStep: 1,
   isSubmitting: false,
   pollTimer: null
 };
@@ -84,6 +85,9 @@ function navigateTo(screenId) {
   } else if (screenId === 'screen-sesion') {
     document.getElementById('nav-sesion')?.classList.add('active');
     document.getElementById('d-nav-sesion')?.classList.add('active');
+    // Re-entering the booking flow starts at the day picker unless a slot is
+    // already held (then jump straight back to the details step).
+    showWizardStep(state.selectedSlotId ? 3 : 1);
     loadSlots();
   } else if (screenId === 'screen-sobre') {
     document.getElementById('nav-sobre')?.classList.add('active');
@@ -174,20 +178,51 @@ function dayParts(key) {
   };
 }
 
+// ── BOOKING WIZARD (3 STEPS: DAY → TIME → DETAILS) ──
+function showWizardStep(step) {
+  state.wizardStep = step;
+
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`wizard-panel-${i}`)?.classList.toggle('active', i === step);
+  }
+  document.querySelectorAll('.wizard-step-ind').forEach(ind => {
+    const n = Number(ind.getAttribute('data-step'));
+    ind.classList.toggle('active', n === step);
+    ind.classList.toggle('done', n < step);
+  });
+
+  if (state.activeScreen === 'screen-sesion') {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('form-llamada')?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+}
+window.showWizardStep = showWizardStep;
+
+function updateBookingSummary() {
+  const slot = state.slots.find(s => s.id === state.selectedSlotId);
+  if (!slot) return;
+
+  const parts = dayParts(slot.date || cdmxDateKey(new Date(slot.start_time)));
+  const dateEl = document.getElementById('wizard-summary-date');
+  const timeEl = document.getElementById('wizard-summary-time');
+  if (dateEl) dateEl.textContent = `${parts.weekday} ${parts.date}`;
+  if (timeEl) timeEl.textContent = `${slot.time_start} – ${slot.time_end} hrs`;
+}
+
 async function loadSlots() {
   const container = document.getElementById('slots-container');
-  const grid = document.getElementById('slots-grid');
-  if (!container || !grid) return;
-
-  grid.innerHTML = '<div class="slots-loading"><span class="spinner-dot"></span><span>Consultando horarios con Claudia...</span></div>';
+  const strip = document.getElementById('day-strip');
+  if (!container || !strip) return;
 
   try {
     const res = await fetch('/api/slots');
     const data = await res.json();
 
     if (!data.success || !Array.isArray(data.slots)) {
-      grid.innerHTML = '<div class="slots-empty">No fue posible conectar con el calendario. Por favor intenta de nuevo.</div>';
-      return;
+      throw new Error('bad response');
     }
 
     state.slots = data.slots;
@@ -201,15 +236,16 @@ async function loadSlots() {
 
     renderDayStrip();
   } catch (err) {
-    grid.innerHTML = '<div class="slots-empty">No fue posible conectar con el calendario. Por favor intenta de nuevo.</div>';
+    strip.innerHTML = '<div class="slots-empty">No fue posible conectar con el calendario. Por favor intenta de nuevo.</div>';
+  } finally {
+    document.getElementById('slots-loading-indicator')?.remove();
   }
 }
 window.loadSlots = loadSlots;
 
 function renderDayStrip() {
   const strip = document.getElementById('day-strip');
-  const grid = document.getElementById('slots-grid');
-  if (!strip || !grid) return;
+  if (!strip) return;
 
   const keys = upcomingDayKeys(DAY_STRIP_LENGTH);
   strip.innerHTML = '';
@@ -231,26 +267,27 @@ function renderDayStrip() {
     `;
 
     if (hasSlots) {
-      pill.addEventListener('click', () => selectDay(key));
+      pill.addEventListener('click', () => selectDay(key, true));
     }
     strip.appendChild(pill);
   });
 
-  // Preselect: previously chosen day if still valid, otherwise first day with availability
+  // Preselect: previously chosen day if still valid, otherwise first day with availability.
+  // Silent preselect (no step advance) — the visitor still chooses explicitly.
   const preferred =
     (state.selectedDay && keys.includes(state.selectedDay) && (state.slotsByDay[state.selectedDay] || []).length > 0)
       ? state.selectedDay
       : keys.find(k => (state.slotsByDay[k] || []).length > 0);
 
   if (preferred) {
-    selectDay(preferred);
+    selectDay(preferred, false);
   } else {
     state.selectedDay = null;
-    grid.innerHTML = '<div class="slots-empty">No hay horarios disponibles por el momento. Claudia abrirá nuevos espacios próximamente.</div>';
+    strip.innerHTML = '<div class="slots-empty">No hay horarios disponibles por el momento. Claudia abrirá nuevos espacios próximamente.</div>';
   }
 }
 
-function selectDay(key) {
+function selectDay(key, advance = true) {
   state.selectedDay = key;
 
   document.querySelectorAll('.day-pill').forEach(p => {
@@ -258,7 +295,15 @@ function selectDay(key) {
     p.setAttribute('aria-pressed', p.id === `day-pill-${key}` ? 'true' : 'false');
   });
 
+  const chosenLabel = document.getElementById('wizard-chosen-day');
+  if (chosenLabel) {
+    const parts = dayParts(key);
+    chosenLabel.textContent = `${parts.weekday} ${parts.date}`;
+  }
+
   renderTimesForDay(key);
+
+  if (advance) showWizardStep(2);
 }
 
 function renderTimesForDay(key) {
@@ -284,9 +329,14 @@ function renderTimesForDay(key) {
       hour12: false,
       timeZone: 'America/Mexico_City'
     });
+    const endTime = slot.time_end
+      ? slot.time_end
+      : new Date(new Date(slot.start_time).getTime() + 30 * 60 * 1000)
+          .toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Mexico_City' });
 
     chip.innerHTML = `
-      <div class="slot-time">${timeFormatted} hrs</div>
+      <div class="slot-time">${timeFormatted}</div>
+      <div class="slot-dur">a ${endTime} hrs</div>
     `;
 
     chip.addEventListener('click', () => handleSlotSelect(slot.id));
@@ -300,7 +350,12 @@ function handleSlotSelection(slotId) {
 window.handleSlotSelection = handleSlotSelection;
 
 async function handleSlotSelect(slotId) {
-  if (state.selectedSlotId === slotId) return;
+  if (state.selectedSlotId === slotId) {
+    // Already holding this slot — just continue to the details step.
+    updateBookingSummary();
+    showWizardStep(3);
+    return;
+  }
 
   try {
     const res = await fetch(`/api/slots/${slotId}/lock`, {
@@ -334,7 +389,10 @@ async function handleSlotSelect(slotId) {
       chip.setAttribute('aria-pressed', 'true');
     }
 
-    // Show Lock Banner
+    // Show Lock Banner + advance to details
+    updateBookingSummary();
+    showWizardStep(3);
+
     const banner = document.getElementById('slot-lock-banner');
     if (banner) banner.classList.remove('hidden');
 
@@ -635,6 +693,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Booking Forms
   document.getElementById('booking-form')?.addEventListener('submit', handleLecturaSubmit);
   document.getElementById('form-llamada')?.addEventListener('submit', handleLlamadaSubmit);
+
+  // Booking Wizard Back Navigation
+  document.getElementById('wizard-back-to-day')?.addEventListener('click', () => showWizardStep(1));
+  document.getElementById('wizard-back-to-time')?.addEventListener('click', () => showWizardStep(2));
 
   // FAQ Accordion Items
   document.querySelectorAll('.faq-item').forEach(item => {

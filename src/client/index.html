@@ -372,102 +372,146 @@
             <div class="price-chip-highlight">$450 MXN</div>
           </div>
 
-          <!-- CALL BOOKING FORM -->
-          <form id="form-llamada" class="clean-form">
-            <div class="form-fields-grid">
+          <!-- CALL BOOKING FORM — 3-STEP WIZARD -->
+          <form id="form-llamada" class="clean-form booking-wizard">
 
-              <!-- Slot Picker Section -->
-              <div class="input-field-wrap span-full" id="slot-picker-section">
-                <label class="input-label">
-                  Elige Fecha &amp; Horario Disponible <span class="req-star">*</span>
-                </label>
+            <!-- Wizard Progress -->
+            <ol class="wizard-progress" id="wizard-progress">
+              <li class="wizard-step-ind active" data-step="1">
+                <span class="wizard-step-num">1</span><span class="wizard-step-name">Día</span>
+              </li>
+              <li class="wizard-step-line" aria-hidden="true"></li>
+              <li class="wizard-step-ind" data-step="2">
+                <span class="wizard-step-num">2</span><span class="wizard-step-name">Horario</span>
+              </li>
+              <li class="wizard-step-line" aria-hidden="true"></li>
+              <li class="wizard-step-ind" data-step="3">
+                <span class="wizard-step-num">3</span><span class="wizard-step-name">Tus datos</span>
+              </li>
+            </ol>
 
-                <div class="slots-box" id="slots-container">
-                  <div class="slots-loading" id="slots-loading-indicator">
-                    <span class="spinner-dot" aria-hidden="true"></span>
-                    <span>Consultando horarios disponibles con Claudia...</span>
+            <!-- STEP 1 · PICK A DAY -->
+            <section class="wizard-panel active" id="wizard-panel-1" aria-label="Paso 1: elige el día">
+              <h3 class="wizard-question">¿Qué día quieres tu sesión?</h3>
+              <div class="slots-box" id="slots-container">
+                <div class="slots-loading" id="slots-loading-indicator">
+                  <span class="spinner-dot" aria-hidden="true"></span>
+                  <span>Consultando horarios disponibles con Claudia...</span>
+                </div>
+                <div class="day-grid" id="day-strip" aria-label="Elige el día"></div>
+              </div>
+            </section>
+
+            <!-- STEP 2 · PICK A TIME -->
+            <section class="wizard-panel" id="wizard-panel-2" aria-label="Paso 2: elige el horario">
+              <button type="button" class="wizard-back-btn" id="wizard-back-to-day">
+                <span aria-hidden="true">‹</span> <span>Cambiar día</span>
+              </button>
+              <h3 class="wizard-question">Elige tu horario</h3>
+              <p class="wizard-day-chosen" id="wizard-chosen-day"></p>
+              <div class="slots-box">
+                <div class="slots-grid" id="slots-grid"></div>
+              </div>
+            </section>
+
+            <!-- STEP 3 · DETAILS & PAYMENT -->
+            <section class="wizard-panel" id="wizard-panel-3" aria-label="Paso 3: tus datos y pago">
+              <button type="button" class="wizard-back-btn" id="wizard-back-to-time">
+                <span aria-hidden="true">‹</span> <span>Cambiar horario</span>
+              </button>
+
+              <h3 class="wizard-question">Confirma tus datos</h3>
+
+              <!-- Chosen Slot Summary -->
+              <div class="wizard-summary" id="wizard-summary">
+                <span class="wizard-summary-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+                </span>
+                <div class="wizard-summary-text">
+                  <strong id="wizard-summary-date">—</strong>
+                  <span id="wizard-summary-time">—</span>
+                </div>
+                <span class="wizard-summary-tag">30 min · Hora CDMX</span>
+              </div>
+
+              <input type="hidden" id="selected_slot_id" name="slot_id" required>
+
+              <div class="form-fields-grid">
+
+                <!-- Customer Name -->
+                <div class="input-field-wrap">
+                  <label for="call_customer_name" class="input-label">
+                    Tu Nombre Completo <span class="req-star">*</span>
+                  </label>
+                  <input type="text" id="call_customer_name" name="customer_name" class="text-input" placeholder="Ej. María Elena Garza" required autocomplete="name">
+                </div>
+
+                <!-- Customer Email -->
+                <div class="input-field-wrap">
+                  <label for="call_customer_email" class="input-label">
+                    Correo Electrónico <span class="req-star">*</span>
+                  </label>
+                  <input type="email" id="call_customer_email" name="customer_email" class="text-input" placeholder="tu-correo@ejemplo.com" required autocomplete="email">
+                  <span class="input-hint">Aquí te enviaremos el enlace y acceso a la sesión.</span>
+                </div>
+
+                <!-- Customer Phone -->
+                <div class="input-field-wrap">
+                  <label for="call_customer_phone" class="input-label">
+                    Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
+                  </label>
+                  <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
+                </div>
+
+                <!-- Customer Birthdate -->
+                <div class="input-field-wrap">
+                  <label for="call_customer_birthdate" class="input-label">
+                    Fecha de Nacimiento <span class="req-star">*</span>
+                  </label>
+                  <input type="date" id="call_customer_birthdate" name="customer_birthdate" class="text-input date-input" required autocomplete="bday">
+                </div>
+
+                <!-- Category / Área de Sesión -->
+                <div class="input-field-wrap span-full">
+                  <label for="call_category" class="input-label">
+                    Área o Tema de tu Consulta <span class="req-star">*</span>
+                  </label>
+                  <div class="select-container">
+                    <select id="call_category" name="category" class="select-input" required>
+                      <option value="Amor">Amor y Relaciones</option>
+                      <option value="Trabajo/Dinero">Trabajo, Negocios y Dinero</option>
+                      <option value="Familia">Familia y Hogar</option>
+                      <option value="Otro" selected>Crecimiento Espiritual / Consulta General</option>
+                    </select>
                   </div>
-                  <p class="day-strip-label">Elige el día de tu sesión</p>
-                  <div class="day-strip" id="day-strip" aria-label="Elige el día"></div>
-                  <div class="slots-grid" id="slots-grid"></div>
                 </div>
 
-                <input type="hidden" id="selected_slot_id" name="slot_id" required>
-
-                <div id="slot-lock-banner" class="slot-lock-banner hidden">
-                  <span>Horario apartado por 15 minutos mientras completas tu pago.</span>
+                <!-- Topics / Question -->
+                <div class="input-field-wrap span-full">
+                  <label for="call_question" class="input-label">
+                    Preguntas o Temas Específicos para la Llamada <span class="req-star">*</span>
+                  </label>
+                  <textarea id="call_question" name="question" class="text-input textarea-input" placeholder="Cuéntanos brevemente los temas o situaciones específicas que deseas profundizar durante tus 30 minutos con Claudia..." required></textarea>
                 </div>
+
               </div>
 
-              <!-- Customer Name -->
-              <div class="input-field-wrap">
-                <label for="call_customer_name" class="input-label">
-                  Tu Nombre Completo <span class="req-star">*</span>
-                </label>
-                <input type="text" id="call_customer_name" name="customer_name" class="text-input" placeholder="Ej. María Elena Garza" required autocomplete="name">
+              <div id="slot-lock-banner" class="slot-lock-banner hidden">
+                <span>Horario apartado por 15 minutos mientras completas tu pago.</span>
               </div>
 
-              <!-- Customer Email -->
-              <div class="input-field-wrap">
-                <label for="call_customer_email" class="input-label">
-                  Correo Electrónico <span class="req-star">*</span>
-                </label>
-                <input type="email" id="call_customer_email" name="customer_email" class="text-input" placeholder="tu-correo@ejemplo.com" required autocomplete="email">
-                <span class="input-hint">Aquí te enviaremos el enlace y acceso a la sesión.</span>
+              <!-- Submit Button -->
+              <button type="submit" class="submit-pay-btn" id="call-submit-btn">
+                <span>Apartar y Pagar • $450 MXN</span>
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </button>
+
+              <!-- Reassurance Note -->
+              <div class="form-contact-footer">
+                <span>Los datos de conexión llegarán a tu correo una vez confirmado el pago.<br>
+                Todos los pagos son finales; las sesiones <strong>no son reembolsables</strong>.</span>
               </div>
-
-              <!-- Customer Phone -->
-              <div class="input-field-wrap">
-                <label for="call_customer_phone" class="input-label">
-                  Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
-                </label>
-                <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
-              </div>
-
-              <!-- Customer Birthdate -->
-              <div class="input-field-wrap">
-                <label for="call_customer_birthdate" class="input-label">
-                  Fecha de Nacimiento <span class="req-star">*</span>
-                </label>
-                <input type="date" id="call_customer_birthdate" name="customer_birthdate" class="text-input date-input" required autocomplete="bday">
-              </div>
-
-              <!-- Category / Área de Sesión -->
-              <div class="input-field-wrap span-full">
-                <label for="call_category" class="input-label">
-                  Área o Tema de tu Consulta <span class="req-star">*</span>
-                </label>
-                <div class="select-container">
-                  <select id="call_category" name="category" class="select-input" required>
-                    <option value="Amor">Amor y Relaciones</option>
-                    <option value="Trabajo/Dinero">Trabajo, Negocios y Dinero</option>
-                    <option value="Familia">Familia y Hogar</option>
-                    <option value="Otro" selected>Crecimiento Espiritual / Consulta General</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Topics / Question -->
-              <div class="input-field-wrap span-full">
-                <label for="call_question" class="input-label">
-                  Preguntas o Temas Específicos para la Llamada <span class="req-star">*</span>
-                </label>
-                <textarea id="call_question" name="question" class="text-input textarea-input" placeholder="Cuéntanos brevemente los temas o situaciones específicas que deseas profundizar durante tus 30 minutos con Claudia..." required></textarea>
-              </div>
-
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="submit-pay-btn" id="call-submit-btn">
-              <span>Apartar Horario y Pagar • $450 MXN</span>
-              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-            </button>
-
-            <!-- Reassurance Note -->
-            <div class="form-contact-footer">
-              <span>Los datos de conexión llegarán a tu correo una vez confirmado el pago.<br>
-              Todos los pagos son finales; las sesiones <strong>no son reembolsables</strong>.</span>
-            </div>
+            </section>
 
           </form>
 
