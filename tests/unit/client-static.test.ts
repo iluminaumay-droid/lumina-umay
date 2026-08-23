@@ -89,7 +89,12 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('id="involved_names"');
     expect(res.text).toContain('id="core_focus"');
     expect(res.text).toContain('id="question"');
-    expect(res.text).toContain('id="slot-picker-section"');
+    // 3-step booking wizard (Día → Horario → Tus datos)
+    expect(res.text).toContain('id="wizard-panel-1"');
+    expect(res.text).toContain('id="wizard-panel-2"');
+    expect(res.text).toContain('id="wizard-panel-3"');
+    expect(res.text).toContain('id="day-strip"');
+    expect(res.text).toContain('id="slots-grid"');
     expect(res.text).toContain('id="slot-lock-banner"');
     expect(res.text).toContain('id="submit-btn"');
   });

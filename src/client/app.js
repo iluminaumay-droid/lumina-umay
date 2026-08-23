@@ -724,4 +724,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Check URL params for order redirect
   checkForRedirectOrder();
+
+  initCosmicHero();
 });
+
+/* ── HERO BLACK HOLE (rendered by /blackhole.js) ──────────────────────
+   Desktop: hole high-right, scrim left, copy reads on the left.
+   Mobile: the arrangement turns through 90° — copy on top under a top
+   veil, the hole low and whole in the bottom third. A phone also pays
+   for every ray step, so steps/resolution drop there. */
+function initCosmicHero() {
+  const host = document.getElementById('hero-cosmos');
+  if (!host || typeof window.initBlackHole !== 'function') return;
+
+  const narrowMq = window.matchMedia('(max-width: 767px)');
+
+  const layoutFor = (narrow) => narrow
+    ? {
+        focus: [0.5, 0.84], scrim: 'top', elevation: -8,
+        fov: 60, glow: 0.85, steps: 200, resolution: 0.6,
+      }
+    : {
+        focus: [0.72, 0.46], scrim: 'left', elevation: -5.5,
+        fov: 42, glow: 1, steps: 300, resolution: 0.7,
+      };
+
+  const ctrl = window.initBlackHole(host, layoutFor(narrowMq.matches));
+  if (ctrl && typeof narrowMq.addEventListener === 'function') {
+    narrowMq.addEventListener('change', (e) => ctrl.set(layoutFor(e.matches)));
+  }
+}

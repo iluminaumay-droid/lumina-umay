@@ -230,35 +230,57 @@ a:focus-visible,
 /* ═════════════════════════════════════════════════════════════
    SCREEN 1: HERO — ASYMMETRIC EDITORIAL
 ═════════════════════════════════════════════════════════════ */
+/* ═════════════════════════════════════════════════════════════
+   HERO — COSMIC PLATE
+   The one deliberate dark exception to the ivory page: a full-bleed
+   black hole rendered by /blackhole.js into .hero-cosmos. Copy sits
+   on the scrimmed edge; the hole owns the other half.
+═════════════════════════════════════════════════════════════ */
 .hero-section {
-  width: 100%;
-  padding: 56px 20px 24px;
+  /* Break out of the centred column to true viewport width */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  /* Mobile: copy leads at the top, the hole sits low beneath it */
+  align-items: flex-start;
+  min-height: 92vh;
+  min-height: calc(100svh - 64px); /* clears the fixed bottom tab bar */
+  padding: 84px 20px 72px;
+  background-color: #0a0805;
 }
 
 @media (min-width: 860px) {
-  .hero-section { padding: 88px 28px 40px; }
+  .hero-section {
+    align-items: center;
+    min-height: min(92svh, 900px);
+    padding: 110px 28px 96px;
+  }
 }
 
 .hero-container {
   position: relative;
-  max-width: 680px;
+  z-index: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
 }
 
-/* Engraved crescent line-art occupying the asymmetric right space */
-.hero-crescent {
+/* The WebGL canvas layer. When WebGL is missing or dies, JS sets
+   data-webgl and this gradient stands in so the plate never goes white. */
+.hero-cosmos {
   position: absolute;
-  top: -40px;
-  right: -320px;
-  width: 380px;
-  height: 380px;
-  color: var(--gold-ornament);
-  opacity: 0.5;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
 
-@media (max-width: 1259px) {
-  .hero-crescent { display: none; }
+.hero-cosmos[data-webgl] {
+  background-image:
+    radial-gradient(95% 75% at 74% 42%, rgba(255, 152, 56, 0.30) 0%, rgba(142, 58, 11, 0.14) 40%, transparent 70%),
+    radial-gradient(150% 120% at 50% 45%, #191009 0%, #0a0805 72%);
 }
 
 .hero-content {
@@ -266,24 +288,25 @@ a:focus-visible,
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+  max-width: 600px;
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(247, 242, 232, 0.30);
   border-radius: var(--radius-pill);
   padding: 6px 16px;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: rgba(247, 242, 232, 0.80);
   margin-bottom: 22px;
 }
 
-.pill-sparkle { color: var(--gold); }
+.pill-sparkle { color: #e3bd5f; }
 
 .hero-main-title {
   font-family: 'Libre Caslon Text', Georgia, serif;
@@ -293,7 +316,7 @@ a:focus-visible,
   text-transform: uppercase;
   line-height: 1.0;
   text-wrap: balance;
-  color: var(--ink-strong);
+  color: var(--paper);
   margin-bottom: 12px;
 }
 
@@ -302,17 +325,19 @@ a:focus-visible,
   font-style: italic;
   font-size: clamp(22px, 2.8vw, 32px);
   font-weight: 400;
-  color: var(--gold);
+  color: #e3bd5f; /* brightened gold — --gold is tuned for paper, not night */
   line-height: 1.25;
   margin-bottom: 18px;
 }
 
 .hero-description {
   font-size: 16px;
-  color: var(--ink-soft);
+  color: rgba(247, 242, 232, 0.68);
   line-height: 1.7;
   max-width: 520px;
   margin-bottom: 30px;
+  /* Legibility over bright gas, not a visual effect */
+  text-shadow: 0 1px 12px rgba(10, 8, 5, 0.9);
 }
 
 .hero-cta-group {
@@ -328,8 +353,8 @@ a:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: #fdfaf3;
+  color: var(--ink-strong);
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -343,7 +368,7 @@ a:focus-visible,
 }
 
 .btn-primary-hero:hover {
-  background: var(--ink-strong);
+  background: var(--paper-deep);
   transform: translateY(-2px);
 }
 
@@ -354,21 +379,21 @@ a:focus-visible,
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: var(--ink-strong);
+  color: rgba(247, 242, 232, 0.85);
   font-family: inherit;
   font-size: 15px;
   font-weight: 500;
   padding: 15px 26px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(247, 242, 232, 0.32);
   cursor: pointer;
   transition: border-color 0.2s var(--ease-spring), background-color 0.2s var(--ease-spring), transform 0.2s var(--ease-spring);
   max-width: 100%;
 }
 
 .btn-secondary-hero:hover {
-  border-color: var(--ink);
-  background: rgba(34, 48, 43, 0.05);
+  border-color: rgba(247, 242, 232, 0.55);
+  background: rgba(255, 255, 255, 0.06);
   transform: translateY(-2px);
 }
 
@@ -378,8 +403,9 @@ a:focus-visible,
   flex-wrap: wrap;
   gap: 10px;
   font-size: 13px;
-  color: var(--ink-soft);
+  color: rgba(247, 242, 232, 0.75);
   letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(10, 8, 5, 0.9), 0 0 2px rgba(10, 8, 5, 0.6);
 }
 
 .trust-item {
@@ -390,13 +416,13 @@ a:focus-visible,
 
 .trust-icon {
   display: inline-flex;
-  color: var(--gold);
+  color: #d9b45a;
 }
 
 .trust-icon svg { width: 15px; height: 15px; }
 
 .trust-dot {
-  color: var(--gold-ornament);
+  color: #b8922e;
   font-size: 10px;
 }
 
@@ -1749,7 +1775,7 @@ a:focus-visible,
     padding-right: 0;
   }
 
-  .hero-section { padding-top: 44px; }
+  .hero-section { padding-top: 64px; }
 
   /* Tracked-out uppercase gets quieter at small sizes */
   .hero-main-title { letter-spacing: 0.03em; }
