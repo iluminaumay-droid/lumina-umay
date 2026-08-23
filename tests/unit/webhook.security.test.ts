@@ -12,9 +12,18 @@ describe('Webhook Security & Idempotency Unit Tests', () => {
   const app = createApp();
   const testSlotId = 'webhook-test-slot-100';
 
+  // Sections 2–4 exercise flow logic (idempotency, lifecycle, overbooking),
+  // not signature enforcement. Pin the secret to '' so these tests stay
+  // hermetic regardless of a developer's real .env credentials — the dev
+  // bypass (no secret + no header) is intentional product behavior.
+  // Signature enforcement itself is covered by section 1 and the
+  // adversarial m2-security-stress suite.
+  const originalWebhookSecret = config.mpWebhookSecret;
+
   beforeEach(() => {
     SlotService.resetVirtualTime();
     EmailService.clearCapturedEmails();
+    (config as { mpWebhookSecret: string }).mpWebhookSecret = '';
     db.prepare(`DELETE FROM webhook_events`).run();
     db.prepare(`DELETE FROM orders`).run();
     db.prepare(`DELETE FROM slots`).run();
@@ -29,6 +38,7 @@ describe('Webhook Security & Idempotency Unit Tests', () => {
   });
 
   afterAll(() => {
+    (config as { mpWebhookSecret: string }).mpWebhookSecret = originalWebhookSecret;
     SlotService.stopSweeper();
     closeDatabase();
   });

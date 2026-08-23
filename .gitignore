@@ -8,3 +8,6 @@ data/
 coverage/
 .DS_Store
 .playwright-cli/
+
+# Temporary local test artifacts
+scripts/.tmp-*

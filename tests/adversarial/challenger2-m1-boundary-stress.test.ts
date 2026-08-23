@@ -434,9 +434,9 @@ describe('Milestone 1 Adversarial Challenge: Boundary, Malformed Inputs & Seedin
         const cdmxStart = new Date(startDate.getTime() - 6 * 3600 * 1000);
         const cdmxDayOfWeek = cdmxStart.getUTCDay(); // 0 = Sunday, 6 = Saturday
 
-        // Must be Monday - Friday (1 - 5)
-        expect(cdmxDayOfWeek).toBeGreaterThanOrEqual(1);
-        expect(cdmxDayOfWeek).toBeLessThanOrEqual(5);
+        // Every day of the week is bookable
+        expect(cdmxDayOfWeek).toBeGreaterThanOrEqual(0);
+        expect(cdmxDayOfWeek).toBeLessThanOrEqual(6);
 
         // Hour and minute check — every half hour inside the two windows
         const cdmxHour = cdmxStart.getUTCHours();

@@ -52,6 +52,8 @@ const state = {
   lockToken: null,
   lockExpiresAt: null,
   slots: [],
+  slotsByDay: {},
+  selectedDay: null,
   isSubmitting: false,
   pollTimer: null
 };
@@ -145,6 +147,33 @@ function selectTier(tierId) {
 window.selectTier = selectTier;
 
 // ── SLOTS & CONCURRENCY ENGINE ──
+const DAY_STRIP_LENGTH = 7;
+
+function cdmxDateKey(date) {
+  // YYYY-MM-DD as seen from Mexico City
+  return date.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+}
+
+function upcomingDayKeys(count) {
+  const [y, m, d] = cdmxDateKey(new Date()).split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    // Noon UTC renders back to the intended CDMX calendar date (CDMX is UTC-6 year-round).
+    const day = new Date(Date.UTC(y, m - 1, d + i, 12));
+    return cdmxDateKey(day);
+  });
+}
+
+function dayParts(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12));
+  const weekday = dt.toLocaleDateString('es-MX', { weekday: 'short', timeZone: 'America/Mexico_City' }).replace(/\./g, '');
+  const dayMonth = dt.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' }).replace(/\./g, '');
+  return {
+    weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1),
+    date: dayMonth,
+  };
+}
+
 async function loadSlots() {
   const container = document.getElementById('slots-container');
   const grid = document.getElementById('slots-grid');
@@ -156,40 +185,99 @@ async function loadSlots() {
     const res = await fetch('/api/slots');
     const data = await res.json();
 
-    if (!data.success || !Array.isArray(data.slots) || data.slots.length === 0) {
-      grid.innerHTML = '<div class="slots-empty">No hay horarios disponibles por el momento. Claudia abrirá nuevos espacios próximamente.</div>';
+    if (!data.success || !Array.isArray(data.slots)) {
+      grid.innerHTML = '<div class="slots-empty">No fue posible conectar con el calendario. Por favor intenta de nuevo.</div>';
       return;
     }
 
     state.slots = data.slots;
-    renderSlots(data.slots);
+
+    // Group slots by CDMX calendar day
+    state.slotsByDay = {};
+    data.slots.forEach(slot => {
+      const key = slot.date || cdmxDateKey(new Date(slot.start_time));
+      (state.slotsByDay[key] = state.slotsByDay[key] || []).push(slot);
+    });
+
+    renderDayStrip();
   } catch (err) {
     grid.innerHTML = '<div class="slots-empty">No fue posible conectar con el calendario. Por favor intenta de nuevo.</div>';
   }
 }
 window.loadSlots = loadSlots;
 
-function renderSlots(slots) {
+function renderDayStrip() {
+  const strip = document.getElementById('day-strip');
+  const grid = document.getElementById('slots-grid');
+  if (!strip || !grid) return;
+
+  const keys = upcomingDayKeys(DAY_STRIP_LENGTH);
+  strip.innerHTML = '';
+
+  keys.forEach(key => {
+    const hasSlots = (state.slotsByDay[key] || []).length > 0;
+    const parts = dayParts(key);
+
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'day-pill' + (hasSlots ? '' : ' empty');
+    pill.id = `day-pill-${key}`;
+    pill.setAttribute('aria-pressed', state.selectedDay === key ? 'true' : 'false');
+    if (!hasSlots) pill.setAttribute('aria-disabled', 'true');
+
+    pill.innerHTML = `
+      <div class="day-pill-weekday">${parts.weekday}</div>
+      <div class="day-pill-date">${parts.date}</div>
+    `;
+
+    if (hasSlots) {
+      pill.addEventListener('click', () => selectDay(key));
+    }
+    strip.appendChild(pill);
+  });
+
+  // Preselect: previously chosen day if still valid, otherwise first day with availability
+  const preferred =
+    (state.selectedDay && keys.includes(state.selectedDay) && (state.slotsByDay[state.selectedDay] || []).length > 0)
+      ? state.selectedDay
+      : keys.find(k => (state.slotsByDay[k] || []).length > 0);
+
+  if (preferred) {
+    selectDay(preferred);
+  } else {
+    state.selectedDay = null;
+    grid.innerHTML = '<div class="slots-empty">No hay horarios disponibles por el momento. Claudia abrirá nuevos espacios próximamente.</div>';
+  }
+}
+
+function selectDay(key) {
+  state.selectedDay = key;
+
+  document.querySelectorAll('.day-pill').forEach(p => {
+    p.classList.toggle('selected', p.id === `day-pill-${key}`);
+    p.setAttribute('aria-pressed', p.id === `day-pill-${key}` ? 'true' : 'false');
+  });
+
+  renderTimesForDay(key);
+}
+
+function renderTimesForDay(key) {
   const grid = document.getElementById('slots-grid');
   if (!grid) return;
 
   grid.innerHTML = '';
-  slots.forEach(slot => {
+  const daySlots = (state.slotsByDay[key] || [])
+    .slice()
+    .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+  daySlots.forEach(slot => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''}`;
     chip.id = `slot-chip-${slot.id}`;
     chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
 
-    // CDMX formatting
     const slotDate = new Date(slot.start_time);
-    const dateFormatted = slot.date || slotDate.toLocaleDateString('es-MX', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'America/Mexico_City'
-    });
-
     const timeFormatted = slot.time_start || slotDate.toLocaleTimeString('es-MX', {
       hour: '2-digit',
       minute: '2-digit',
@@ -198,7 +286,6 @@ function renderSlots(slots) {
     });
 
     chip.innerHTML = `
-      <div class="slot-date">${dateFormatted}</div>
       <div class="slot-time">${timeFormatted} hrs</div>
     `;
 
@@ -445,7 +532,8 @@ function startOrderPolling(orderId) {
       const res = await fetch(`/api/orders/${orderId}/status`);
       if (res.ok) {
         const data = await res.json();
-        if (data.status === 'approved') {
+        const status = String(data.status || '').toLowerCase();
+        if (status === 'approved') {
           clearInterval(state.pollTimer);
           if (statePolling) statePolling.classList.add('hidden');
 
@@ -471,7 +559,7 @@ function startOrderPolling(orderId) {
             }
           }
           return;
-        } else if (data.status === 'OVERBOOKED_NEEDS_RESCHEDULING') {
+        } else if (status === 'overbooked_needs_rescheduling') {
           clearInterval(state.pollTimer);
           if (statePolling) statePolling.classList.add('hidden');
           if (stateOverbooked) stateOverbooked.classList.remove('hidden');

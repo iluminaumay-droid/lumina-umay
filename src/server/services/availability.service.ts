@@ -187,9 +187,11 @@ export class AvailabilityService {
 
       // 5. Reconcile the table.
       const reconcile = db.transaction(() => {
-        // Only prune when the calendar is authoritative; otherwise legacy
-        // seeded rows are always template-shaped and pruning is a no-op risk.
-        if (this.isCalendarConfigured()) {
+        // Prune any available row that isn't in the current valid set —
+        // this clears stale legacy schedules (e.g. old 45-min layouts)
+        // even before the calendar is connected. Locked/booked rows are
+        // never touched (different status).
+        {
           const windowRows = db
             .prepare(
               `SELECT id FROM slots

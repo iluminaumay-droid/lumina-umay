@@ -982,6 +982,83 @@ a:focus-visible,
   line-height: 1.5;
 }
 
+/* Two-step picker: day strip → times */
+.day-strip-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 4px 0 8px;
+}
+
+.day-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(64px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.day-pill {
+  background: var(--paper-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 6px;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease,
+    background-color 0.2s ease, color 0.2s ease;
+  user-select: none;
+}
+
+.day-pill:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.day-pill.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-raised);
+}
+
+.day-pill.empty {
+  cursor: default;
+  opacity: 0.38;
+  background: var(--paper-deep);
+  transform: none;
+}
+
+.day-pill.empty:hover {
+  border-color: var(--line-strong);
+}
+
+.day-pill-weekday {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.day-pill.selected .day-pill-weekday {
+  opacity: 0.85;
+}
+
+.day-pill-date {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .slots-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

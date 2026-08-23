@@ -58,16 +58,10 @@ export function seedDefaultSlots(options: SeedOptions = {}): { insertedCount: nu
   const now = new Date();
 
   const seedTransaction = db.transaction(() => {
-    // Generate weekday slots for the upcoming weeks
+    // Generate slots for the upcoming weeks (every day of the week)
     for (let dayOffset = 1; dayOffset <= daysAhead; dayOffset++) {
       const targetDate = new Date();
       targetDate.setDate(now.getDate() + dayOffset);
-
-      // 0 = Sunday, 6 = Saturday (Skip weekends)
-      const dayOfWeek = targetDate.getDay();
-      if (dayOfWeek === 0 || dayOfWeek === 6) {
-        continue;
-      }
 
       const year = targetDate.getFullYear();
       const month = targetDate.getMonth() + 1;

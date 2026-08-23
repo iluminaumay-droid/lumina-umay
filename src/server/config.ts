@@ -58,12 +58,12 @@ function parseSlotTemplates(raw: string | undefined): string[] {
  * Parses "1,2,3" ISO weekday numbers (0=Sunday .. 6=Saturday).
  */
 function parseWorkdays(raw: string | undefined): number[] {
-  if (!raw || !raw.trim()) return [1, 2, 3, 4, 5]; // Monday-Friday default
+  if (!raw || !raw.trim()) return [0, 1, 2, 3, 4, 5, 6]; // every day default
   const parsed = raw
     .split(',')
     .map((d) => parseInt(d.trim(), 10))
     .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
-  return parsed.length > 0 ? parsed : [1, 2, 3, 4, 5];
+  return parsed.length > 0 ? parsed : [0, 1, 2, 3, 4, 5, 6];
 }
 
 /**

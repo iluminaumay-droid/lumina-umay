@@ -105,8 +105,10 @@ export function createApp(): Express {
     }
   });
 
-  // Test Support Routes
-  app.use('/api/test', testRouter);
+  // Test Support Routes — never exposed outside development/test (POST /reset wipes all data)
+  if (config.nodeEnv !== 'production') {
+    app.use('/api/test', testRouter);
+  }
 
   // 404 handler for API routes
   app.all('/api/*', (_req: Request, res: Response) => {

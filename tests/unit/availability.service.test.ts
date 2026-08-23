@@ -36,12 +36,22 @@ describe('Availability Engine — computeValidCandidates', () => {
     expect(slot.dateCdmx).toBe('2026-08-24');
   });
 
-  it('excludes non-working days (weekends by default)', () => {
+  it('excludes days outside the configured workdays', () => {
+    // BASE configures Mon-Fri only; weekends must vanish
     const saturday = new Date('2026-08-22T15:00:00Z'); // Saturday 09:00 CDMX
     const result = computeValidCandidates({ ...BASE, now: saturday, daysAhead: 1 });
     const dates = new Set(result.map((c) => c.dateCdmx));
     expect(dates.has('2026-08-22')).toBe(false);
     expect(dates.has('2026-08-23')).toBe(false); // Sunday
+
+    // With all 7 days enabled (current production setting), Saturday appears
+    const allDays = computeValidCandidates({
+      ...BASE,
+      workdaysIso: [0, 1, 2, 3, 4, 5, 6],
+      now: saturday,
+      daysAhead: 1,
+    });
+    expect(new Set(allDays.map((c) => c.dateCdmx)).has('2026-08-22')).toBe(true);
   });
 
   it('hides slots starting before the minimum lead time today, shows them on later days', () => {

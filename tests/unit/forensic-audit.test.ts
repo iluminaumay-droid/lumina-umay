@@ -188,9 +188,9 @@ describe('Forensic Auditor Milestone 1 Verification Suite', () => {
         );
         expect(isValidSchedule, `Slot ${slot.id} start time ${slot.start_time} (CDMX ${cdmxStartHour}:${cdmxStartMin}) is not in schedule`).toBe(true);
 
-        // Day of week in CDMX must not be Saturday (6) or Sunday (0)
+        // Day of week in CDMX must be a valid ISO weekday (all days bookable)
         const cdmxDay = new Date(start.getTime() - 6 * 60 * 60 * 1000).getUTCDay();
-        expect([1, 2, 3, 4, 5]).toContain(cdmxDay);
+        expect([0, 1, 2, 3, 4, 5, 6]).toContain(cdmxDay);
       }
     });
   });
