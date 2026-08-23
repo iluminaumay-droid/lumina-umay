@@ -26,12 +26,12 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     const res = await request(app).get('/styles.css');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/css');
-    expect(res.text).toContain('--teal: #0d2b2a;');
-    expect(res.text).toContain('--teal-deep: #081d1c;');
-    expect(res.text).toContain('--gold: #d4af37;');
-    expect(res.text).toContain('--cream: #fbf8f2;');
-    expect(res.text).toContain('Cormorant Garamond');
-    expect(res.text).toContain('Jost');
+    // Ivory Sanctuary (design v3) tokens — see DESIGN.md
+    expect(res.text).toContain('--paper: #f7f2e8;');
+    expect(res.text).toContain('--ink: #22302b;');
+    expect(res.text).toContain('--gold: #8a6a14;');
+    expect(res.text).toContain('Libre Caslon Text');
+    expect(res.text).toContain('Archivo');
   });
 
   it('serves app.js with HTTP 200 and client application logic', async () => {

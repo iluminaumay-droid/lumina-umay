@@ -455,6 +455,11 @@ export class EmailService {
     {{else}}
     <p style="background: #efe8d8; padding: 10px; border-left: 4px solid #22302b;"><strong>SLA:</strong> Entrega requerida en un plazo máximo de 24 horas.</p>
     {{/if}}
+    {{#if has_chatgpt_prompt}}
+    <h3>Prompt Listo para ChatGPT</h3>
+    <p style="font-size: 12px; color: #78716c;">Copia y pega el siguiente texto en ChatGPT para generar el borrador:</p>
+    <pre style="background: #f7f2e8; border: 1px solid #eedec3; padding: 12px; white-space: pre-wrap; word-break: break-word; font-size: 12px; font-family: 'Courier New', monospace; color: #22302b;">{{chatgpt_prompt}}</pre>
+    {{/if}}
   </div>
 </body>
 </html>`;
@@ -521,11 +526,59 @@ export class EmailService {
       body += `Horario: ${slotDetails.time_start} - ${slotDetails.time_end} hrs (CDMX)\n`;
     }
 
+    const chatgptPrompt = this.generateClaudiaChatGptPrompt(order);
+    if (chatgptPrompt) {
+      body += `\n--- PROMPT LISTO PARA CHATGPT ---\n`;
+      body += `(Copia y pega el siguiente texto en ChatGPT para generar el borrador de la lectura)\n\n`;
+      body += `${chatgptPrompt}\n`;
+    }
+
     body += `\nIdentificador de Orden: ${order.id}\n`;
     body += `ID de Pago Mercado Pago: ${order.mp_payment_id || 'N/A'}\n`;
     body += `Fecha de Confirmación: ${SlotService.getCurrentIso()}\n`;
 
     return body;
+  }
+
+  /**
+   * Builds a copy-pasteable ChatGPT prompt containing all consultation
+   * context, so Claudia can generate the reading draft in one paste.
+   * Returns null for live call sessions (nothing to draft asynchronously).
+   */
+  static generateClaudiaChatGptPrompt(order: Order): string | null {
+    const isCall = order.tier_id === 'llamada' || order.tier_id === 'call_session';
+    if (isCall) return null;
+
+    const cardCountByTier: Record<string, number> = {
+      '1_carta': 1,
+      '3_cartas': 3,
+      '5_cartas': 5,
+    };
+    const cards = cardCountByTier[order.tier_id] ?? 1;
+    const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id };
+    const plural = cards > 1 ? 's' : '';
+
+    let prompt = `Actúa como una tarotista profesional con más de 20 años de experiencia, de trato cálido y cercano. Redacta una lectura de tarot asíncrona en español mexicano, lista para enviarse por correo electrónico.\n\n`;
+    prompt += `Datos del consultante:\n`;
+    prompt += `- Lectura contratada: ${tierInfo.name} (${cards} carta${plural})\n`;
+    prompt += `- Nombre: ${order.customer_name}\n`;
+    prompt += `- Fecha de nacimiento: ${order.customer_birthdate}\n`;
+    prompt += `- Categoría: ${order.category}\n`;
+    prompt += `- Pregunta o situación: "${order.question}"\n`;
+    if (order.involved_names) {
+      prompt += `- Personas involucradas: ${order.involved_names}\n`;
+    }
+    if (order.core_focus) {
+      prompt += `- Enfoque principal: ${order.core_focus}\n`;
+    }
+    prompt += `\nEstructura de la lectura:\n`;
+    prompt += `1. Una breve introducción sobre la energía que rodea la consulta.\n`;
+    prompt += `2. La tirada de ${cards} carta${plural}: nombra cada carta (mazo y arcano), su posición y su interpretación aplicada directamente a la pregunta.\n`;
+    prompt += `3. Un consejo práctico y accionable.\n`;
+    prompt += `4. Un cierre breve, esperanzador y personal.\n\n`;
+    prompt += `Indicaciones: tono humano, cálido y profesional; entre 350 y 500 palabras; sin lenguaje mecánico; dirigirse al consultante por su nombre.`;
+
+    return prompt;
   }
 
   /**
@@ -584,6 +637,7 @@ export class EmailService {
     const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id, price: order.amount_mxn };
     const subject = `[Lumina Umay] Nueva Consulta Pagada: ${order.customer_name} (${tierInfo.name})`;
     const isCall = order.tier_id === 'llamada' || order.tier_id === 'call_session';
+    const chatgptPrompt = this.generateClaudiaChatGptPrompt(order);
 
     const templateData: Record<string, any> = {
       order_id: order.id,
@@ -603,6 +657,8 @@ export class EmailService {
       core_focus: order.core_focus || '',
       has_core_focus: !!order.core_focus,
       is_call: isCall,
+      chatgpt_prompt: chatgptPrompt || '',
+      has_chatgpt_prompt: !!chatgptPrompt,
       slot_date: slotDetails?.date || '',
       slot_time_start: slotDetails?.time_start || '',
       slot_time_end: slotDetails?.time_end || '',

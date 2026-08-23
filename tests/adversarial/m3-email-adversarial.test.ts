@@ -588,12 +588,12 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
       for (const email of [claudiaEmail, customerEmail]) {
         const html = email.html!;
         expect(html).toContain('LUMINA UMAY');
-        expect(html).toContain('#0d2b2a'); // --teal
-        expect(html).toContain('#081d1c'); // --teal-deep
-        expect(html).toContain('#d4af37'); // --gold
-        expect(html).toContain('#fbf8f2'); // --cream
-        expect(html).toContain('Cormorant Garamond');
-        expect(html).toContain('Jost');
+        // Ivory Sanctuary (design v3) tokens — see DESIGN.md
+        expect(html).toContain('#22302b'); // --ink
+        expect(html).toContain('#8a6a14'); // --gold
+        expect(html).toContain('#f7f2e8'); // --paper
+        expect(html).toContain('Libre Caslon Text');
+        expect(html).toContain('Archivo');
       }
     });
   });

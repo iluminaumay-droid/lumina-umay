@@ -412,23 +412,23 @@ describe('Milestone 1 Adversarial Challenge: Boundary, Malformed Inputs & Seedin
       }
     });
 
-    it('Ch3.3: Seeder generates weekday-only slots conforming to 10:00, 11:30, 14:00, 15:30, 17:00 CDMX and 45-min duration', () => {
+    it('Ch3.3: Seeder generates weekday-only slots conforming to the 9-14 / 16-18 windows at 30-min duration', () => {
       db.prepare(`DELETE FROM slots`).run();
       seedDefaultSlots({ daysAhead: 28 }); // 4 weeks
 
       const slots = db.prepare(`SELECT * FROM slots`).all() as any[];
       expect(slots.length).toBeGreaterThan(0);
 
-      const validCdmxHours = [10, 11, 14, 15, 17];
+      const validCdmxHours = [9, 10, 11, 12, 13, 16, 17];
       const validCdmxMinutes = [0, 30];
 
       for (const slot of slots) {
         const startDate = new Date(slot.start_time);
         const endDate = new Date(slot.end_time);
 
-        // 1. Duration check: exactly 45 minutes (2,700,000 ms)
+        // 1. Duration check: exactly 30 minutes (1,800,000 ms)
         const durationMs = endDate.getTime() - startDate.getTime();
-        expect(durationMs).toBe(45 * 60 * 1000);
+        expect(durationMs).toBe(30 * 60 * 1000);
 
         // 2. Convert to CDMX time (UTC - 6 hours)
         const cdmxStart = new Date(startDate.getTime() - 6 * 3600 * 1000);
@@ -438,15 +438,19 @@ describe('Milestone 1 Adversarial Challenge: Boundary, Malformed Inputs & Seedin
         expect(cdmxDayOfWeek).toBeGreaterThanOrEqual(1);
         expect(cdmxDayOfWeek).toBeLessThanOrEqual(5);
 
-        // Hour and minute check
+        // Hour and minute check — every half hour inside the two windows
         const cdmxHour = cdmxStart.getUTCHours();
         const cdmxMinute = cdmxStart.getUTCMinutes();
 
         expect(validCdmxHours).toContain(cdmxHour);
-        if (cdmxHour === 10 || cdmxHour === 14 || cdmxHour === 17) {
+        if (cdmxHour === 13) {
+          // Last morning session starts 13:00 and ends 13:30
           expect(cdmxMinute).toBe(0);
-        } else if (cdmxHour === 11 || cdmxHour === 15) {
-          expect(cdmxMinute).toBe(30);
+        } else if (cdmxHour === 17) {
+          // Last afternoon session starts 17:00 and ends 17:30
+          expect(cdmxMinute).toBe(0);
+        } else {
+          expect(cdmxMinute === 0 || cdmxMinute === 30).toBe(true);
         }
       }
     });

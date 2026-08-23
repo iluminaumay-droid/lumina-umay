@@ -66,13 +66,14 @@ describe('Milestone 4 Adversarial Challenger Suite: Slot Soft-Lock Lifecycle, St
   // SECTION 1: STATIC ASSET DELIVERY & SPA WILDCARD FALLBACK
   // =========================================================================
   describe('1. Static Asset Delivery & SPA Wildcard Routing', () => {
-    it('1.1: Serves root `/` with valid 200 HTML, Cormorant Garamond font link, Jost and UI markup', async () => {
+    it('1.1: Serves root `/` with valid 200 HTML, Libre Caslon font link, Archivo and UI markup', async () => {
       const res = await request(app).get('/');
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toMatch(/html/);
       expect(res.text).toContain('Lumina Umay');
-      expect(res.text).toMatch(/Cormorant/i);
-      expect(res.text).toMatch(/Jost/i);
+      // Ivory Sanctuary type pairing (design v3)
+      expect(res.text).toMatch(/Libre\s+Caslon/i);
+      expect(res.text).toMatch(/Archivo/i);
       expect(res.text).toContain('booking-form');
       expect(res.text).toContain('faq-accordion');
     });
@@ -85,13 +86,13 @@ describe('Milestone 4 Adversarial Challenger Suite: Slot Soft-Lock Lifecycle, St
       expect(res.text).toContain('id="slot-picker-section"');
     });
 
-    it('1.3: Serves `/styles.css` containing design tokens (--teal, --gold, --cream)', async () => {
+    it('1.3: Serves `/styles.css` containing Ivory Sanctuary design tokens (--paper, --ink, --gold)', async () => {
       const res = await request(app).get('/styles.css');
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toMatch(/css/);
-      expect(res.text).toContain('--teal');
+      expect(res.text).toContain('--paper');
+      expect(res.text).toContain('--ink');
       expect(res.text).toContain('--gold');
-      expect(res.text).toContain('--cream');
     });
 
     it('1.4: Serves `/style.css` alias if referenced', async () => {
@@ -394,7 +395,7 @@ describe('Milestone 4 Adversarial Challenger Suite: Slot Soft-Lock Lifecycle, St
       const res = await fetch(`${LIVE_URL}/styles.css`);
       expect(res.status).toBe(200);
       const text = await res.text();
-      expect(text).toContain('--teal');
+      expect(text).toContain('--paper');
     });
 
     it('5.3: Live HTTP GET /app.js serves client JS controller', async () => {

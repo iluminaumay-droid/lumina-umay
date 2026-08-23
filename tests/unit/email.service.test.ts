@@ -356,8 +356,8 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
       expect(claudiaEmail.html).toContain('Trabajo/Dinero');
       expect(claudiaEmail.html).toContain('150');
       expect(claudiaEmail.html).toContain('24 horas'); // Async SLA banner
-      expect(claudiaEmail.html).toContain('#0d2b2a'); // Luxury brand color
-      expect(claudiaEmail.html).toContain('#d4af37'); // Gold brand color
+      expect(claudiaEmail.html).toContain('#22302b'); // Ink green brand color
+      expect(claudiaEmail.html).toContain('#8a6a14'); // Antique gold brand color
     });
 
     it('3.2: Generates 3-Cartas notification email with optional involved persons', async () => {

@@ -7,3 +7,4 @@ data/
 *.sqlite-shm
 coverage/
 .DS_Store
+.playwright-cli/

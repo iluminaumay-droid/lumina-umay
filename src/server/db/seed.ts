@@ -9,14 +9,23 @@ export interface SeedOptions {
 
 /**
  * Daily consultation time blocks in Mexico Central Time (America/Mexico_City, UTC-6).
- * Monday - Friday: 10:00, 11:30, 14:00, 15:30, 17:00 (45-min duration each).
+ * Monday - Friday, two windows: 9:00-14:00 and 16:00-18:00. 30-minute sessions
+ * starting every half hour; the last session of each window ends 30 minutes
+ * before the window closes (13:00-13:30 and 17:00-17:30).
  */
 const DAILY_SCHEDULE_CDMX = [
-  { startHour: 10, startMinute: 0, durationMinutes: 45 },
-  { startHour: 11, startMinute: 30, durationMinutes: 45 },
-  { startHour: 14, startMinute: 0, durationMinutes: 45 },
-  { startHour: 15, startMinute: 30, durationMinutes: 45 },
-  { startHour: 17, startMinute: 0, durationMinutes: 45 },
+  { startHour: 9, startMinute: 0, durationMinutes: 30 },
+  { startHour: 9, startMinute: 30, durationMinutes: 30 },
+  { startHour: 10, startMinute: 0, durationMinutes: 30 },
+  { startHour: 10, startMinute: 30, durationMinutes: 30 },
+  { startHour: 11, startMinute: 0, durationMinutes: 30 },
+  { startHour: 11, startMinute: 30, durationMinutes: 30 },
+  { startHour: 12, startMinute: 0, durationMinutes: 30 },
+  { startHour: 12, startMinute: 30, durationMinutes: 30 },
+  { startHour: 13, startMinute: 0, durationMinutes: 30 },
+  { startHour: 16, startMinute: 0, durationMinutes: 30 },
+  { startHour: 16, startMinute: 30, durationMinutes: 30 },
+  { startHour: 17, startMinute: 0, durationMinutes: 30 },
 ];
 
 /**

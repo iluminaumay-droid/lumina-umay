@@ -160,18 +160,26 @@ describe('Forensic Auditor Milestone 1 Verification Suite', () => {
         const start = new Date(slot.start_time);
         const end = new Date(slot.end_time);
 
-        // Duration must be exactly 45 minutes
+        // Duration must be exactly 30 minutes
         const diffMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
-        expect(diffMinutes).toBe(45);
+        expect(diffMinutes).toBe(30);
 
         // CDMX hour check (UTC - 6 hours)
         const cdmxStartHour = (start.getUTCHours() - 6 + 24) % 24;
         const cdmxStartMin = start.getUTCMinutes();
+        // Windows 9:00-14:00 and 16:00-18:00; last session ends 30 min before close
         const validStartTimes = [
+          { h: 9, m: 0 },
+          { h: 9, m: 30 },
           { h: 10, m: 0 },
+          { h: 10, m: 30 },
+          { h: 11, m: 0 },
           { h: 11, m: 30 },
-          { h: 14, m: 0 },
-          { h: 15, m: 30 },
+          { h: 12, m: 0 },
+          { h: 12, m: 30 },
+          { h: 13, m: 0 },
+          { h: 16, m: 0 },
+          { h: 16, m: 30 },
           { h: 17, m: 0 }
         ];
 

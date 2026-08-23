@@ -33,9 +33,9 @@ const TIER_METADATA = {
     name: 'Sesión por Llamada',
     price: 450,
     isCall: true,
-    turnaround: 'Sesión en vivo (45 min)',
+    turnaround: 'Sesión en vivo (30 min)',
     title: 'Sesión por Llamada ($450 MXN)',
-    description: '45 minutos en vivo 1 a 1 con Claudia. Tirada completa, preguntas ilimitadas y diálogo directo.'
+    description: '30 minutos en vivo 1 a 1 con Claudia. Tirada completa, preguntas ilimitadas y diálogo directo.'
   }
 };
 

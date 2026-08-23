@@ -9,21 +9,24 @@ import { Order } from '../types/checkout.types.js';
 
 export const webhookRouter = Router();
 
-function parseUtcToCdmx(utcIso: string): { date: string; time_start: string; time_end: string } {
-  const utcDate = new Date(utcIso);
-  const cdmxDate = new Date(utcDate.getTime() - 6 * 60 * 60 * 1000);
-  const date = cdmxDate.toISOString().slice(0, 10);
-  const hours = String(cdmxDate.getUTCHours()).padStart(2, '0');
-  const minutes = String(cdmxDate.getUTCMinutes()).padStart(2, '0');
+function parseUtcToCdmx(startIso: string, endIso?: string): { date: string; time_start: string; time_end: string } {
+  const toCdmxClock = (iso: string) => {
+    const d = new Date(new Date(iso).getTime() - 6 * 60 * 60 * 1000);
+    return {
+      hours: String(d.getUTCHours()).padStart(2, '0'),
+      minutes: String(d.getUTCMinutes()).padStart(2, '0'),
+    };
+  };
 
-  const endDate = new Date(utcDate.getTime() + 45 * 60 * 1000 - 6 * 60 * 60 * 1000);
-  const endHours = String(endDate.getUTCHours()).padStart(2, '0');
-  const endMinutes = String(endDate.getUTCMinutes()).padStart(2, '0');
+  const start = toCdmxClock(startIso);
+  // Use the slot's real end time; fall back to a 30-minute session only if absent.
+  const endSource = endIso || new Date(new Date(startIso).getTime() + 30 * 60 * 1000).toISOString();
+  const end = toCdmxClock(endSource);
 
   return {
-    date,
-    time_start: `${hours}:${minutes}`,
-    time_end: `${endHours}:${endMinutes}`,
+    date: new Date(new Date(startIso).getTime() - 6 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    time_start: `${start.hours}:${start.minutes}`,
+    time_end: `${end.hours}:${end.minutes}`,
   };
 }
 
@@ -190,7 +193,7 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
         if (order.slot_id) {
           const slot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(order.slot_id) as any;
           if (slot) {
-            slotDetails = parseUtcToCdmx(slot.start_time);
+            slotDetails = parseUtcToCdmx(slot.start_time, slot.end_time);
 
             // Check if another order has already booked/approved this slot
             const competingOrder = db

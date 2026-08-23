@@ -37,9 +37,15 @@ export interface AppConfig {
 
 /**
  * Parses "HH:MM,HH:MM,..." slot start-time templates (CDMX local time).
+ * Default windows: 9:00-14:00 and 16:00-18:00; 30-minute sessions starting
+ * every half hour, with the last session of each window ending 30 minutes
+ * before the window closes (13:00-13:30 and 17:00-17:30 respectively).
  */
 function parseSlotTemplates(raw: string | undefined): string[] {
-  const defaults = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+  const defaults = [
+    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00',
+    '16:00', '16:30', '17:00',
+  ];
   if (!raw || !raw.trim()) return defaults;
   const parsed = raw
     .split(',')
@@ -89,9 +95,9 @@ export const config: AppConfig = {
   // Availability engine (see services/availability.service.ts)
   availabilityEnabled: !isTestRun && process.env.AVAILABILITY_ENGINE !== 'off',
   slotTemplatesCdmx: parseSlotTemplates(process.env.SLOT_TEMPLATES),
-  slotDurationMinutes: parseInt(process.env.SLOT_DURATION_MINUTES || '45', 10),
+  slotDurationMinutes: parseInt(process.env.SLOT_DURATION_MINUTES || '30', 10),
   slotBufferMinutes: parseInt(process.env.SLOT_BUFFER_MINUTES || '10', 10),
-  minLeadTimeMinutes: parseInt(process.env.MIN_LEAD_TIME_MINUTES || '120', 10),
+  minLeadTimeMinutes: parseInt(process.env.MIN_LEAD_TIME_MINUTES || '60', 10),
   workdaysIso: parseWorkdays(process.env.WORKDAYS),
   availabilityDaysAhead: parseInt(process.env.AVAILABILITY_DAYS_AHEAD || '21', 10),
   availabilityCacheTtlSeconds: parseInt(process.env.AVAILABILITY_CACHE_TTL_SECONDS || '60', 10),

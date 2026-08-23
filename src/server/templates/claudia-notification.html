@@ -256,6 +256,17 @@
           {{/if}}
         </div>
 
+        <!-- CHATGPT DRAFT PROMPT (async readings only) -->
+        {{#if has_chatgpt_prompt}}
+        <div class="section-card">
+          <div class="section-title">Prompt Listo para ChatGPT</div>
+          <p style="font-size: 13px; color: #78716c; margin: 0 0 10px 0;">
+            Copia y pega el siguiente texto en ChatGPT para generar el borrador de la lectura.
+          </p>
+          <div style="background-color: #f7f2e8; border: 1px solid #eedec3; border-radius: 8px; padding: 16px; font-family: 'Courier New', Courier, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #22302b;">{{chatgpt_prompt}}</div>
+        </div>
+        {{/if}}
+
         <!-- CALL OR ASYNC SLA -->
         {{#if is_call}}
         <div class="call-box">
