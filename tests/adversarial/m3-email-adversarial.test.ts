@@ -206,15 +206,20 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
         EmailService.clearCapturedEmails();
         const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-        // Save/restore explicitly: vi.restoreAllMocks() does NOT undo raw
-        // global assignments, which would poison fetch for later suites.
+        // Save/restore explicitly and delegate non-Resend URLs so concurrent
+        // test suites sharing the worker never get hijacked.
         const originalFetch = global.fetch;
 
         try {
-          const fetchMock = vi.fn().mockResolvedValue({
-            ok: false,
-            status: code,
-            text: async () => JSON.stringify({ statusCode: code, message: error }),
+          const fetchMock = vi.fn().mockImplementation((url: any, init: any) => {
+            if (url && url.toString().includes('api.resend.com')) {
+              return Promise.resolve({
+                ok: false,
+                status: code,
+                text: async () => JSON.stringify({ statusCode: code, message: error }),
+              });
+            }
+            return originalFetch(url, init);
           });
           global.fetch = fetchMock as any;
 
@@ -245,7 +250,12 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
       const originalFetch = global.fetch;
 
       try {
-        const fetchMock = vi.fn().mockRejectedValue(new TypeError('fetch failed: getaddrinfo ENOTFOUND api.resend.com'));
+        const fetchMock = vi.fn().mockImplementation((url: any, init: any) => {
+          if (url && url.toString().includes('api.resend.com')) {
+            return Promise.reject(new TypeError('fetch failed: getaddrinfo ENOTFOUND api.resend.com'));
+          }
+          return originalFetch(url, init);
+        });
         global.fetch = fetchMock as any;
 
         const resendConfig: AppConfig = {
@@ -542,7 +552,7 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
       const slotDetails = {
         date: '2026-08-25',
         time_start: '17:00',
-        time_end: '17:45',
+        time_end: '17:30',
       };
 
       await EmailService.sendOrderNotificationToClaudia(order, slotDetails);
@@ -557,14 +567,14 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
       // Claudia Call Email checks
       expect(claudiaEmail.html).toContain('Horario de Llamada Reservado');
       expect(claudiaEmail.html).toContain('2026-08-25');
-      expect(claudiaEmail.html).toContain('17:00 - 17:45 hrs (CDMX)');
+      expect(claudiaEmail.html).toContain('17:00 - 17:30 hrs (CDMX)');
       expect(claudiaEmail.html).not.toContain('Compromiso de Entrega Asíncrona');
       expect(claudiaEmail.html).not.toContain('plazo máximo de 24 horas');
 
       // Customer Call Email checks
       expect(customerEmail.html).toContain('Cita de Llamada Confirmada');
       expect(customerEmail.html).toContain('2026-08-25');
-      expect(customerEmail.html).toContain('17:00 - 17:45 hrs (Hora de la Ciudad de México)');
+      expect(customerEmail.html).toContain('17:00 - 17:30 hrs (Hora de la Ciudad de México)');
       expect(customerEmail.html).toContain('espacio tranquilo y libre de distracciones 5 minutos antes');
       expect(customerEmail.html).not.toContain('Garantía de Entrega (24 Horas)');
       expect(customerEmail.html).not.toContain('plazo máximo de 24 horas');
@@ -573,7 +583,7 @@ describe('Milestone 3 Adversarial & Stress Suite: Order Email Dispatcher & Templ
 
       // Plaintext checks
       expect(customerEmail.body).toContain('2026-08-25');
-      expect(customerEmail.body).toContain('17:00 - 17:45 hrs (Hora Ciudad de México)');
+      expect(customerEmail.body).toContain('17:00 - 17:30 hrs (Hora Ciudad de México)');
       expect(customerEmail.body).toContain('Claudia se conectará contigo puntualmente');
     });
 

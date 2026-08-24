@@ -74,7 +74,7 @@ describe('Milestone 3 Adversarial & Concurrency Stress Suite: Email Dispatcher, 
     lockToken?: string
   ) {
     const startTime = new Date(Date.now() + offsetHours * 3600 * 1000).toISOString();
-    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 30 * 60 * 1000).toISOString();
     let lockedAt: string | null = null;
     let lockExpiresAt: string | null = null;
 
@@ -140,7 +140,7 @@ describe('Milestone 3 Adversarial & Concurrency Stress Suite: Email Dispatcher, 
 
       for (const order of orders) {
         const slotDetails = order.slot_id
-          ? { date: '2026-08-25', time_start: '15:00', time_end: '15:45' }
+          ? { date: '2026-08-25', time_start: '15:00', time_end: '15:30' }
           : null;
 
         dispatchPromises.push(EmailService.sendOrderNotificationToClaudia(order, slotDetails));
@@ -587,7 +587,7 @@ describe('Milestone 3 Adversarial & Concurrency Stress Suite: Email Dispatcher, 
       const slotDetails = {
         date: '2026-08-30',
         time_start: '17:00',
-        time_end: '17:45',
+        time_end: '17:30',
       };
 
       await EmailService.sendOrderNotificationToClaudia(order, slotDetails);
@@ -600,18 +600,18 @@ describe('Milestone 3 Adversarial & Concurrency Stress Suite: Email Dispatcher, 
       // Claudia Email assertions for Live Call
       expect(claudia.html).toContain('Horario de Llamada Reservado');
       expect(claudia.html).toContain('2026-08-30');
-      expect(claudia.html).toContain('17:00 - 17:45 hrs (CDMX)');
+      expect(claudia.html).toContain('17:00 - 17:30 hrs (CDMX)');
       expect(claudia.body).toContain('2026-08-30');
-      expect(claudia.body).toContain('17:00 - 17:45 hrs (CDMX)');
+      expect(claudia.body).toContain('17:00 - 17:30 hrs (CDMX)');
       expect(claudia.html).not.toContain('Compromiso de Entrega Asíncrona');
 
       // Customer Email assertions for Live Call
       expect(customer.html).toContain('Cita de Llamada Confirmada');
       expect(customer.html).toContain('2026-08-30');
-      expect(customer.html).toContain('17:00 - 17:45 hrs (Hora de la Ciudad de México)');
+      expect(customer.html).toContain('17:00 - 17:30 hrs (Hora de la Ciudad de México)');
       expect(customer.html).toContain('espacio tranquilo y libre de distracciones');
       expect(customer.body).toContain('2026-08-30');
-      expect(customer.body).toContain('17:00 - 17:45 hrs (Hora Ciudad de México)');
+      expect(customer.body).toContain('17:00 - 17:30 hrs (Hora Ciudad de México)');
       expect(customer.html).not.toContain('Garantía de Entrega (24 Horas)');
     });
   });

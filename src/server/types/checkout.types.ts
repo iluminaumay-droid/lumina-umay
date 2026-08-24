@@ -90,14 +90,14 @@ export const TIER_CONFIG: Record<string, TierInfo> = {
     id: 'llamada',
     price: 450,
     name: 'Sesión por Llamada',
-    description: 'Sesión en vivo de 45 minutos por videollamada / llamada en horario reservado.',
+    description: 'Sesión en vivo de 30 minutos por videollamada / llamada en horario reservado.',
     isCall: true,
   },
   'call_session': {
     id: 'llamada',
     price: 450,
     name: 'Sesión por Llamada',
-    description: 'Sesión en vivo de 45 minutos por videollamada / llamada en horario reservado.',
+    description: 'Sesión en vivo de 30 minutos por videollamada / llamada en horario reservado.',
     isCall: true,
   },
 };

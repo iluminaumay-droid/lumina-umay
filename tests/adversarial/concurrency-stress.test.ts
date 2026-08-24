@@ -18,13 +18,13 @@ describe('Adversarial Concurrency, Stress & Race Condition Test Suite (Milestone
     db.prepare(`DELETE FROM slots`).run();
 
     const futureStart1 = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-    const futureEnd1 = new Date(Date.now() + 48 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureEnd1 = new Date(Date.now() + 48 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     const futureStart2 = new Date(Date.now() + 50 * 60 * 60 * 1000).toISOString();
-    const futureEnd2 = new Date(Date.now() + 50 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureEnd2 = new Date(Date.now() + 50 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     const futureStart3 = new Date(Date.now() + 52 * 60 * 60 * 1000).toISOString();
-    const futureEnd3 = new Date(Date.now() + 52 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureEnd3 = new Date(Date.now() + 52 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)

@@ -6,7 +6,7 @@
 CREATE TABLE IF NOT EXISTS slots (
     id TEXT PRIMARY KEY,                              -- UUIDv4 or deterministic slot ID
     start_time TEXT NOT NULL UNIQUE,                 -- ISO-8601 UTC string (e.g. '2026-08-20T16:00:00.000Z')
-    end_time TEXT NOT NULL,                           -- ISO-8601 UTC string (e.g. '2026-08-20T16:45:00.000Z')
+    end_time TEXT NOT NULL,                           -- ISO-8601 UTC string (e.g. '2026-08-20T16:30:00.000Z')
     status TEXT NOT NULL DEFAULT 'available' CHECK(status IN ('available', 'locked', 'booked', 'cancelled', 'AVAILABLE', 'SOFT_LOCKED', 'BOOKED', 'CANCELLED')),
     locked_at TEXT,                                   -- ISO-8601 UTC string when soft-lock acquired
     lock_expires_at TEXT,                             -- ISO-8601 UTC string when soft-lock expires (now + 15m)
@@ -67,3 +67,18 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 
 CREATE INDEX IF NOT EXISTS idx_webhook_payment_id ON webhook_events(mp_payment_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_status ON webhook_events(status);
+
+-- 4. Promo Redemptions (discount-code audit trail & abuse guard)
+--    WELCOME reads its global cap and per-IP limit from this table inside the
+--    redemption transaction; other codes are recorded for auditing only.
+--    IPs are stored as salted SHA-256 hashes (see services/promo.service.ts).
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL,                               -- normalized uppercase code
+    order_id TEXT,                                    -- orders.id it was applied to
+    ip_hash TEXT,                                     -- salted hash of the client IP
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_promo_code ON promo_redemptions(code);
+CREATE INDEX IF NOT EXISTS idx_promo_code_ip ON promo_redemptions(code, ip_hash);

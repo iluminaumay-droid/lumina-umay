@@ -77,6 +77,10 @@ export const createPreferenceSchema = z
     core_focus: z.string().trim().optional(),
     slot_id: z.string().trim().optional(),
     lock_token: z.string().trim().optional(),
+    // Optional discount code (e.g. WELCOME / RICHARDTEST2004). Unknown keys
+    // are stripped by zod by default — this field must be declared explicitly
+    // or codes would silently vanish before reaching checkout.
+    promo_code: z.string().trim().max(64).optional(),
     amount: z.number().optional(),
   })
   .superRefine((data, ctx) => {

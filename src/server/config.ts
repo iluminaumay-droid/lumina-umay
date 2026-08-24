@@ -33,6 +33,10 @@ export interface AppConfig {
   workdaysIso: number[];
   availabilityDaysAhead: number;
   availabilityCacheTtlSeconds: number;
+  // Promo codes & owner tools
+  adminSlotCode: string;
+  promoIpSalt: string;
+  welcomeMaxRedemptions: number;
 }
 
 /**
@@ -101,4 +105,8 @@ export const config: AppConfig = {
   workdaysIso: parseWorkdays(process.env.WORKDAYS),
   availabilityDaysAhead: parseInt(process.env.AVAILABILITY_DAYS_AHEAD || '21', 10),
   availabilityCacheTtlSeconds: parseInt(process.env.AVAILABILITY_CACHE_TTL_SECONDS || '60', 10),
+  // Promo codes & owner tools (see services/promo.service.ts)
+  adminSlotCode: process.env.ADMIN_SLOT_CODE || 'CLAUDIAREMOVE7207',
+  promoIpSalt: process.env.PROMO_IP_SALT || 'lumina-umay-promo-salt-v1',
+  welcomeMaxRedemptions: parseInt(process.env.WELCOME_MAX_REDEMPTIONS || '50', 10),
 };

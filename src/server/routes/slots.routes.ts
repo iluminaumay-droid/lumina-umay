@@ -1,6 +1,10 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
+import { db } from '../db/database.js';
 import { SlotService } from '../services/slot.service.js';
 import { AvailabilityService } from '../services/availability.service.js';
+import { isAdminCode } from '../services/promo.service.js';
+import { syncSlotToSupabase } from '../db/supabase.js';
 import { SlotError } from '../types/slot.types.js';
 import { SlotIdParamSchema, ReleaseSlotBodySchema, GetSlotsQuerySchema } from '../validators/slot.validator.js';
 
@@ -52,6 +56,80 @@ slotsRouter.post('/:id/lock', async (req: Request, res: Response, next: NextFunc
         code: error.code,
         error: error.message,
       });
+    }
+    return next(error);
+  }
+});
+
+/**
+ * POST /api/slots/:id/remove
+ * Owner-only convenience (code from ADMIN_SLOT_CODE): removes a specific time
+ * from public availability without touching Claudia's calendar. The row is
+ * marked 'cancelled' — the availability engine treats cancelled rows as holds,
+ * so the deterministic candidate is never regenerated on later refreshes.
+ * Confirmed bookings are refused; those need a refund/reschedule, not a hide.
+ */
+const removeSlotSchema = z.object({
+  admin_code: z.string().trim().min(1),
+});
+
+slotsRouter.post('/:id/remove', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const params = SlotIdParamSchema.parse(req.params);
+    const body = removeSlotSchema.parse(req.body || {});
+
+    if (!isAdminCode(body.admin_code)) {
+      return res.status(403).json({
+        success: false,
+        error: 'Código de administrador no válido.',
+      });
+    }
+
+    const slot = SlotService.getSlotById(params.id);
+    if (!slot) {
+      return res.status(404).json({
+        success: false,
+        error: 'El horario no fue encontrado.',
+      });
+    }
+
+    if (['BOOKED', 'booked'].includes(slot.status.toUpperCase())) {
+      return res.status(409).json({
+        success: false,
+        error: 'Este horario ya tiene una reserva confirmada y no puede eliminarse desde el sitio.',
+      });
+    }
+
+    const nowIso = SlotService.getCurrentIso();
+    const result = db.prepare(`
+      UPDATE slots
+      SET status = 'cancelled',
+          locked_at = NULL,
+          lock_expires_at = NULL,
+          lock_token = NULL,
+          updated_at = ?
+      WHERE id = ?
+        AND status IN ('available', 'AVAILABLE', 'locked', 'SOFT_LOCKED')
+    `).run(nowIso, params.id);
+
+    if (result.changes === 0) {
+      return res.status(409).json({
+        success: false,
+        error: 'El horario cambió de estado hace unos segundos. Refresca e intenta de nuevo.',
+      });
+    }
+
+    const updated = SlotService.getSlotById(params.id);
+    if (updated) {
+      syncSlotToSupabase(updated as any).catch(() => {});
+    }
+    // Re-materialize immediately so the client grid reflects the removal.
+    await AvailabilityService.ensureUpcomingSlots({ force: true });
+
+    return res.status(200).json({ success: true, message: 'Horario eliminado correctamente.' });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'Solicitud inválida.' });
     }
     return next(error);
   }

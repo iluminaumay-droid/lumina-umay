@@ -35,7 +35,7 @@ describe('Milestone 2 Concurrency, Race Condition & Adversarial Stress Suite', (
     lockExpiresInMinutes?: number
   ) {
     const startTime = new Date(Date.now() + offsetHours * 3600 * 1000).toISOString();
-    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 30 * 60 * 1000).toISOString();
     let lockedAt: string | null = null;
     let lockExpiresAt: string | null = null;
 

@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   LUMINA UMAY — DESIGN SYSTEM v3 "IVORY SANCTUARY"
-   Warm paper · ink green · antique gold · oxblood accent
-   Editorial print aesthetic: flat surfaces, hairline borders, engraved
-   line-art ornaments. No glass, no glow, no gradients on UI surfaces.
+   LUMINA UMAY — DESIGN SYSTEM v3.5 "OBSIDIAN SANCTUARY"
+   Deep obsidian night · luminous parchment · antique gold · celestial ruby
+   Editorial print aesthetic in deep cosmic tones: flat surfaces, hairline
+   borders, engraved line-art ornaments. No glass, no neon.
    See DESIGN.md for the specification.
    ══════════════════════════════════════════════════════════════════════ */
 
@@ -13,27 +13,29 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Paper & Ink */
-  --paper: #f7f2e8;
-  --paper-raised: #fdfaf3;
-  --paper-deep: #efe8d8;
-  --ink: #22302b;
-  --ink-strong: #182420;
-  --ink-soft: #55625b;
-  --ink-muted: #8a938c;
+  /* Obsidian & Parchment */
+  --paper: #090a0d;
+  --paper-raised: #12151b;
+  --paper-deep: #181c24;
+  --ink: #e4dfd7;
+  --ink-strong: #fdfbf7;
+  --ink-soft: #9aa39f;
+  /* Recalibrated for dark surfaces: the ivory-era green-grey (#68736e)
+     measured ~3.7:1 on cards, below WCAG AA for the small text it drives. */
+  --ink-muted: #7d8883;
 
   /* Accents */
-  --gold: #8a6a14;          /* AA on paper for small text */
-  --gold-ornament: #b8922e; /* decorative lines & flourishes only */
-  --wine: #6d2f28;
-  --wine-soft: #f3e4de;
+  --gold: #d4af37;          /* Luminous gold on dark surfaces */
+  --gold-ornament: #b8922e; /* Decorative lines & flourishes */
+  --wine: #d9655d;          /* Warm celestial ruby */
+  --wine-soft: #2c1616;
 
   /* Lines & Shadows */
-  --line: rgba(34, 48, 43, 0.14);
-  --line-strong: rgba(34, 48, 43, 0.32);
-  --shadow-card: 0 1px 2px rgba(52, 42, 24, 0.06), 0 16px 40px -18px rgba(52, 42, 24, 0.28);
+  --line: rgba(212, 175, 55, 0.14);
+  --line-strong: rgba(212, 175, 55, 0.28);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
 
   /* Shape & Motion */
   --radius-sm: 8px;
@@ -45,20 +47,20 @@
 
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(34, 48, 43, 0.35) var(--paper-deep);
+  scrollbar-color: rgba(212, 175, 55, 0.35) var(--paper-deep);
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--paper-deep); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(34, 48, 43, 0.35);
+  background: rgba(212, 175, 55, 0.35);
   border-radius: var(--radius-pill);
   border: 2px solid var(--paper-deep);
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(34, 48, 43, 0.55); }
+::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
 
 ::selection {
-  background: rgba(184, 146, 46, 0.32);
+  background: rgba(212, 175, 55, 0.35);
   color: var(--ink-strong);
 }
 
@@ -68,7 +70,7 @@ html, body {
   background-color: var(--paper);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(184, 146, 46, 0.10) 0%, transparent 65%);
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(184, 146, 46, 0.12) 0%, transparent 65%);
   color: var(--ink);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -81,7 +83,7 @@ img { max-width: 100%; }
 button:focus-visible,
 a:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -103,9 +105,9 @@ a:focus-visible,
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(247, 242, 232, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* Solid paper, not glass: translucency smeared the dark plate grey on
+     scroll (and DESIGN.md bans glassmorphism anyway). */
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
@@ -232,9 +234,9 @@ a:focus-visible,
 ═════════════════════════════════════════════════════════════ */
 /* ═════════════════════════════════════════════════════════════
    HERO — COSMIC PLATE
-   The one deliberate dark exception to the ivory page: a full-bleed
-   black hole rendered by /blackhole.js into .hero-cosmos. Copy sits
-   on the scrimmed edge; the hole owns the other half.
+   The obsidian opening statement: a full-bleed black hole rendered
+   by /blackhole.js into .hero-cosmos. Copy sits on the scrimmed
+   edge; the hole owns the other half.
 ═════════════════════════════════════════════════════════════ */
 .hero-section {
   /* Break out of the centred column to true viewport width */
@@ -249,7 +251,7 @@ a:focus-visible,
   min-height: 92vh;
   min-height: calc(100svh - 64px); /* clears the fixed bottom tab bar */
   padding: 84px 20px 72px;
-  background-color: #0a0805;
+  background-color: var(--paper);
 }
 
 @media (min-width: 860px) {
@@ -258,6 +260,20 @@ a:focus-visible,
     min-height: min(92svh, 900px);
     padding: 110px 28px 96px;
   }
+}
+
+/* Gilded horizon: one engraved gold hairline where the night plate meets
+   the page — turns the hard cut into a deliberate seam. */
+.hero-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(184, 146, 46, 0.35);
+  z-index: 1;
+  pointer-events: none;
 }
 
 .hero-container {
@@ -316,7 +332,7 @@ a:focus-visible,
   text-transform: uppercase;
   line-height: 1.0;
   text-wrap: balance;
-  color: var(--paper);
+  color: var(--ink-strong);
   margin-bottom: 12px;
 }
 
@@ -325,7 +341,7 @@ a:focus-visible,
   font-style: italic;
   font-size: clamp(22px, 2.8vw, 32px);
   font-weight: 400;
-  color: #e3bd5f; /* brightened gold — --gold is tuned for paper, not night */
+  color: #e3bd5f; /* brightened gold variant for the cosmic plate — reads brighter than --gold over the black-hole gas */
   line-height: 1.25;
   margin-bottom: 18px;
 }
@@ -353,11 +369,11 @@ a:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: #fdfaf3;
-  color: var(--ink-strong);
+  background: var(--gold);
+  color: #090a0d;
   font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
   padding: 15px 30px;
   border-radius: var(--radius-sm);
@@ -368,7 +384,7 @@ a:focus-visible,
 }
 
 .btn-primary-hero:hover {
-  background: var(--paper-deep);
+  background: #e3bd5f;
   transform: translateY(-2px);
 }
 
@@ -430,11 +446,12 @@ a:focus-visible,
    SECTION HEADERS & SERVICES
 ═════════════════════════════════════════════════════════════ */
 .section-container {
-  padding: 40px 20px 110px;
+  /* Extra top room: the eye needs an exhale after the tall dark plate */
+  padding: 64px 20px 110px;
 }
 
 @media (min-width: 860px) {
-  .section-container { padding: 56px 28px 90px; }
+  .section-container { padding: 80px 28px 90px; }
 }
 
 .section-header {
@@ -494,7 +511,7 @@ a:focus-visible,
 
 .service-row:hover,
 .service-row:focus-visible {
-  background: rgba(34, 48, 43, 0.035);
+  background: rgba(212, 175, 55, 0.04);
 }
 
 @media (max-width: 720px) {
@@ -678,8 +695,8 @@ a:focus-visible,
 }
 
 .support-faq-btn:hover {
-  background: rgba(34, 48, 43, 0.05);
-  border-color: var(--ink);
+  background: rgba(212, 175, 55, 0.08);
+  border-color: var(--gold);
 }
 
 .blessing-footer {
@@ -811,13 +828,18 @@ a:focus-visible,
 }
 
 .tier-segment-btn:hover {
-  background: rgba(34, 48, 43, 0.05);
+  background: rgba(212, 175, 55, 0.08);
   color: var(--ink-strong);
 }
 
 .tier-segment-btn.active {
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: var(--gold);
+  color: #090a0d;
+  font-weight: 700;
+}
+
+.tier-segment-btn.active .tier-badge-micro {
+  color: #5c4033;
 }
 
 .tier-badge-micro {
@@ -867,10 +889,11 @@ a:focus-visible,
 
 .price-chip-highlight {
   display: inline-block;
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: var(--paper-deep);
+  color: var(--gold);
+  border: 1px solid var(--gold-ornament);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   padding: 7px 26px;
   border-radius: var(--radius-sm);
@@ -937,6 +960,17 @@ a:focus-visible,
   line-height: 1.4;
 }
 
+/* Promo / discount code field (both booking forms) */
+.promo-field { margin-top: 4px; }
+
+.promo-input {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.promo-hint-ok { color: var(--gold); }
+.promo-hint-error { color: var(--wine); }
+
 .text-input, .select-input {
   width: 100%;
   background: var(--paper);
@@ -954,8 +988,8 @@ a:focus-visible,
 .text-input::placeholder { color: var(--ink-muted); }
 
 .text-input:focus, .select-input:focus {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(34, 48, 43, 0.12);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
 }
 
 .date-input { cursor: pointer; }
@@ -971,7 +1005,7 @@ a:focus-visible,
 .select-input {
   appearance: none;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M1 2l6 6 6-6' stroke='%2322302b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M1 2l6 6 6-6' stroke='%23d4af37' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 16px center;
   padding-right: 42px;
@@ -1031,14 +1065,15 @@ a:focus-visible,
 }
 
 .day-pill:hover {
-  border-color: var(--ink);
+  border-color: var(--gold);
   transform: translateY(-2px);
 }
 
 .day-pill.selected {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-raised);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #090a0d;
+  font-weight: 700;
 }
 
 .day-pill.empty {
@@ -1061,7 +1096,9 @@ a:focus-visible,
 }
 
 .day-pill.selected .day-pill-weekday {
-  opacity: 0.85;
+  opacity: 0.95;
+  color: #090a0d;
+  font-weight: 700;
 }
 
 .day-pill-date {
@@ -1102,15 +1139,45 @@ a:focus-visible,
 }
 
 .slot-chip:hover {
-  border-color: var(--ink);
+  border-color: var(--gold);
   transform: translateY(-2px);
 }
 
 .slot-chip.selected {
-  background: var(--ink);
-  color: var(--paper-raised);
-  font-weight: 600;
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #090a0d;
+  font-weight: 700;
+  border-color: var(--gold);
+}
+
+/* Owner mode (unlocked via the admin code): chips become removal targets.
+   The ✕ rides on a ::after so no extra DOM is needed inside the button. */
+.slot-chip.admin-mode {
+  border-style: dashed;
+  border-color: rgba(217, 101, 93, 0.55);
+}
+
+.slot-chip.admin-mode:hover {
+  border-color: var(--wine);
+  background: var(--wine-soft);
+}
+
+.slot-chip.admin-mode::after {
+  content: '✕';
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--wine);
+  background: var(--paper-raised);
+  border: 1px solid rgba(217, 101, 93, 0.6);
+  border-radius: 50%;
 }
 
 .slot-chip.selected::after {
@@ -1120,7 +1187,8 @@ a:focus-visible,
   right: 8px;
   font-size: 10px;
   font-weight: 700;
-  opacity: 0.85;
+  opacity: 0.95;
+  color: #090a0d;
 }
 
 .slot-date {
@@ -1138,7 +1206,7 @@ a:focus-visible,
 .slot-lock-banner {
   margin-top: 10px;
   background: var(--wine-soft);
-  border: 1px solid rgba(109, 47, 40, 0.3);
+  border: 1px solid rgba(217, 101, 93, 0.35);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   font-size: 12px;
@@ -1148,38 +1216,101 @@ a:focus-visible,
 
 .slot-lock-banner.hidden { display: none; }
 
-/* SUBMIT BUTTON */
+/* SUBMIT BUTTON — carved wooden pay button.
+   Owner-approved exception to DESIGN.md's "no gradients on UI surfaces":
+   this one button is deliberately skeuomorphic (warm wood, inset highlights,
+   grain). Do not spread the gradient to other components, and do not
+   "fix" this block back to flat ink. */
 .submit-pay-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   width: 100%;
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: linear-gradient(180deg, #f5deb3 0%, #e8d09a 55%, #deb887 100%);
+  color: #5c4033;
   font-family: inherit;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
   padding: 16px 24px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  transition: background-color 0.2s var(--ease-spring), transform 0.2s var(--ease-spring);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(92, 64, 51, 0.22),
+    0 8px 16px -8px rgba(92, 64, 51, 0.45);
+  transition: background 0.4s var(--ease-spring), box-shadow 0.4s var(--ease-spring),
+    transform 0.4s var(--ease-spring);
   margin-top: 10px;
 }
 
-.submit-pay-btn:hover {
-  background: var(--ink-strong);
-  transform: translateY(-2px);
+/* Wood grain: a pseudo-element on the BUTTON itself, never a DOM child —
+   app.js replaces the button's innerHTML with a spinner mid-submission,
+   and pseudo-elements survive that. */
+.submit-pay-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    repeating-linear-gradient(93deg,
+      transparent 0 6px, rgba(139, 90, 43, 0.16) 6px 7px,
+      transparent 7px 14px, rgba(139, 90, 43, 0.09) 14px 15px),
+    repeating-linear-gradient(88deg,
+      transparent 0 23px, rgba(92, 64, 51, 0.07) 23px 25px);
 }
 
-.submit-pay-btn:active { transform: scale(0.98); }
+/* Resting 3D tilt, motion-gated so reduced-motion users get a flat button
+   (the global reduce block zeroes durations but cannot remove a transform). */
+@media (prefers-reduced-motion: no-preference) {
+  .submit-pay-btn:not(:disabled) {
+    transform: perspective(500px) rotateX(5deg);
+  }
+}
+
+.submit-pay-btn:hover:not(:disabled),
+.submit-pay-btn:focus-visible:not(:disabled) {
+  /* Flatten on focus too, so the keyboard outline hugs an untilted box.
+     :not(:disabled) keeps the submitting button in resting wood tones —
+     it keeps keyboard focus while the spinner runs. */
+  background: linear-gradient(180deg, #f5e0c0 0%, #e0c49c 100%);
+  transform: perspective(500px) rotateX(0deg) translateY(-3px);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.6),
+    inset 0 -4px 8px rgba(92, 64, 51, 0.25),
+    0 10px 22px -8px rgba(92, 64, 51, 0.5);
+}
+
+.submit-pay-btn:active:not(:disabled) {
+  /* Keep the perspective in the composed transform — a bare scale() here
+     would make the button visibly jump out of its 3D tilt mid-click */
+  background: linear-gradient(180deg, #e0c49c 0%, #c19a6b 100%);
+  transform: perspective(500px) rotateX(0deg) scale(0.98) translateY(2px);
+  box-shadow:
+    inset 0 3px 6px rgba(92, 64, 51, 0.25),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.3),
+    0 2px 8px rgba(92, 64, 51, 0.2);
+}
 
 .submit-pay-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
+  filter: saturate(0.65);
+}
+
+/* The submitting spinner reads against wheat, not the default ink-on-paper */
+.submit-pay-btn .spinner-dot {
+  border-color: rgba(92, 64, 51, 0.28);
+  border-top-color: #5c4033;
 }
 
 .form-contact-footer {
@@ -1334,20 +1465,20 @@ a:focus-visible,
   justify-content: center;
   gap: 8px;
   width: 100%;
-  background: var(--ink);
-  color: var(--paper-raised);
+  background: var(--gold);
+  color: #090a0d;
   border: none;
   text-decoration: none;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 13px 18px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
-.btn-direct-contact:hover { background: var(--ink-strong); }
+.btn-direct-contact:hover { background: #e3bd5f; }
 
 /* FAQ ACCORDION */
 .faq-card-section {
@@ -1405,7 +1536,7 @@ a:focus-visible,
 
 .faq-item.open {
   background: var(--paper-raised);
-  border-color: var(--ink);
+  border-color: var(--gold);
 }
 
 .faq-trigger {
@@ -1482,9 +1613,8 @@ a:focus-visible,
   left: 0;
   right: 0;
   width: 100%;
-  background: rgba(247, 242, 232, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* Solid paper, not glass — same reason as the desktop navbar */
+  background: var(--paper);
   border-top: 1px solid var(--line);
   display: flex;
   z-index: 1000;
@@ -1539,7 +1669,7 @@ a:focus-visible,
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(24, 36, 32, 0.55);
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1557,7 +1687,7 @@ a:focus-visible,
   width: 100%;
   max-width: 460px;
   text-align: center;
-  box-shadow: 0 30px 80px -20px rgba(24, 30, 26, 0.5);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 1px rgba(212, 175, 55, 0.3);
 }
 
 .modal-state {
@@ -1636,8 +1766,8 @@ a:focus-visible,
 }
 
 .btn-modal-close:hover {
-  background: rgba(34, 48, 43, 0.05);
-  border-color: var(--ink);
+  background: rgba(212, 175, 55, 0.08);
+  border-color: var(--gold);
 }
 
 /* SPINNER */
@@ -1645,9 +1775,9 @@ a:focus-visible,
   display: inline-block;
   width: 20px;
   height: 20px;
-  border: 2.5px solid rgba(34, 48, 43, 0.18);
+  border: 2.5px solid rgba(212, 175, 55, 0.2);
   border-radius: 50%;
-  border-top-color: var(--ink);
+  border-top-color: var(--gold);
   animation: spin 0.8s linear infinite;
 }
 
@@ -1661,20 +1791,21 @@ a:focus-visible,
   to { transform: rotate(360deg); }
 }
 
-/* TOAST — solid ink, high contrast */
+/* TOAST — dark raised surface with gold border */
 .toast {
   position: fixed;
   top: 20px;
   left: 50%;
   transform: translateX(-50%) translateY(-100px);
-  background: var(--ink-strong);
-  color: var(--paper-raised);
+  background: var(--paper-deep);
+  color: var(--ink-strong);
+  border: 1px solid var(--line-strong);
   padding: 13px 26px;
   border-radius: var(--radius-sm);
   font-size: 13px;
   font-weight: 500;
   z-index: 3000;
-  box-shadow: 0 12px 40px -10px rgba(24, 30, 26, 0.55);
+  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55);
   transition: transform 0.3s var(--ease-spring);
   max-width: 90%;
   text-align: center;
@@ -1746,7 +1877,7 @@ a:focus-visible,
 
 /* Intentional, brand-tinted tap highlight instead of the OS default */
 * {
-  -webkit-tap-highlight-color: rgba(34, 48, 43, 0.08);
+  -webkit-tap-highlight-color: rgba(212, 175, 55, 0.1);
 }
 
 /* Scroll chaining never leaks out of contained areas */
@@ -1841,9 +1972,10 @@ a:focus-visible,
 .wizard-step-ind.active { color: var(--ink-strong); }
 
 .wizard-step-ind.active .wizard-step-num {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-raised);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #090a0d;
+  font-weight: 700;
 }
 
 .wizard-step-ind.done { color: var(--gold); }

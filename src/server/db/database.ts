@@ -176,6 +176,17 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 
 CREATE INDEX IF NOT EXISTS idx_webhook_payment_id ON webhook_events(mp_payment_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_status ON webhook_events(status);
+
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL,
+    order_id TEXT,
+    ip_hash TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_promo_code ON promo_redemptions(code);
+CREATE INDEX IF NOT EXISTS idx_promo_code_ip ON promo_redemptions(code, ip_hash);
 `;
 
 let dbInstance: LuminaDatabase | null = null;

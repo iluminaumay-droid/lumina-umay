@@ -32,13 +32,13 @@ describe('Milestone 4 Adversarial Challenger Suite: Slot Soft-Lock Lifecycle, St
 
     const now = Date.now();
     const s1Start = new Date(now + 24 * 3600 * 1000).toISOString();
-    const s1End = new Date(now + 24 * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const s1End = new Date(now + 24 * 3600 * 1000 + 30 * 60 * 1000).toISOString();
 
     const s2Start = new Date(now + 48 * 3600 * 1000).toISOString();
-    const s2End = new Date(now + 48 * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const s2End = new Date(now + 48 * 3600 * 1000 + 30 * 60 * 1000).toISOString();
 
     const s3Start = new Date(now + 72 * 3600 * 1000).toISOString();
-    const s3End = new Date(now + 72 * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const s3End = new Date(now + 72 * 3600 * 1000 + 30 * 60 * 1000).toISOString();
 
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)

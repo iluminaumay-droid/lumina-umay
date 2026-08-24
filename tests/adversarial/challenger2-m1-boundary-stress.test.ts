@@ -24,7 +24,7 @@ describe('Milestone 1 Adversarial Challenge: Boundary, Malformed Inputs & Seedin
   // Helper to create uniquely timed slot
   function createSlot(id: string, offsetHours: number = 24, status: 'available' | 'locked' | 'booked' = 'available', lockToken?: string, lockExpiresInMinutes?: number) {
     const startTime = new Date(Date.now() + offsetHours * 3600 * 1000).toISOString();
-    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const endTime = new Date(Date.now() + offsetHours * 3600 * 1000 + 30 * 60 * 1000).toISOString();
     let lockedAt: string | null = null;
     let lockExpiresAt: string | null = null;
 

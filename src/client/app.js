@@ -56,7 +56,13 @@ const state = {
   selectedDay: null,
   wizardStep: 1,
   isSubmitting: false,
-  pollTimer: null
+  pollTimer: null,
+  // Validated promo codes per form ('free' kind only — admin codes unlock
+  // owner tools instead). Values: null | code string.
+  promo: { lectura: null, llamada: null },
+  // Owner mode unlocked via CLAUDIAREMOVE7207: time chips become removable.
+  adminUnlocked: false,
+  adminCode: null
 };
 
 // ── NAVIGATION CONTROLLER ──
@@ -124,8 +130,8 @@ function selectTier(tierId) {
   const featureTitle = document.getElementById('tier-feature-title');
   const featureDesc = document.getElementById('tier-feature-desc');
 
-  if (badge) badge.textContent = `$${price} MXN`;
-  if (btnLabel) btnLabel.textContent = `$${price} MXN`;
+  if (badge) badge.textContent = formatTierPrice(tierId);
+  if (btnLabel) btnLabel.textContent = formatTierPrice(tierId);
   if (featureTitle) featureTitle.textContent = tierInfo.title;
   if (featureDesc) featureDesc.textContent = tierInfo.description;
 
@@ -149,6 +155,86 @@ function selectTier(tierId) {
   }
 }
 window.selectTier = selectTier;
+
+// ── PROMO CODES & OWNER MODE ──
+// Codes are validated by the server (POST /api/promo/validate) the moment the
+// field loses focus; the checkout re-validates transactionally, so this UI is
+// only a preview. 'free' codes zero out the displayed price and are sent with
+// the order; the owner key unlocks slot removal on the Sesión screen instead.
+function formatTierPrice(tierId) {
+  const info = TIER_METADATA[tierId];
+  if (!info) return '';
+  if (state.promo.lectura) return '$0 MXN';
+  return `$${info.price} MXN`;
+}
+
+function updateCallPriceLabel() {
+  const el = document.getElementById('call-btn-price-label');
+  if (el) el.textContent = state.promo.llamada ? '$0 MXN' : '$450 MXN';
+}
+
+function setPromoHint(which, message, tone) {
+  const hint = document.getElementById(`promo-hint-${which}`);
+  if (!hint) return;
+  hint.textContent = message;
+  hint.classList.toggle('promo-hint-ok', tone === 'ok');
+  hint.classList.toggle('promo-hint-error', tone === 'error');
+}
+
+async function validatePromo(which) {
+  const input = document.getElementById(`promo-input-${which}`);
+  if (!input) return;
+  const raw = input.value.trim();
+
+  if (!raw) {
+    // Cleared — drop any previously applied code.
+    const hadFree = !!state.promo[which];
+    state.promo[which] = null;
+    setPromoHint(which, 'Si tienes un código, escríbelo aquí y se aplicará a tu orden.', null);
+    if (hadFree && which === 'lectura') selectTier(state.selectedTier);
+    if (hadFree && which === 'llamada') updateCallPriceLabel();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/promo/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: raw })
+    });
+    const data = await res.json();
+
+    if (!data.valid) {
+      state.promo[which] = null;
+      setPromoHint(which, data.message || 'Código no válido.', 'error');
+      if (which === 'lectura') selectTier(state.selectedTier);
+      if (which === 'llamada') updateCallPriceLabel();
+      return;
+    }
+
+    if (data.kind === 'admin') {
+      // Owner key: unlock slot removal rather than discounting anything.
+      state.adminUnlocked = true;
+      state.adminCode = input.value.trim().toUpperCase();
+      state.promo[which] = null;
+      setPromoHint(which, 'Modo administración activado: ve a los horarios y toca uno para eliminarlo.', 'ok');
+      showToast('Modo administración activado.');
+      // Re-render any visible time grid so removal affordances appear.
+      if (state.selectedDay) renderTimesForDay(state.selectedDay);
+      return;
+    }
+
+    // Free booking code
+    state.promo[which] = raw.toUpperCase();
+    setPromoHint(which, data.message || 'Código aplicado: tu consulta será sin costo.', 'ok');
+    if (which === 'lectura') selectTier(state.selectedTier);
+    if (which === 'llamada') updateCallPriceLabel();
+  } catch (err) {
+    setPromoHint(which, 'No fue posible validar el código. Intenta de nuevo.', 'error');
+  }
+}
+
+window.validatePromo = validatePromo;
 
 // ── SLOTS & CONCURRENCY ENGINE ──
 const DAY_STRIP_LENGTH = 7;
@@ -209,7 +295,11 @@ function updateBookingSummary() {
   const dateEl = document.getElementById('wizard-summary-date');
   const timeEl = document.getElementById('wizard-summary-time');
   if (dateEl) dateEl.textContent = `${parts.weekday} ${parts.date}`;
-  if (timeEl) timeEl.textContent = `${slot.time_start} – ${slot.time_end} hrs`;
+  if (timeEl) {
+    const startTime = slot.time_start || new Date(slot.start_time).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Mexico_City' });
+    const endTime = slot.time_end || new Date(new Date(slot.start_time).getTime() + 30 * 60 * 1000).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Mexico_City' });
+    timeEl.textContent = `${startTime} – ${endTime} hrs`;
+  }
 }
 
 async function loadSlots() {
@@ -318,9 +408,12 @@ function renderTimesForDay(key) {
   daySlots.forEach(slot => {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''}`;
+    chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''} ${state.adminUnlocked ? 'admin-mode' : ''}`;
     chip.id = `slot-chip-${slot.id}`;
     chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
+    if (state.adminUnlocked) {
+      chip.setAttribute('aria-label', `Eliminar el horario ${slot.time_start || ''}`);
+    }
 
     const slotDate = new Date(slot.start_time);
     const timeFormatted = slot.time_start || slotDate.toLocaleTimeString('es-MX', {
@@ -350,6 +443,38 @@ function handleSlotSelection(slotId) {
 window.handleSlotSelection = handleSlotSelection;
 
 async function handleSlotSelect(slotId) {
+  // Owner mode: tapping a time removes it from public availability instead of
+  // booking it. Confirmed bookings are refused server-side.
+  if (state.adminUnlocked && state.adminCode) {
+    const chip = document.getElementById(`slot-chip-${slotId}`);
+    const label = chip?.querySelector('.slot-time')?.textContent || 'este horario';
+    if (!window.confirm(`¿Eliminar el horario de las ${label}? Dejará de mostrarse públicamente.`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/slots/${encodeURIComponent(slotId)}/remove`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ admin_code: state.adminCode })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showToast(data.error || 'No fue posible eliminar el horario.');
+        return;
+      }
+      showToast('Horario eliminado correctamente.');
+      state.slots = state.slots.filter(s => s.id !== slotId);
+      if (state.selectedSlotId === slotId) {
+        state.selectedSlotId = null;
+        state.lockToken = null;
+      }
+      loadSlots();
+    } catch (err) {
+      showToast('Error de conexión al eliminar el horario.');
+    }
+    return;
+  }
+
   if (state.selectedSlotId === slotId) {
     // Already holding this slot — just continue to the details step.
     updateBookingSummary();
@@ -436,8 +561,9 @@ async function handleLecturaSubmit(event) {
     involved_names: involvedNames,
     core_focus: coreFocus
   };
+  if (state.promo.lectura) payload.promo_code = state.promo.lectura;
 
-  await initiateCheckout(payload, document.getElementById('submit-btn'));
+  await initiateCheckout(payload, document.getElementById('submit-btn'), 'lectura');
 }
 window.handleLecturaSubmit = handleLecturaSubmit;
 
@@ -474,12 +600,13 @@ async function handleLlamadaSubmit(event) {
     customer_birthdate: birthdate,
     question: question
   };
+  if (state.promo.llamada) payload.promo_code = state.promo.llamada;
 
-  await initiateCheckout(payload, document.getElementById('call-submit-btn'));
+  await initiateCheckout(payload, document.getElementById('call-submit-btn'), 'llamada');
 }
 window.handleLlamadaSubmit = handleLlamadaSubmit;
 
-async function initiateCheckout(payload, submitBtn) {
+async function initiateCheckout(payload, submitBtn, formKind) {
   state.isSubmitting = true;
   const originalText = submitBtn ? submitBtn.innerHTML : '';
   if (submitBtn) {
@@ -498,6 +625,26 @@ async function initiateCheckout(payload, submitBtn) {
 
     if (!res.ok || !data.success) {
       showToast(data.error || 'Error al conectar con la pasarela de pagos.');
+      // A rejected promo leaves the field applied client-side — drop it so
+      // the retry posts a clean order.
+      if (formKind && state.promo[formKind]) {
+        state.promo[formKind] = null;
+        setPromoHint(formKind, data.message || 'El código no pudo aplicarse a esta orden.', 'error');
+        if (formKind === 'lectura') selectTier(state.selectedTier);
+        if (formKind === 'llamada') updateCallPriceLabel();
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+      state.isSubmitting = false;
+      return;
+    }
+
+    // 100% promo code: the server approved and fulfilled the order inline —
+    // no Mercado Pago redirect. Show the confirmation modal directly.
+    if (data.free) {
+      showFreeConfirmation(data, formKind);
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
@@ -526,6 +673,55 @@ async function initiateCheckout(payload, submitBtn) {
       submitBtn.innerHTML = originalText;
     }
   }
+}
+
+// ── FREE-ORDER CONFIRMATION (promo codes WELCOME / RICHARDTEST2004) ──
+function showFreeConfirmation(data, formKind) {
+  const modal = document.getElementById('confirmation-modal');
+  const statePolling = document.getElementById('confirmation-polling');
+  const stateAsync = document.getElementById('confirmation-success-async');
+  const stateCall = document.getElementById('confirmation-success-call');
+  const stateOverbooked = document.getElementById('confirmation-overbooked');
+
+  if (modal) modal.classList.remove('hidden');
+  [statePolling, stateAsync, stateCall, stateOverbooked].forEach(el => el && el.classList.add('hidden'));
+
+  const orderId = `#${data.order_id || ''}`;
+  const isCall = formKind === 'llamada';
+
+  if (isCall) {
+    if (data.status === 'OVERBOOKED_NEEDS_RESCHEDULING') {
+      if (stateOverbooked) stateOverbooked.classList.remove('hidden');
+      return;
+    }
+    if (stateCall) {
+      stateCall.classList.remove('hidden');
+      const title = document.getElementById('call-modal-title');
+      if (title) title.textContent = '¡Sesión Confirmada!';
+      const orderIdEl = document.getElementById('call-order-id');
+      if (orderIdEl) orderIdEl.textContent = orderId;
+      const dateEl = document.getElementById('call-slot-date');
+      const timeEl = document.getElementById('call-slot-time');
+      if (dateEl) dateEl.textContent = (data.slot && data.slot.date) || 'Confirmada';
+      if (timeEl) timeEl.textContent = (data.slot && data.slot.time_start) ? `${data.slot.time_start} hrs` : 'Horario apartado';
+    }
+    return;
+  }
+
+  if (stateAsync) {
+    stateAsync.classList.remove('hidden');
+    const title = document.getElementById('async-modal-title');
+    if (title) title.textContent = '¡Lectura Confirmada!';
+    const orderIdEl = document.getElementById('async-order-id');
+    if (orderIdEl) orderIdEl.textContent = orderId;
+    const emailEl = document.getElementById('async-customer-email');
+    if (emailEl) emailEl.textContent = payloadCustomerEmail(formKind) || 'tu correo';
+  }
+}
+
+function payloadCustomerEmail(formKind) {
+  const id = formKind === 'llamada' ? 'call_customer_email' : 'customer_email';
+  return document.getElementById(id)?.value.trim() || '';
 }
 
 // ── FAQ ACCORDION TOGGLE ──
@@ -694,6 +890,18 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('booking-form')?.addEventListener('submit', handleLecturaSubmit);
   document.getElementById('form-llamada')?.addEventListener('submit', handleLlamadaSubmit);
 
+  // Promo Code Fields — validated on blur / Enter; Enter must not submit the form
+  ['lectura', 'llamada'].forEach(which => {
+    const input = document.getElementById(`promo-input-${which}`);
+    input?.addEventListener('change', () => validatePromo(which));
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        validatePromo(which);
+      }
+    });
+  });
+
   // Booking Wizard Back Navigation
   document.getElementById('wizard-back-to-day')?.addEventListener('click', () => showWizardStep(1));
   document.getElementById('wizard-back-to-time')?.addEventListener('click', () => showWizardStep(2));
@@ -742,11 +950,13 @@ function initCosmicHero() {
   const layoutFor = (narrow) => narrow
     ? {
         focus: [0.5, 0.84], scrim: 'top', elevation: -8,
-        fov: 60, glow: 0.85, steps: 200, resolution: 0.6,
+        fov: 60, glow: 0.85, steps: 100, resolution: 0.6,
+        maxFps: 30,
       }
     : {
         focus: [0.72, 0.46], scrim: 'left', elevation: -5.5,
-        fov: 42, glow: 1, steps: 300, resolution: 0.7,
+        fov: 42, glow: 1, steps: 160, resolution: 0.7,
+        maxFps: 30,
       };
 
   const ctrl = window.initBlackHole(host, layoutFor(narrowMq.matches));

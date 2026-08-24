@@ -17,7 +17,7 @@ describe('Forensic Auditor Milestone 1 Verification Suite', () => {
     db.prepare(`DELETE FROM slots`).run();
 
     const futureStart = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-    const futureEnd = new Date(Date.now() + 48 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureEnd = new Date(Date.now() + 48 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)

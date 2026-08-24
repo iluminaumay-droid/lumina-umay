@@ -9,6 +9,7 @@ import { SlotError } from './types/slot.types.js';
 import { slotsRouter } from './routes/slots.routes.js';
 import { checkoutRouter, ordersRouter } from './routes/checkout.routes.js';
 import { webhookRouter } from './routes/webhook.routes.js';
+import { promoRouter } from './routes/promo.routes.js';
 import { testRouter } from './routes/test.routes.js';
 import { GoogleCalendarService } from './services/google-calendar.service.js';
 import { db } from './db/database.js';
@@ -75,6 +76,9 @@ export function createApp(): Express {
 
   // Mercado Pago Webhook Routes
   app.use('/api/webhooks', webhookRouter);
+
+  // Promo Code Validation (must stay above the /api/* 404 catch-all)
+  app.use('/api/promo', promoRouter);
 
   // Live iCal Calendar Feed for Claudia
   app.get('/api/calendar/feed.ics', (_req: Request, res: Response) => {

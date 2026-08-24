@@ -2,7 +2,7 @@
 
 ## Architecture
 - **Backend**: Node.js + Express + TypeScript with SQLite (`better-sqlite3` in WAL mode) for atomic transaction support, slot soft-locking with TTL, Mercado Pago SDK/REST integration, HMAC SHA-256 webhook validation, and pluggable email notification engine (Nodemailer/Resend/Mock Logger).
-- **Frontend**: Mobile-first responsive web application following the "Ivory Sanctuary" design system in `DESIGN.md` (ivory paper `#f7f2e8`, ink green `#22302b`, antique gold `#8a6a14`, oxblood `#6d2f28`; Libre Caslon Text display serif, Archivo UI sans), dynamic form validation per tier, real-time slot calendar picker, interactive Mexican Spanish FAQ accordion, and tailored post-payment confirmation views.
+- **Frontend**: Mobile-first responsive web application following the "Obsidian Sanctuary" design system in `DESIGN.md` v3.5 (obsidian paper `#090a0d`, parchment ink `#e4dfd7`, luminous gold `#d4af37`, celestial ruby `#d9655d`; Libre Caslon Text display serif, Archivo UI sans), a full-bleed WebGL black-hole hero (`blackhole.js`) with frame-cap/adaptive-resolution/idle-throttle guardrails, dynamic form validation per tier, real-time slot calendar picker, promo-code checkout (WELCOME / RICHARDTEST2004 free orders + owner slot-removal key), interactive Mexican Spanish FAQ accordion, and tailored post-payment confirmation views.
 - **Security & Integrity Model**: Zero-trust client redirects. Order fulfillment and slot permanence are exclusively executed upon server-side webhook verification of `payment.status === 'approved'`. Concurrency locks prevent race conditions and double-booking.
 
 ## Feature Inventory

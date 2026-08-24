@@ -545,6 +545,11 @@ void main() {
       scrim: 'none',
       scrimStrength: 0.9,
       paused: false,
+      /** 0 = render every vsync; otherwise skip vsyncs to cap frames/sec.
+          The gas drifts slowly and the temporal blend smooths, so 30 reads
+          the same as 60 while costing half the GPU. Must live in DEFAULTS:
+          set() drops unknown keys. */
+      maxFps: 0,
     };
 
     const props = Object.assign({}, DEFAULTS, options || {});
@@ -567,7 +572,9 @@ void main() {
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      // No powerPreference hint: asking for the discrete GPU pins it awake on
+      // hybrid laptops for as long as the hero is on screen. The integrated
+      // GPU has ample headroom under the fps cap.
       preserveDrawingBuffer: false,
     };
     let gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
@@ -723,7 +730,41 @@ void main() {
     let sceneW = 0;
     let sceneH = 0;
 
-    function build() {
+    // Adaptive resolution. dynScale multiplies the configured scale, clamped
+    // to [0.7, 1]. Healthy devices never leave 1 — pixel-identical output —
+    // while a GPU that keeps missing its post-cap frame budget steps down
+    // until it doesn't.
+    let dynScale = 1;
+    let emaMs = 0;
+    let emaN = 0;
+    let missStreak = 0;
+    let hitStreak = 0;
+    let nextCheck = 0;
+    let coolUntil = 0;
+    // The device's own demonstrated-best frame cadence in ms, measured between
+    // rendered frames. A GPU under a cap can only land on whole-vsync multiples
+    // — 34.7 ms on a 144 Hz panel, not the nominal 33.3 — so there is no fixed
+    // number to compare against. Instead the adapter baselines whatever this
+    // device actually sustains while keeping up, and reacts only when frames
+    // turn materially worse than that baseline (relative) or than the hard cap
+    // itself (absolute).
+    let baseMs = 0;
+
+    let isIdle = false;
+    let idleTimer = null;
+    function resetIdle() {
+      if (isIdle) {
+        isIdle = false;
+        lastFrame = 0;
+      }
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { isIdle = true; }, 30000);
+    }
+    resetIdle();
+    const idleEvents = ['pointermove', 'scroll', 'touchstart', 'keydown'];
+    idleEvents.forEach(function (ev) {
+      window.addEventListener(ev, resetIdle, { passive: true });
+    });
       sceneProg = link(SCENE_FRAG);
       blendProg = link(BLEND_FRAG);
       brightProg = link(BRIGHT_FRAG);
@@ -770,8 +811,8 @@ void main() {
         : Math.min(1, Math.max(0.4, props.resolution));
       const w = Math.max(2, Math.round(cssW * dpr));
       const h = Math.max(2, Math.round(cssH * dpr));
-      const sw = Math.max(2, Math.round(w * scale));
-      const sh = Math.max(2, Math.round(h * scale));
+      const sw = Math.max(2, Math.round(w * scale * dynScale));
+      const sh = Math.max(2, Math.round(h * scale * dynScale));
       if (w === width && h === height && sw === sceneW && sh === sceneH) return;
       width = w;
       height = h;
@@ -969,11 +1010,69 @@ void main() {
     function tick(now) {
       if (!running) return;
       raf = requestAnimationFrame(tick);
-      if (!visible) { lastFrame = now; return; }
-      const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0;
+
+      // Frame-rate cap & idle battery throttling. When the reader is idle for
+      // >30s, the cap steps down to 15 fps; user activity immediately restores
+      // the nominal cap. The skip path returns BEFORE touching lastFrame, so
+      // dt is always measured between rendered frames and simulation speed
+      // remains constant.
+      const targetFps = isIdle ? Math.min(15, props.maxFps || 30) : props.maxFps;
+      const minInterval = targetFps > 0 ? 1000 / targetFps : 0;
+      if (minInterval && lastFrame && now - lastFrame < minInterval - 1) return;
+
+      const raw = lastFrame ? now - lastFrame : 16.7;
+      const dt = Math.min(0.05, raw / 1000);
       lastFrame = now;
       if (!props.paused && !reduced) clock += dt;
       render(clock);
+
+      // Adaptive resolution. Frames are classified against two yardsticks:
+      // ABSOLUTE — the hard budget itself (the cap interval, or 60 fps when
+      // uncapped), with tolerance wide enough to absorb one whole extra
+      // vsync period, since that is the smallest step a synced GPU can take;
+      // RELATIVE — baseMs, this device's own best sustained cadence, which
+      // catches degradation even when the absolute numbers look ambiguous.
+      // baseMs is adopted downward instantly and drifts up only slowly, so
+      // thermal noise cannot raise the bar out from under a struggling GPU.
+      // A baseline of 0 means "no evidence yet" — the first qualifying window
+      // becomes it. Any step invalidates the old cadence, so the baseline is
+      // dropped and re-learned. Step down after ~2 s of genuine shortfall,
+      // step up only after ~8 s of meeting budget every window; asymmetric
+      // steps (-0.1 / +0.05) and cooldowns keep a borderline GPU from flapping.
+      // Long stalls are clamped, not discarded: one resume spike must not
+      // move the average, but a GPU that renders every frame in 300 ms has
+      // to keep feeding the adapter or it would never be rescued.
+      emaMs = emaMs * 0.9 + Math.min(raw, 250) * 0.1;
+      emaN++;
+      if (now >= nextCheck && emaN >= 10) {
+        nextCheck = now + 650;
+        if (!software && !reduced && !props.paused) {
+          const absBudget = minInterval || 16.7;
+          if (baseMs === 0 || emaMs < baseMs) baseMs = emaMs;
+          else baseMs += 0.25;
+          const relMiss = emaMs > baseMs * 1.35;
+          const absMiss = emaMs > absBudget * 1.45;
+          const hit = emaMs <= absBudget * 1.30 || emaMs <= baseMs * 1.12;
+          if (relMiss || absMiss) { missStreak++; hitStreak = 0; }
+          else if (hit) { hitStreak++; missStreak = 0; }
+          else { missStreak = 0; hitStreak = 0; }
+          if (missStreak >= 3 && now >= coolUntil && dynScale > 0.7) {
+            dynScale = Math.max(0.7, dynScale - 0.1);
+            coolUntil = now + 4000;
+            missStreak = 0;
+            baseMs = 0;
+            resize();
+            settle(4);
+          } else if (hitStreak >= 12 && now >= coolUntil && dynScale < 1) {
+            dynScale = Math.min(1, dynScale + 0.05);
+            coolUntil = now + 8000;
+            hitStreak = 0;
+            baseMs = 0;
+            resize();
+            settle(4);
+          }
+        }
+      }
     }
 
     if (!build()) {
@@ -1009,6 +1108,9 @@ void main() {
     };
     const onRestored = function () {
       width = height = sceneW = sceneH = 0;
+      dynScale = 1; emaMs = 0; emaN = 0;
+      missStreak = 0; hitStreak = 0; nextCheck = 0; coolUntil = 0;
+      baseMs = 0;
       if (!build()) {
         giveUp('lost');
         return;
@@ -1030,9 +1132,18 @@ void main() {
       /** Merge new options into the live renderer (e.g. on breakpoint flips). */
       set: function (partial) {
         if (!partial) return;
+        let resolutionChanged = false;
         for (const k in partial) {
-          if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) props[k] = partial[k];
+          if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
+            if (k === 'resolution' && props[k] !== partial[k]) resolutionChanged = true;
+            props[k] = partial[k];
+          }
         }
+        // A changed resolution changes the frame cadence too, so the
+        // adapter's baseline is dropped along with the old buffers — it
+        // re-learns against what this device does at the new resolution.
+        // resize() is otherwise uncalled on a breakpoint flip.
+        if (resolutionChanged) { baseMs = 0; resize(); settle(4); }
       },
       destroy: function () {
         running = false;
@@ -1040,6 +1151,10 @@ void main() {
         ro.disconnect();
         io.disconnect();
         document.removeEventListener('visibilitychange', onVisibility);
+        if (idleTimer) clearTimeout(idleTimer);
+        idleEvents.forEach(function (ev) {
+          window.removeEventListener(ev, resetIdle);
+        });
         canvas.removeEventListener('webglcontextlost', onLost);
         canvas.removeEventListener('webglcontextrestored', onRestored);
         dropTargets();

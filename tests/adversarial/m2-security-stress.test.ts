@@ -18,7 +18,7 @@ describe('Milestone 2 Adversarial Stress Test Suite: Webhook Security, Replay De
   function createTestSlot(idPrefix: string = 'adv-m2-slot'): { id: string; startTime: string; endTime: string } {
     const id = `${idPrefix}-${uuidv4().replace(/-/g, '').slice(0, 10)}`;
     const startTime = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-    const endTime = new Date(Date.now() + 48 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const endTime = new Date(Date.now() + 48 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)

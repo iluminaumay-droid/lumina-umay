@@ -19,13 +19,13 @@ describe('SlotService & Concurrency Engine Unit Tests', () => {
     db.prepare(`DELETE FROM slots`).run();
 
     const futureTimeStart1 = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const futureTimeEnd1 = new Date(Date.now() + 24 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureTimeEnd1 = new Date(Date.now() + 24 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     const futureTimeStart2 = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
-    const futureTimeEnd2 = new Date(Date.now() + 26 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureTimeEnd2 = new Date(Date.now() + 26 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     const futureTimeStart3 = new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString();
-    const futureTimeEnd3 = new Date(Date.now() + 28 * 60 * 60 * 1000 + 45 * 60 * 1000).toISOString();
+    const futureTimeEnd3 = new Date(Date.now() + 28 * 60 * 60 * 1000 + 30 * 60 * 1000).toISOString();
 
     const expiredLockedAt = new Date(Date.now() - 30 * 60 * 1000).toISOString();
     const expiredExpiresAt = new Date(Date.now() - 15 * 60 * 1000).toISOString();
@@ -244,10 +244,10 @@ describe('SlotService & Concurrency Engine Unit Tests', () => {
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)
       VALUES 
-        ('slot-d1-1', '${date1}T16:00:00.000Z', '${date1}T16:45:00.000Z', 'available'),
-        ('slot-d1-2', '${date1}T17:00:00.000Z', '${date1}T17:45:00.000Z', 'available'),
-        ('slot-d2-1', '${date2}T16:00:00.000Z', '${date2}T16:45:00.000Z', 'available'),
-        ('slot-d3-1', '${date3}T16:00:00.000Z', '${date3}T16:45:00.000Z', 'available')
+        ('slot-d1-1', '${date1}T16:00:00.000Z', '${date1}T16:30:00.000Z', 'available'),
+        ('slot-d1-2', '${date1}T17:00:00.000Z', '${date1}T17:30:00.000Z', 'available'),
+        ('slot-d2-1', '${date2}T16:00:00.000Z', '${date2}T16:30:00.000Z', 'available'),
+        ('slot-d3-1', '${date3}T16:00:00.000Z', '${date3}T16:30:00.000Z', 'available')
     `).run();
 
     // Query for date1: should return exactly 2 slots, all on date1
@@ -279,8 +279,8 @@ describe('SlotService & Concurrency Engine Unit Tests', () => {
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)
       VALUES 
-        ('slot-a1', '${dateA}T15:00:00.000Z', '${dateA}T15:45:00.000Z', 'available'),
-        ('slot-b1', '${dateB}T15:00:00.000Z', '${dateB}T15:45:00.000Z', 'available')
+        ('slot-a1', '${dateA}T15:00:00.000Z', '${dateA}T15:30:00.000Z', 'available'),
+        ('slot-b1', '${dateB}T15:00:00.000Z', '${dateB}T15:30:00.000Z', 'available')
     `).run();
 
     const res = await request(app).get(`/api/slots?date=${dateA}`);

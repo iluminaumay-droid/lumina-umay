@@ -6,10 +6,14 @@
  * 15-minute expiration, 409 conflict contention, and checkout integration.
  */
 
+process.env.NODE_ENV = 'test';
+process.env.AVAILABILITY_ENGINE = 'off';
+
 import http from 'http';
 import { createApp } from '../../src/server/app.js';
 import { initDatabase, db, closeDatabase } from '../../src/server/db/database.js';
 import { SlotService } from '../../src/server/services/slot.service.js';
+import { config } from '../../src/server/config.js';
 
 const PORT = 3000;
 const BASE_URL = `http://localhost:${PORT}`;
@@ -34,6 +38,7 @@ async function runLiveTest() {
   console.log('======================================================');
   console.log(`Target: ${BASE_URL}\n`);
 
+  config.availabilityEnabled = false;
   initDatabase();
   const app = createApp();
   const server = app.listen(PORT);
@@ -70,9 +75,9 @@ async function runLiveTest() {
     assert(resCss.status === 200, 'GET /styles.css returns HTTP 200');
     assert(resCss.headers.get('content-type')?.includes('text/css'), 'GET /styles.css returns text/css');
     const cssText = await resCss.text();
-    assert(cssText.includes('--teal'), 'GET /styles.css defines --teal design token');
+    assert(cssText.includes('--paper'), 'GET /styles.css defines --paper design token');
     assert(cssText.includes('--gold'), 'GET /styles.css defines --gold design token');
-    assert(cssText.includes('--cream'), 'GET /styles.css defines --cream design token');
+    assert(cssText.includes('--ink'), 'GET /styles.css defines --ink design token');
 
     // 1.4 /app.js
     const resJs = await fetch(`${BASE_URL}/app.js`);
@@ -112,9 +117,9 @@ async function runLiveTest() {
     const testSlot1 = 'live-slot-1';
     const testSlot2 = 'live-slot-2';
     const slot1Start = new Date(now + 24 * 3600 * 1000).toISOString();
-    const slot1End = new Date(now + 24 * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const slot1End = new Date(now + 24 * 3600 * 1000 + 30 * 60 * 1000).toISOString();
     const slot2Start = new Date(now + 48 * 3600 * 1000).toISOString();
-    const slot2End = new Date(now + 48 * 3600 * 1000 + 45 * 60 * 1000).toISOString();
+    const slot2End = new Date(now + 48 * 3600 * 1000 + 30 * 60 * 1000).toISOString();
 
     db.prepare(`
       INSERT INTO slots (id, start_time, end_time, status)

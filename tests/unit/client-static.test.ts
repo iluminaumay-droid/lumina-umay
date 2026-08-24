@@ -26,10 +26,10 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     const res = await request(app).get('/styles.css');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/css');
-    // Ivory Sanctuary (design v3) tokens — see DESIGN.md
-    expect(res.text).toContain('--paper: #f7f2e8;');
-    expect(res.text).toContain('--ink: #22302b;');
-    expect(res.text).toContain('--gold: #8a6a14;');
+    // Obsidian Sanctuary (design v3.5) tokens — see DESIGN.md
+    expect(res.text).toContain('--paper: #090a0d;');
+    expect(res.text).toContain('--ink: #e4dfd7;');
+    expect(res.text).toContain('--gold: #d4af37;');
     expect(res.text).toContain('Libre Caslon Text');
     expect(res.text).toContain('Archivo');
   });

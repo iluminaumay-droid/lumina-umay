@@ -3,7 +3,7 @@ export type SlotStatus = 'available' | 'locked' | 'booked' | 'cancelled' | 'AVAI
 export interface Slot {
   id: string;
   start_time: string;       // ISO-8601 UTC (e.g. '2026-08-20T16:00:00.000Z')
-  end_time: string;         // ISO-8601 UTC (e.g. '2026-08-20T16:45:00.000Z')
+  end_time: string;         // ISO-8601 UTC (e.g. '2026-08-20T16:30:00.000Z')
   status: SlotStatus;
   locked_at: string | null;
   lock_expires_at: string | null;

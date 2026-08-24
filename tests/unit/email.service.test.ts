@@ -198,92 +198,122 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
     });
 
     it('2.7 ResendEmailProvider: Successfully dispatches via Native Fetch REST API', async () => {
-      const fetchMock = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 'resend_id_998877' }),
-      });
-      global.fetch = fetchMock as any;
+      const originalFetch = global.fetch;
+      try {
+        const fetchMock = vi.fn().mockImplementation((url: any, init: any) => {
+          if (url && url.toString().includes('api.resend.com')) {
+            return Promise.resolve({
+              ok: true,
+              json: async () => ({ id: 'resend_id_998877' }),
+            });
+          }
+          return originalFetch(url, init);
+        });
+        global.fetch = fetchMock as any;
 
-      const resendConfig: AppConfig = {
-        ...config,
-        resendApiKey: 're_123456789_abcdef',
-      };
+        const resendConfig: AppConfig = {
+          ...config,
+          resendApiKey: 're_123456789_abcdef',
+        };
 
-      const provider = new ResendEmailProvider(resendConfig);
-      const result = await provider.sendEmail(samplePayload);
+        const provider = new ResendEmailProvider(resendConfig);
+        const result = await provider.sendEmail(samplePayload);
 
-      expect(result.success).toBe(true);
-      expect(result.messageId).toBe('resend_id_998877');
-      expect(result.provider).toBe('resend');
+        expect(result.success).toBe(true);
+        expect(result.messageId).toBe('resend_id_998877');
+        expect(result.provider).toBe('resend');
 
-      expect(fetchMock).toHaveBeenCalledWith('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer re_123456789_abcdef',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: samplePayload.from,
-          to: [samplePayload.to],
-          subject: samplePayload.subject,
-          text: samplePayload.text,
-          html: samplePayload.html,
-        }),
-      });
+        expect(fetchMock).toHaveBeenCalledWith('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer re_123456789_abcdef',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: samplePayload.from,
+            to: [samplePayload.to],
+            subject: samplePayload.subject,
+            text: samplePayload.text,
+            html: samplePayload.html,
+          }),
+        });
 
-      const captured = EmailService.getCapturedEmails();
-      expect(captured.length).toBe(1);
-      expect(captured[0].provider).toBe('resend');
+        const captured = EmailService.getCapturedEmails();
+        expect(captured.length).toBe(1);
+        expect(captured[0].provider).toBe('resend');
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
 
     it('2.8 ResendEmailProvider: Handles API errors (4xx/5xx) and records fallback', async () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const fetchMock = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 403,
-        text: async () => 'Invalid domain sender verification',
-      });
-      global.fetch = fetchMock as any;
+      const originalFetch = global.fetch;
+      try {
+        const fetchMock = vi.fn().mockImplementation((url: any, init: any) => {
+          if (url && url.toString().includes('api.resend.com')) {
+            return Promise.resolve({
+              ok: false,
+              status: 403,
+              text: async () => 'Invalid domain sender verification',
+            });
+          }
+          return originalFetch(url, init);
+        });
+        global.fetch = fetchMock as any;
 
-      const resendConfig: AppConfig = {
-        ...config,
-        resendApiKey: 're_invalid_key',
-      };
+        const resendConfig: AppConfig = {
+          ...config,
+          resendApiKey: 're_invalid_key',
+        };
 
-      const provider = new ResendEmailProvider(resendConfig);
-      const result = await provider.sendEmail(samplePayload);
+        const provider = new ResendEmailProvider(resendConfig);
+        const result = await provider.sendEmail(samplePayload);
 
-      expect(result.success).toBe(false);
-      expect(result.fallbackUsed).toBe(true);
-      expect(result.error).toContain('Invalid domain sender');
-      expect(errorSpy).toHaveBeenCalled();
+        expect(result.success).toBe(false);
+        expect(result.fallbackUsed).toBe(true);
+        expect(result.error).toContain('Invalid domain sender');
+        expect(errorSpy).toHaveBeenCalled();
 
-      const captured = EmailService.getCapturedEmails();
-      expect(captured.length).toBe(1);
-      expect(captured[0].provider).toBe('resend-api-error-fallback');
+        const captured = EmailService.getCapturedEmails();
+        expect(captured.length).toBe(1);
+        expect(captured[0].provider).toBe('resend-api-error-fallback');
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
 
     it('2.9 ResendEmailProvider: Catches fetch network rejection and records fallback', async () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const fetchMock = vi.fn().mockRejectedValue(new Error('Fetch network failure / DNS error'));
-      global.fetch = fetchMock as any;
+      const originalFetch = global.fetch;
+      try {
+        const fetchMock = vi.fn().mockImplementation((url: any, init: any) => {
+          if (url && url.toString().includes('api.resend.com')) {
+            return Promise.reject(new TypeError('Fetch network failure / DNS error'));
+          }
+          return originalFetch(url, init);
+        });
+        global.fetch = fetchMock as any;
 
-      const resendConfig: AppConfig = {
-        ...config,
-        resendApiKey: 're_test_key',
-      };
+        const resendConfig: AppConfig = {
+          ...config,
+          resendApiKey: 're_test_key',
+        };
 
-      const provider = new ResendEmailProvider(resendConfig);
-      const result = await provider.sendEmail(samplePayload);
+        const provider = new ResendEmailProvider(resendConfig);
+        const result = await provider.sendEmail(samplePayload);
 
-      expect(result.success).toBe(false);
-      expect(result.fallbackUsed).toBe(true);
-      expect(result.error).toContain('DNS error');
-      expect(errorSpy).toHaveBeenCalled();
+        expect(result.success).toBe(false);
+        expect(result.fallbackUsed).toBe(true);
+        expect(result.error).toContain('DNS error');
+        expect(errorSpy).toHaveBeenCalled();
 
-      const captured = EmailService.getCapturedEmails();
-      expect(captured.length).toBe(1);
-      expect(captured[0].provider).toBe('resend-network-error-fallback');
+        const captured = EmailService.getCapturedEmails();
+        expect(captured.length).toBe(1);
+        expect(captured[0].provider).toBe('resend-network-error-fallback');
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
   });
 
@@ -434,7 +464,7 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
       const slotDetails = {
         date: '2026-08-20',
         time_start: '16:00',
-        time_end: '16:45',
+        time_end: '16:30',
       };
 
       await EmailService.sendOrderNotificationToClaudia(order, slotDetails);
@@ -444,9 +474,9 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
       const email = captured[0];
 
       expect(email.body).toContain('2026-08-20');
-      expect(email.body).toContain('16:00 - 16:45 hrs (CDMX)');
+      expect(email.body).toContain('16:00 - 16:30 hrs (CDMX)');
       expect(email.html).toContain('2026-08-20');
-      expect(email.html).toContain('16:00 - 16:45');
+      expect(email.html).toContain('16:00 - 16:30');
       expect(email.html).toContain('CDMX');
       expect(email.html).not.toContain('plazo máximo de 24 horas'); // Not an async reading
     });
@@ -531,7 +561,7 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
       const slotDetails = {
         date: '2026-08-25',
         time_start: '18:00',
-        time_end: '18:45',
+        time_end: '18:30',
       };
 
       await EmailService.sendConfirmationToCustomer(order, slotDetails);
@@ -542,9 +572,9 @@ describe('Milestone 3 Unit Test Suite: Order Email Dispatcher, Templates & Multi
 
       expect(email.to).toBe('carlos@example.com');
       expect(email.body).toContain('2026-08-25');
-      expect(email.body).toContain('18:00 - 18:45 hrs (Hora Ciudad de México)');
+      expect(email.body).toContain('18:00 - 18:30 hrs (Hora Ciudad de México)');
       expect(email.html).toContain('2026-08-25');
-      expect(email.html).toContain('18:00 - 18:45 hrs (Hora de la Ciudad de México)');
+      expect(email.html).toContain('18:00 - 18:30 hrs (Hora de la Ciudad de México)');
       expect(email.html).toContain('espacio tranquilo');
       expect(email.html).not.toContain('Garantía de Entrega (24 Horas)');
     });

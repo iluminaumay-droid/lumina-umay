@@ -4,13 +4,16 @@ import { db } from '../db/database.js';
 import { createPreferenceSchema } from '../validators/checkout.validator.js';
 import { MercadoPagoService } from '../services/mercadopago.service.js';
 import { SlotService } from '../services/slot.service.js';
-import { syncOrderToSupabase } from '../db/supabase.js';
+import { EmailService } from '../services/email.service.js';
+import { GoogleCalendarService } from '../services/google-calendar.service.js';
+import { syncOrderToSupabase, syncSlotToSupabase } from '../db/supabase.js';
+import { resolvePromo, consumeRedemption, PromoUnavailableError, getClientIp, hashIp } from '../services/promo.service.js';
 import { Order, TIER_CONFIG } from '../types/checkout.types.js';
 
 export const checkoutRouter = Router();
 export const ordersRouter = Router();
 
-function parseUtcToCdmx(utcIso: string): { date: string; time_start: string } {
+function parseUtcToCdmx(utcIso: string): { date: string; time_start: string; time_end?: string } {
   const utcDate = new Date(utcIso);
   const cdmxDate = new Date(utcDate.getTime() - 6 * 60 * 60 * 1000);
   const date = cdmxDate.toISOString().slice(0, 10);
@@ -20,6 +23,15 @@ function parseUtcToCdmx(utcIso: string): { date: string; time_start: string } {
     date,
     time_start: `${hours}:${minutes}`,
   };
+}
+
+/** CDMX clock for a start/end pair, mirroring webhook.routes' helper. */
+function parseSlotRangeToCdmx(startIso: string, endIso?: string): { date: string; time_start: string; time_end: string } {
+  const start = parseUtcToCdmx(startIso);
+  const endSource =
+    endIso || new Date(new Date(startIso).getTime() + 30 * 60 * 1000).toISOString();
+  const end = parseUtcToCdmx(endSource);
+  return { date: start.date, time_start: start.time_start, time_end: end.time_start };
 }
 
 /**
@@ -34,6 +46,20 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
     const tierId = rawTierId === 'call_session' ? 'llamada' : rawTierId;
     const tierInfo = TIER_CONFIG[tierId] || TIER_CONFIG['1_carta'];
     const enforcedAmount = tierInfo.price;
+
+    // Optional promo code. Only 100%-discount ('free') codes affect checkout
+    // here; the admin key is not a payment discount and is rejected below.
+    let promo: { code: string; kind: 'free' | 'admin' } | null = null;
+    if (validatedData.promo_code && validatedData.promo_code.trim()) {
+      const resolved = resolvePromo(validatedData.promo_code);
+      if (!resolved || resolved.kind === 'admin') {
+        return res.status(400).json({
+          success: false,
+          error: 'El código de descuento no es válido para esta compra.',
+        });
+      }
+      promo = resolved;
+    }
 
     let finalSlotId: string | null = null;
     let finalLockToken: string | null = null;
@@ -136,6 +162,108 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
       newOrder.created_at,
       newOrder.updated_at
     );
+
+    // ── FREE-ORDER FULFILLMENT (100% promo code) ──
+    // Mercado Pago rejects zero-amount charges, so a fully discounted order is
+    // approved and fulfilled inline instead of ever reaching the gateway. The
+    // amount stays at list price (CHECK(amount_mxn > 0) + accounting value);
+    // the code lives in notes and the promo_redemptions table.
+    if (promo && promo.kind === 'free') {
+      const ipHash = hashIp(getClientIp(req));
+      const nowIsoFree = SlotService.getCurrentIso();
+
+      let finalStatus = 'APPROVED';
+      let slotDetails: { date: string; time_start: string; time_end: string } | null = null;
+
+      try {
+        db.transaction(() => {
+          // Redemption guard + audit row (WELCOME cap & per-IP limit enforced here).
+          consumeRedemption(promo!.code, ipHash, newOrder.id);
+
+          db.prepare(`
+            UPDATE orders SET status = 'APPROVED', notes = ?, updated_at = ? WHERE id = ?
+          `).run(`promo:${promo!.code}`, nowIsoFree, newOrder.id);
+
+          if (finalSlotId) {
+            const slot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(finalSlotId) as any;
+            if (slot) {
+              slotDetails = parseSlotRangeToCdmx(slot.start_time, slot.end_time);
+
+              const competingOrder = db
+                .prepare(
+                  `SELECT id FROM orders WHERE slot_id = ? AND status IN ('APPROVED', 'paid', 'approved') AND id != ?`
+                )
+                .get(finalSlotId, newOrder.id);
+
+              const confirmResult = competingOrder
+                ? { changes: 0 }
+                : db.prepare(`
+                  UPDATE slots
+                  SET status = 'booked',
+                      locked_at = NULL,
+                      lock_expires_at = NULL,
+                      lock_token = NULL,
+                      updated_at = ?
+                  WHERE id = ?
+                    AND (
+                      (status IN ('locked', 'SOFT_LOCKED') AND lock_token = ?)
+                      OR status IN ('available', 'AVAILABLE')
+                      OR (status IN ('locked', 'SOFT_LOCKED') AND lock_expires_at <= ?)
+                    )
+                `).run(nowIsoFree, finalSlotId, finalLockToken || '', nowIsoFree);
+
+              if (confirmResult.changes === 0) {
+                finalStatus = 'OVERBOOKED_NEEDS_RESCHEDULING';
+                db.prepare(`UPDATE orders SET status = ?, updated_at = ? WHERE id = ?`)
+                  .run(finalStatus, nowIsoFree, newOrder.id);
+              }
+            }
+          }
+        })();
+      } catch (err) {
+        if (err instanceof PromoUnavailableError) {
+          // Race lost (cap/IP): cancel the just-created pending order so no orphan remains.
+          db.prepare(`UPDATE orders SET status = 'CANCELLED', updated_at = ? WHERE id = ?`)
+            .run(SlotService.getCurrentIso(), newOrder.id);
+          return res.status(400).json({ success: false, error: err.message });
+        }
+        throw err;
+      }
+
+      const freeOrder: Order = { ...newOrder, status: finalStatus.toLowerCase() === 'overbooked_needs_rescheduling' ? 'OVERBOOKED_NEEDS_RESCHEDULING' : 'APPROVED' };
+
+      // Emails mirror the webhook's post-transaction dispatch; failures are
+      // logged but never fail the booking.
+      try {
+        await EmailService.sendOrderNotificationToClaudia(freeOrder, slotDetails);
+        await EmailService.sendConfirmationToCustomer(freeOrder, slotDetails);
+        db.prepare(`UPDATE orders SET email_sent = 1, customer_email_sent = 1, updated_at = ? WHERE id = ?`)
+          .run(SlotService.getCurrentIso(), newOrder.id);
+      } catch (emailError) {
+        console.error('[Checkout] Free-order email dispatch failed:', emailError);
+      }
+
+      syncOrderToSupabase(freeOrder).catch(() => {});
+      if (finalSlotId && finalStatus !== 'OVERBOOKED_NEEDS_RESCHEDULING') {
+        const bookedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(finalSlotId) as any;
+        if (bookedSlot) {
+          syncSlotToSupabase(bookedSlot).catch(() => {});
+          GoogleCalendarService.createAppointmentEvent(freeOrder, bookedSlot).catch((calErr: any) => {
+            console.warn('[Google Calendar Event Notice]:', calErr?.message);
+          });
+        }
+      }
+
+      return res.status(200).json({
+        success: true,
+        order_id: newOrder.id,
+        status: finalStatus,
+        amount: enforcedAmount,
+        free: true,
+        promo_code: promo.code,
+        slot: slotDetails,
+      });
+    }
 
     // Create MP Preference
     const protocol = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
