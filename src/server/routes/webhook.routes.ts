@@ -329,22 +329,24 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
 
     if (processResult.shouldSendEmail && processResult.orderForEmail) {
       try {
-        await EmailService.sendOrderNotificationToClaudia(
+        const ownerSent = await EmailService.sendOrderNotificationToClaudia(
           processResult.orderForEmail,
           processResult.slotDetails
         );
-        await EmailService.sendConfirmationToCustomer(
+        const clientSent = await EmailService.sendConfirmationToCustomer(
           processResult.orderForEmail,
           processResult.slotDetails
         );
 
+        // Persist what actually happened — a rejected/fallback transport must
+        // not leave the order claiming both emails went out.
         db.prepare(`
           UPDATE orders
-          SET email_sent = 1,
-              customer_email_sent = 1,
+          SET email_sent = ?,
+              customer_email_sent = ?,
               updated_at = ?
           WHERE id = ?
-        `).run(SlotService.getCurrentIso(), processResult.orderForEmail.id);
+        `).run(ownerSent ? 1 : 0, clientSent ? 1 : 0, SlotService.getCurrentIso(), processResult.orderForEmail.id);
       } catch (emailError) {
         console.error('[Webhook] Error sending notification emails:', emailError);
       }

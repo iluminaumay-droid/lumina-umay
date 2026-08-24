@@ -201,7 +201,17 @@ export class SmtpEmailProvider implements IEmailProvider {
       };
     } catch (err: any) {
       console.error('[EmailService:Smtp] Failed to send email via SMTP:', err.message);
-      if (this.appConfig.nodeEnv === 'production') {
+      // Gmail answers daily-quota exhaustion with `550 5.4.5` and burst
+      // throttling with `421`/`4.7.0` deferrals. Call those out explicitly so
+      // a clogged mailbox is diagnosable from logs instead of looking like a
+      // code bug — and so nobody burns more attempts against a closed quota.
+      const smtpDetail = `${err.code || ''} ${err.response || ''} ${err.message || ''}`;
+      if (/5\.4\.5|\b421\b|4\.7\.0|daily limit|sending rate|quota/i.test(smtpDetail)) {
+        console.error(
+          `⚠️ [EmailService] The mailbox (${this.appConfig.smtpUser}) hit Gmail's sending limits — the message to ${payload.to} was REJECTED, not delivered. ` +
+            `Sends stay unreliable until the rolling 24h window resets; migrate EMAIL_PROVIDER to a transactional provider (e.g. resend).`
+        );
+      } else if (this.appConfig.nodeEnv === 'production') {
         console.error(`⚠️ [EmailService] REAL EMAIL NOT SENT to ${payload.to} ("${payload.subject}") — SMTP rejected it: ${err.message}`);
       }
       MockEmailProvider.record(payload, 'smtp-error-fallback');
@@ -333,6 +343,16 @@ export class EmailService {
   static getProvider(): IEmailProvider {
     if (this.customProvider) {
       return this.customProvider;
+    }
+
+    // Test isolation: vitest imports config.ts, which loads the real .env via
+    // dotenv — on a machine configured for production that resolves to live
+    // SMTP credentials, and unmocked suites (e.g. the M3 concurrency stress
+    // burst) would fire hundreds of REAL emails through the owner's Gmail
+    // account, exhausting its daily quota. No test may reach a real
+    // transport; explicit per-test overrides via setProvider still win.
+    if (process.env.VITEST || process.env.NODE_ENV === 'test') {
+      return new MockEmailProvider();
     }
 
     const providerName = (config.emailProvider || 'mock').toLowerCase();
@@ -706,7 +726,7 @@ export class EmailService {
     const html = this.renderTemplate('claudia-notification', templateData);
     const text = this.generateClaudiaPlaintext(order, slotDetails);
 
-    await this.sendEmail({
+    const result = await this.sendEmail({
       to: config.claudiaNotificationEmail,
       from: config.emailFrom,
       subject,
@@ -714,7 +734,9 @@ export class EmailService {
       html,
     });
 
-    return true;
+    // Honest result: callers persist email_sent from this, and a silent
+    // fallback (success with fallbackUsed) must not read as a real delivery.
+    return result.success === true && !result.fallbackUsed;
   }
 
   /**
@@ -752,7 +774,7 @@ export class EmailService {
     const html = this.renderTemplate('customer-confirmation', templateData);
     const text = this.generateCustomerPlaintext(order, slotDetails);
 
-    await this.sendEmail({
+    const result = await this.sendEmail({
       to: order.customer_email,
       from: config.emailFrom,
       subject,
@@ -760,6 +782,8 @@ export class EmailService {
       html,
     });
 
-    return true;
+    // Honest result: callers persist customer_email_sent from this, and a
+    // silent fallback (success with fallbackUsed) must not read as delivery.
+    return result.success === true && !result.fallbackUsed;
   }
 }

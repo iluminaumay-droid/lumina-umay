@@ -252,10 +252,12 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
       // Emails mirror the webhook's post-transaction dispatch; failures are
       // logged but never fail the booking.
       try {
-        await EmailService.sendOrderNotificationToClaudia(freeOrder, slotDetails);
-        await EmailService.sendConfirmationToCustomer(freeOrder, slotDetails);
-        db.prepare(`UPDATE orders SET email_sent = 1, customer_email_sent = 1, updated_at = ? WHERE id = ?`)
-          .run(SlotService.getCurrentIso(), newOrder.id);
+        const ownerSent = await EmailService.sendOrderNotificationToClaudia(freeOrder, slotDetails);
+        const clientSent = await EmailService.sendConfirmationToCustomer(freeOrder, slotDetails);
+        // Persist what actually happened — a rejected/fallback transport must
+        // not leave the order claiming both emails went out.
+        db.prepare(`UPDATE orders SET email_sent = ?, customer_email_sent = ?, updated_at = ? WHERE id = ?`)
+          .run(ownerSent ? 1 : 0, clientSent ? 1 : 0, SlotService.getCurrentIso(), newOrder.id);
       } catch (emailError) {
         console.error('[Checkout] Free-order email dispatch failed:', emailError);
       }
