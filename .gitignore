@@ -11,3 +11,6 @@ coverage/
 
 # Temporary local test artifacts
 scripts/.tmp-*
+
+# Forensic dump from scripts/imap-check.cjs (regenerated per run)
+scripts/imap-check-last-run.json

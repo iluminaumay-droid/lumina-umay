@@ -33,6 +33,10 @@ export function createApp(): Express {
       console.error(
         `⚠️ [EmailService] EMAIL_PROVIDER='smtp' but SMTP_USER/SMTP_PASS are missing in PRODUCTION — emails WILL NOT BE SENT.`
       );
+    } else if (config.emailProvider === 'brevo' && !config.brevoApiKey) {
+      console.error(
+        `⚠️ [EmailService] EMAIL_PROVIDER='brevo' but BREVO_API_KEY is missing in PRODUCTION — emails WILL NOT BE SENT.`
+      );
     }
   }
 

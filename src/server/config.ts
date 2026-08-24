@@ -3,7 +3,7 @@ import path from 'path';
 
 dotenv.config();
 
-export type EmailProviderType = 'smtp' | 'resend' | 'mock' | 'console';
+export type EmailProviderType = 'smtp' | 'resend' | 'brevo' | 'mock' | 'console';
 
 export interface AppConfig {
   port: number;
@@ -20,6 +20,7 @@ export interface AppConfig {
   supportWhatsApp: string;
   supportEmail: string;
   resendApiKey: string;
+  brevoApiKey: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -97,6 +98,7 @@ export const config: AppConfig = {
   supportWhatsApp: process.env.SUPPORT_WHATSAPP || '+52 870 171 3372',
   supportEmail: process.env.SUPPORT_EMAIL || 'iluminaumay@gmail.com',
   resendApiKey: process.env.RESEND_API_KEY || '',
+  brevoApiKey: process.env.BREVO_API_KEY || '',
   smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com',
   smtpPort: parseInt(process.env.SMTP_PORT || '587', 10),
   smtpSecure: process.env.SMTP_SECURE === 'true' || parseInt(process.env.SMTP_PORT || '587', 10) === 465,

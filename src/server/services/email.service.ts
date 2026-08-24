@@ -21,7 +21,7 @@ export interface EmailPayload {
 export interface SendEmailResult {
   success: boolean;
   messageId?: string;
-  provider: 'mock' | 'console' | 'smtp' | 'resend';
+  provider: 'mock' | 'console' | 'smtp' | 'resend' | 'brevo';
   error?: string;
   fallbackUsed?: boolean;
 }
@@ -37,7 +37,7 @@ export interface CapturedEmail {
 }
 
 export interface IEmailProvider {
-  readonly name: 'mock' | 'console' | 'smtp' | 'resend';
+  readonly name: 'mock' | 'console' | 'smtp' | 'resend' | 'brevo';
   sendEmail(payload: EmailPayload): Promise<SendEmailResult>;
 }
 
@@ -304,6 +304,99 @@ export class ResendEmailProvider implements IEmailProvider {
 }
 
 /**
+ * Brevo Email Provider (Brevo free tier: 300/day, sender verified by email
+ * confirmation — no domain DNS needed). This is the durable exit from consumer
+ * Gmail, whose throttling/deferral queue silently holds real customer mail
+ * once the account's reputation is damaged. Same graceful-fallback contract
+ * as the Resend provider.
+ */
+export class BrevoEmailProvider implements IEmailProvider {
+  readonly name = 'brevo' as const;
+
+  constructor(private appConfig: AppConfig = config) {}
+
+  async sendEmail(payload: EmailPayload): Promise<SendEmailResult> {
+    if (!this.appConfig.brevoApiKey) {
+      console.warn('[EmailService:Brevo] Brevo API key not configured. Falling back to Mock capture.');
+      if (this.appConfig.nodeEnv === 'production') {
+        console.error(`⚠️ [EmailService] REAL EMAIL NOT SENT to ${payload.to} ("${payload.subject}") — EMAIL_PROVIDER='brevo' but BREVO_API_KEY is missing in production.`);
+      }
+      MockEmailProvider.record(payload, 'brevo-fallback');
+      return {
+        success: true,
+        messageId: `brevo-fallback-${Date.now()}`,
+        provider: 'brevo',
+        fallbackUsed: true,
+      };
+    }
+
+    // Brevo requires a bare address in `sender.email`; strip any display name.
+    const fromHeader = payload.from || this.appConfig.emailFrom;
+    const fromEmail = (fromHeader.match(/<([^>]+)>/) || [])[1] || fromHeader;
+
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': this.appConfig.brevoApiKey,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'Lumina Umay', email: fromEmail },
+          to: [{ email: payload.to }],
+          subject: payload.subject,
+          textContent: payload.text,
+          htmlContent: payload.html,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error('[EmailService:Brevo] Brevo API error:', res.status, errorText);
+        if (this.appConfig.nodeEnv === 'production') {
+          console.error(`⚠️ [EmailService] REAL EMAIL NOT SENT to ${payload.to} ("${payload.subject}") — Brevo rejected it (${res.status}).`);
+        }
+        MockEmailProvider.record(payload, 'brevo-api-error-fallback');
+        return {
+          success: false,
+          error: errorText,
+          provider: 'brevo',
+          fallbackUsed: true,
+        };
+      }
+
+      const data = (await res.json()) as { messageId?: string };
+      const emailRecord: CapturedEmail = {
+        to: payload.to,
+        from: fromHeader,
+        subject: payload.subject,
+        body: payload.text,
+        html: payload.html,
+        date: SlotService.getCurrentIso(),
+        provider: 'brevo',
+      };
+      EmailService.addCapturedEmail(emailRecord);
+
+      return {
+        success: true,
+        messageId: data.messageId || `brevo-${Date.now()}`,
+        provider: 'brevo',
+      };
+    } catch (err: any) {
+      console.error('[EmailService:Brevo] Network error communicating with Brevo:', err.message);
+      MockEmailProvider.record(payload, 'brevo-network-error-fallback');
+      return {
+        success: false,
+        error: err.message,
+        provider: 'brevo',
+        fallbackUsed: true,
+      };
+    }
+  }
+}
+
+/**
  * Main Email Service
  */
 export class EmailService {
@@ -361,6 +454,8 @@ export class EmailService {
         return new SmtpEmailProvider(config);
       case 'resend':
         return new ResendEmailProvider(config);
+      case 'brevo':
+        return new BrevoEmailProvider(config);
       case 'console':
         return new ConsoleEmailProvider();
       case 'mock':
