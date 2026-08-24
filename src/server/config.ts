@@ -37,6 +37,8 @@ export interface AppConfig {
   adminSlotCode: string;
   promoIpSalt: string;
   welcomeMaxRedemptions: number;
+  /** Kill switch for the free-booking codes (PROMO_CODES_OFF=1); admin key always works. */
+  promoCodesEnabled: boolean;
 }
 
 /**
@@ -109,4 +111,5 @@ export const config: AppConfig = {
   adminSlotCode: process.env.ADMIN_SLOT_CODE || 'CLAUDIAREMOVE7207',
   promoIpSalt: process.env.PROMO_IP_SALT || 'lumina-umay-promo-salt-v1',
   welcomeMaxRedemptions: parseInt(process.env.WELCOME_MAX_REDEMPTIONS || '50', 10),
+  promoCodesEnabled: process.env.PROMO_CODES_OFF !== '1',
 };

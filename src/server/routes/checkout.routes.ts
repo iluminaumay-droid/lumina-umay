@@ -1,12 +1,13 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/database.js';
+import { config } from '../config.js';
 import { createPreferenceSchema } from '../validators/checkout.validator.js';
 import { MercadoPagoService } from '../services/mercadopago.service.js';
 import { SlotService } from '../services/slot.service.js';
 import { EmailService } from '../services/email.service.js';
 import { GoogleCalendarService } from '../services/google-calendar.service.js';
-import { syncOrderToSupabase, syncSlotToSupabase } from '../db/supabase.js';
+import { syncOrderToSupabase, syncSlotToSupabase, syncPromoRedemptionToSupabase } from '../db/supabase.js';
 import { resolvePromo, consumeRedemption, PromoUnavailableError, getClientIp, hashIp } from '../services/promo.service.js';
 import { Order, TIER_CONFIG } from '../types/checkout.types.js';
 
@@ -221,16 +222,34 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
           }
         })();
       } catch (err) {
+        const nowIsoCancel = SlotService.getCurrentIso();
         if (err instanceof PromoUnavailableError) {
-          // Race lost (cap/IP): cancel the just-created pending order so no orphan remains.
+          // Race lost (cap/IP): mirror the webhook's rejected branch — release
+          // the still-held slot lock, then cancel the pending order so neither
+          // an orphan order nor a blacked-out slot remains.
+          if (finalSlotId && finalLockToken) {
+            try {
+              SlotService.releaseSoftLock(finalSlotId, finalLockToken);
+            } catch {
+              /* the 15-min TTL sweep reclaims it regardless */
+            }
+          }
           db.prepare(`UPDATE orders SET status = 'CANCELLED', updated_at = ? WHERE id = ?`)
-            .run(SlotService.getCurrentIso(), newOrder.id);
+            .run(nowIsoCancel, newOrder.id);
           return res.status(400).json({ success: false, error: err.message });
         }
+        // Any other failure inside the free transaction must not strand the
+        // freshly-inserted order as eternal 'pending'.
+        db.prepare(`UPDATE orders SET status = 'failed', updated_at = ? WHERE id = ?`)
+          .run(nowIsoCancel, newOrder.id);
         throw err;
       }
 
       const freeOrder: Order = { ...newOrder, status: finalStatus.toLowerCase() === 'overbooked_needs_rescheduling' ? 'OVERBOOKED_NEEDS_RESCHEDULING' : 'APPROVED' };
+
+      // Mirror the redemption so the WELCOME cap / per-IP guard survive
+      // serverless cold starts (local row is already committed).
+      syncPromoRedemptionToSupabase({ code: promo.code, order_id: newOrder.id, ip_hash: ipHash }).catch(() => {});
 
       // Emails mirror the webhook's post-transaction dispatch; failures are
       // logged but never fail the booking.
@@ -248,9 +267,13 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
         const bookedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(finalSlotId) as any;
         if (bookedSlot) {
           syncSlotToSupabase(bookedSlot).catch(() => {});
-          GoogleCalendarService.createAppointmentEvent(freeOrder, bookedSlot).catch((calErr: any) => {
-            console.warn('[Google Calendar Event Notice]:', calErr?.message);
-          });
+          // Same switch as availability reads — no surprise calendar API calls
+          // when the calendar side of the engine is disabled.
+          if (config.availabilityEnabled) {
+            GoogleCalendarService.createAppointmentEvent(freeOrder, bookedSlot).catch((calErr: any) => {
+              console.warn('[Google Calendar Event Notice]:', calErr?.message);
+            });
+          }
         }
       }
 

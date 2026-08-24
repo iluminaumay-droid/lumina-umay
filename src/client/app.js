@@ -132,7 +132,11 @@ function selectTier(tierId) {
 
   if (badge) badge.textContent = formatTierPrice(tierId);
   if (btnLabel) btnLabel.textContent = formatTierPrice(tierId);
-  if (featureTitle) featureTitle.textContent = tierInfo.title;
+  if (featureTitle) {
+    // The title string embeds the list price — keep it consistent with the
+    // discounted labels when a free code is applied.
+    featureTitle.textContent = tierInfo.title.replace(`$${tierInfo.price} MXN`, formatTierPrice(tierId));
+  }
   if (featureDesc) featureDesc.textContent = tierInfo.description;
 
   // Toggle Dynamic Fields
@@ -169,8 +173,11 @@ function formatTierPrice(tierId) {
 }
 
 function updateCallPriceLabel() {
-  const el = document.getElementById('call-btn-price-label');
-  if (el) el.textContent = state.promo.llamada ? '$0 MXN' : '$450 MXN';
+  const free = !!state.promo.llamada;
+  const btnEl = document.getElementById('call-btn-price-label');
+  if (btnEl) btnEl.textContent = free ? '$0 MXN' : `$${TIER_METADATA.llamada.price} MXN`;
+  const chipEl = document.getElementById('sesion-price-chip');
+  if (chipEl) chipEl.textContent = free ? 'GRATIS con tu código' : '$450 MXN';
 }
 
 function setPromoHint(which, message, tone) {
@@ -216,7 +223,11 @@ async function validatePromo(which) {
       // Owner key: unlock slot removal rather than discounting anything.
       state.adminUnlocked = true;
       state.adminCode = input.value.trim().toUpperCase();
+      const hadFreeBefore = !!state.promo[which];
       state.promo[which] = null;
+      // Restore list-price labels — the key replaces any applied discount.
+      if (hadFreeBefore && which === 'lectura') selectTier(state.selectedTier);
+      if (hadFreeBefore && which === 'llamada') updateCallPriceLabel();
       setPromoHint(which, 'Modo administración activado: ve a los horarios y toca uno para eliminarlo.', 'ok');
       showToast('Modo administración activado.');
       // Re-render any visible time grid so removal affordances appear.
@@ -230,6 +241,11 @@ async function validatePromo(which) {
     if (which === 'lectura') selectTier(state.selectedTier);
     if (which === 'llamada') updateCallPriceLabel();
   } catch (err) {
+    // Network failure: never keep a code applied that could not be confirmed.
+    const hadFree = !!state.promo[which];
+    state.promo[which] = null;
+    if (hadFree && which === 'lectura') selectTier(state.selectedTier);
+    if (hadFree && which === 'llamada') updateCallPriceLabel();
     setPromoHint(which, 'No fue posible validar el código. Intenta de nuevo.', 'error');
   }
 }
@@ -410,9 +426,12 @@ function renderTimesForDay(key) {
     chip.type = 'button';
     chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''} ${state.adminUnlocked ? 'admin-mode' : ''}`;
     chip.id = `slot-chip-${slot.id}`;
-    chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
     if (state.adminUnlocked) {
-      chip.setAttribute('aria-label', `Eliminar el horario ${slot.time_start || ''}`);
+      // Owner mode: a plain action button (no toggle semantics) that removes.
+      chip.removeAttribute('aria-pressed');
+      chip.setAttribute('aria-label', `Eliminar el horario de las ${slot.time_start || ''}`);
+    } else {
+      chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
     }
 
     const slotDate = new Date(slot.start_time);
@@ -467,6 +486,11 @@ async function handleSlotSelect(slotId) {
       if (state.selectedSlotId === slotId) {
         state.selectedSlotId = null;
         state.lockToken = null;
+        // Keep the hidden input from pointing at the now-removed slot.
+        const hidden = document.getElementById('selected_slot_id');
+        if (hidden) hidden.value = '';
+        const banner = document.getElementById('slot-lock-banner');
+        if (banner) banner.classList.add('hidden');
       }
       loadSlots();
     } catch (err) {
@@ -561,7 +585,11 @@ async function handleLecturaSubmit(event) {
     involved_names: involvedNames,
     core_focus: coreFocus
   };
-  if (state.promo.lectura) payload.promo_code = state.promo.lectura;
+  // Source of truth is the field itself, not the async blur-validation: a
+  // code typed moments before clicking pay must still reach the server (which
+  // re-validates transactionally) instead of being silently dropped.
+  const promoRaw = document.getElementById('promo-input-lectura')?.value.trim().toUpperCase();
+  if (promoRaw) payload.promo_code = promoRaw;
 
   await initiateCheckout(payload, document.getElementById('submit-btn'), 'lectura');
 }
@@ -600,7 +628,9 @@ async function handleLlamadaSubmit(event) {
     customer_birthdate: birthdate,
     question: question
   };
-  if (state.promo.llamada) payload.promo_code = state.promo.llamada;
+  // Same as lectura: the field is authoritative at submit time.
+  const promoRaw = document.getElementById('promo-input-llamada')?.value.trim().toUpperCase();
+  if (promoRaw) payload.promo_code = promoRaw;
 
   await initiateCheckout(payload, document.getElementById('call-submit-btn'), 'llamada');
 }
@@ -629,7 +659,7 @@ async function initiateCheckout(payload, submitBtn, formKind) {
       // the retry posts a clean order.
       if (formKind && state.promo[formKind]) {
         state.promo[formKind] = null;
-        setPromoHint(formKind, data.message || 'El código no pudo aplicarse a esta orden.', 'error');
+        setPromoHint(formKind, data.error || data.message || 'El código no pudo aplicarse a esta orden.', 'error');
         if (formKind === 'lectura') selectTier(state.selectedTier);
         if (formKind === 'llamada') updateCallPriceLabel();
       }
@@ -691,7 +721,15 @@ function showFreeConfirmation(data, formKind) {
 
   if (isCall) {
     if (data.status === 'OVERBOOKED_NEEDS_RESCHEDULING') {
-      if (stateOverbooked) stateOverbooked.classList.remove('hidden');
+      if (stateOverbooked) {
+        // Free booking: nothing was paid — swap the panel's payment copy for
+        // neutral rescheduling wording.
+        const title = stateOverbooked.querySelector('.modal-title');
+        if (title) title.textContent = 'Horario No Disponible — Reprogramación';
+        const firstPara = stateOverbooked.querySelector('.modal-receipt-box p');
+        if (firstPara) firstPara.textContent = 'El horario seleccionado acaba de ser reservado por otra persona.';
+        stateOverbooked.classList.remove('hidden');
+      }
       return;
     }
     if (stateCall) {

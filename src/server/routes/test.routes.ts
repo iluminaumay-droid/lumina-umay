@@ -15,6 +15,7 @@ testRouter.post('/reset', (_req: Request, res: Response) => {
     db.prepare(`DELETE FROM webhook_events`).run();
     db.prepare(`DELETE FROM orders`).run();
     db.prepare(`DELETE FROM slots`).run();
+    db.prepare(`DELETE FROM promo_redemptions`).run();
 
     SlotService.resetVirtualTime();
     EmailService.clearCapturedEmails();

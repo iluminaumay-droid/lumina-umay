@@ -191,10 +191,17 @@
               <div class="order-meta-label">ID Pago Mercado Pago:</div>
               <div class="order-meta-value">{{mp_payment_id}}</div>
             </div>
+            {{#if is_free}}
+            <div class="order-meta-row">
+              <div class="order-meta-label">Código Aplicado:</div>
+              <div class="order-meta-value">{{promo_code}} — consulta sin costo</div>
+            </div>
+            {{else}}
             <div class="order-meta-row">
               <div class="order-meta-label">Monto Recibido:</div>
               <div class="order-meta-value">${{amount_mxn}} MXN</div>
             </div>
+            {{/if}}
             <div class="order-meta-row">
               <div class="order-meta-label">Fecha de Confirmación:</div>
               <div class="order-meta-value">{{date}}</div>
@@ -230,7 +237,7 @@
           <div class="section-title">Detalles de la Consulta</div>
           <div class="field-row">
             <div class="field-label">Servicio Contratado</div>
-            <div class="field-value"><strong>{{tier_name}}</strong> (${{amount_mxn}} MXN)</div>
+            <div class="field-value"><strong>{{tier_name}}</strong> ({{{price_display}}})</div>
           </div>
           <div class="field-row">
             <div class="field-label">Categoría</div>

@@ -968,6 +968,12 @@ a:focus-visible,
   letter-spacing: 0.08em;
 }
 
+/* Keep the 'Ej.' example prefix mixed-case while typed codes display uppercase. */
+.promo-input::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .promo-hint-ok { color: var(--gold); }
 .promo-hint-error { color: var(--wine); }
 

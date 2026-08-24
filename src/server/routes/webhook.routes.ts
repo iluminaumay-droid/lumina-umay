@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { db } from '../db/database.js';
+import { config } from '../config.js';
 import { MercadoPagoService } from '../services/mercadopago.service.js';
 import { SlotService } from '../services/slot.service.js';
 import { EmailService } from '../services/email.service.js';
@@ -351,16 +352,24 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
       }
     }
 
-    // Sync final state to Supabase in background
+    // Sync final state to Supabase in background. A slot lost to OVERBOOKED
+    // belongs to neither customer — don't mirror it or invite anyone.
     if (processResult.orderForEmail) {
       syncOrderToSupabase(processResult.orderForEmail).catch(() => {});
-      if (processResult.orderForEmail.slot_id) {
+      if (
+        processResult.orderForEmail.slot_id &&
+        processResult.finalStatus !== 'OVERBOOKED_NEEDS_RESCHEDULING'
+      ) {
         const updatedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(processResult.orderForEmail.slot_id) as any;
         if (updatedSlot) {
           syncSlotToSupabase(updatedSlot).catch(() => {});
-          GoogleCalendarService.createAppointmentEvent(processResult.orderForEmail, updatedSlot).catch((calErr) => {
-            console.warn('[Google Calendar Event Notice]:', calErr.message);
-          });
+          // Calendar writes ride the same switch as availability reads so a
+          // locally-disabled calendar never receives surprise API calls.
+          if (config.availabilityEnabled) {
+            GoogleCalendarService.createAppointmentEvent(processResult.orderForEmail, updatedSlot).catch((calErr) => {
+              console.warn('[Google Calendar Event Notice]:', calErr.message);
+            });
+          }
         }
       }
     }

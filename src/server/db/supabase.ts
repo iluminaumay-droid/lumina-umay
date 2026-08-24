@@ -132,6 +132,37 @@ export async function syncWebhookToSupabase(webhookData: any): Promise<void> {
 }
 
 /**
+ * Background async helper to mirror a promo redemption to Supabase. The local
+ * SQLite table is authoritative per request, but without this mirror the
+ * WELCOME cap and per-IP guard would reset on every serverless cold start —
+ * hydration below pulls them back at boot.
+ */
+export async function syncPromoRedemptionToSupabase(redemption: {
+  code: string;
+  order_id?: string | null;
+  ip_hash?: string | null;
+  created_at?: string;
+}): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+
+  try {
+    const payload = {
+      code: redemption.code,
+      order_id: redemption.order_id || null,
+      ip_hash: redemption.ip_hash || null,
+      created_at: redemption.created_at || new Date().toISOString(),
+    };
+    const { error } = await client.from('promo_redemptions').insert(payload);
+    if (error) {
+      console.warn('[Supabase Sync] Warning syncing promo redemption:', error.message);
+    }
+  } catch (err: any) {
+    console.warn('[Supabase Sync] Exception syncing promo redemption:', err.message);
+  }
+}
+
+/**
  * Hydrates local SQLite state from Supabase on cold boot if needed.
  */
 export async function hydrateFromSupabase(db: any): Promise<void> {
@@ -206,6 +237,20 @@ export async function hydrateFromSupabase(db: any): Promise<void> {
         );
       }
       console.log(`[Supabase] Hydrated ${orders.length} orders from cloud database.`);
+    }
+
+    // Promo redemption counts must survive cold starts for the WELCOME cap
+    // and per-IP guard to hold beyond a single serverless instance.
+    const { data: redemptions, error: promoErr } = await client.from('promo_redemptions').select('*');
+    if (!promoErr && redemptions && redemptions.length > 0) {
+      const insert = db.prepare(`
+        INSERT INTO promo_redemptions (code, order_id, ip_hash, created_at)
+        VALUES (?, ?, ?, ?)
+      `);
+      for (const r of redemptions) {
+        insert.run(r.code, r.order_id || null, r.ip_hash || null, r.created_at);
+      }
+      console.log(`[Supabase] Hydrated ${redemptions.length} promo redemptions from cloud database.`);
     }
   } catch (err: any) {
     console.warn('[Supabase] Hydration warning:', err.message);

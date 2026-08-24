@@ -192,7 +192,7 @@
       <div class="content">
         <div class="greeting">¡Hola {{customer_name}}!</div>
         <div class="intro-text">
-          Hemos recibido tu pago con éxito y tu consulta ha sido registrada en el sistema de Lumina Umay.
+          {{#if is_free}}Tu código de descuento fue aplicado con éxito y tu consulta ha sido registrada en el sistema de Lumina Umay.{{else}}Hemos recibido tu pago con éxito y tu consulta ha sido registrada en el sistema de Lumina Umay.{{/if}}
         </div>
 
         <!-- CONDITIONAL DELIVERY / CALL DETAILS -->
@@ -233,8 +233,8 @@
             <div class="receipt-value">{{category}}</div>
           </div>
           <div class="receipt-row">
-            <div class="receipt-label">Total Pagado:</div>
-            <div class="receipt-value" style="color: #22302b; font-size: 16px;">${{amount_mxn}} MXN</div>
+            <div class="receipt-label">{{#if is_free}}Descuento Aplicado:{{else}}Total Pagado:{{/if}}</div>
+            <div class="receipt-value" style="color: #22302b; font-size: 16px;">{{{price_display}}}</div>
           </div>
           <div class="question-box">
             "{{question}}"

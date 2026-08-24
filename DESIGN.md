@@ -22,7 +22,7 @@
 | `--ink-strong` | `#fdfbf7` | Headings, active states |
 | `--gold` | `#d4af37` | Luminous accent text, active chips, quotes |
 | `--gold-ornament` | `#b8922e` | Decorative lines & SVG ornaments |
-| `--wine` | `#d9655d` | Featured/live-session accent, required stars |
+| `--wine` | `#d9655d` | Featured/live-session accent, required stars, error/destructive hints |
 | `--wine-soft` | `#2c1616` | Live-session banner wash |
 
 Rules: buttons are solid ink with paper text (never gradients). Gold text must

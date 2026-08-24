@@ -93,12 +93,14 @@ function welcomeRedeemedByIp(ipHash: string): number {
 /**
  * Resolve a raw code to its kind without touching redemption state.
  * Returns null for unknown codes; admin codes resolve but are not discounts.
+ * Free-booking codes honor the PROMO_CODES_OFF=1 kill switch (e.g. once the
+ * test code has leaked or the welcome campaign ends); the owner key always works.
  */
 export function resolvePromo(raw: string): PromoResolution | null {
   const code = normalizeCode(raw);
   if (!code) return null;
   if (code === 'WELCOME' || code === 'RICHARDTEST2004') {
-    return { code, kind: 'free' };
+    return config.promoCodesEnabled ? { code, kind: 'free' } : null;
   }
   if (isAdminCode(code)) {
     return { code, kind: 'admin' };

@@ -42,6 +42,23 @@ export interface IEmailProvider {
 }
 
 /**
+ * Free orders (100% promo) carry their code in the notes column as
+ * `promo:CODE` — set by the checkout free-order branch.
+ */
+function freePromoOf(order: Order): string | null {
+  const notes = String(order.notes || '');
+  return notes.startsWith('promo:') ? notes.slice('promo:'.length) : null;
+}
+
+/** Human-readable price line; free orders show the discount, never a charge. */
+function priceDisplay(order: Order): string {
+  const promo = freePromoOf(order);
+  if (promo) return `$0 MXN · código ${promo}`;
+  return `$${order.amount_mxn} MXN`;
+}
+
+
+/**
  * Escapes HTML characters to prevent XSS injection in email templates.
  */
 export function escapeHtml(str: unknown): string {
@@ -443,7 +460,7 @@ export class EmailService {
     {{#if has_phone}}<p><strong>Teléfono:</strong> {{customer_phone}}</p>{{/if}}
     <p><strong>Fecha de Nacimiento:</strong> {{customer_birthdate}}</p>
     <h3>Detalles del Servicio</h3>
-    <p><strong>Servicio:</strong> {{tier_name}} (\${{amount_mxn}} MXN)</p>
+    <p><strong>Servicio:</strong> {{tier_name}} ({{{price_display}}})</p>
     <p><strong>Categoría:</strong> {{category}}</p>
     <p><strong>Pregunta:</strong> {{question}}</p>
     {{#if has_involved_names}}<p><strong>Personas Involucradas:</strong> {{involved_names}}</p>{{/if}}
@@ -471,7 +488,7 @@ export class EmailService {
   <div style="max-width: 600px; margin: auto; background: white; border: 1px solid #8a6a14; padding: 20px; border-radius: 8px;">
     <h1 style="color: #22302b; border-bottom: 2px solid #8a6a14; padding-bottom: 10px;">LUMINA UMAY — Confirmación de Consulta</h1>
     <h2>¡Hola {{customer_name}}!</h2>
-    <p>Hemos recibido tu pago con éxito.</p>
+    <p>{{#if is_free}}Tu código de descuento fue aplicado con éxito.{{else}}Hemos recibido tu pago con éxito.{{/if}}</p>
     {{#if is_call}}
     <p><strong>Tu sesión por llamada ha sido agendada:</strong> Fecha: {{slot_date}}, Horario: {{slot_time_start}} - {{slot_time_end}} hrs (Hora de la Ciudad de México).</p>
     {{else}}
@@ -481,7 +498,7 @@ export class EmailService {
     <p><strong>Orden:</strong> {{order_id}}</p>
     <p><strong>Servicio:</strong> {{tier_name}}</p>
     <p><strong>Categoría:</strong> {{category}}</p>
-    <p><strong>Total pagado:</strong> \${{amount_mxn}} MXN</p>
+    <p><strong>{{#if is_free}}Descuento aplicado{{else}}Total pagado{{/if}}:</strong> {{{price_display}}}</p>
     <p><strong>Tu Pregunta:</strong> "{{question}}"</p>
     <p style="margin-top: 20px;">Con luz y gratitud,<br>Claudia — Lumina Umay</p>
   </div>
@@ -497,8 +514,11 @@ export class EmailService {
     slotDetails?: { date: string; time_start: string; time_end: string } | null
   ): string {
     const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id, price: order.amount_mxn };
+    const promo = freePromoOf(order);
 
-    let body = `¡Hola Claudia!\n\nSe ha confirmado un nuevo pago para una sesión en Lumina Umay.\n\n`;
+    let body = promo
+      ? `¡Hola Claudia!\n\nSe ha confirmado una nueva consulta GRATUITA (código ${promo}) en Lumina Umay.\n\n`
+      : `¡Hola Claudia!\n\nSe ha confirmado un nuevo pago para una sesión en Lumina Umay.\n\n`;
     body += `--- DETALLES DEL CONSULTANTE ---\n`;
     body += `Nombre: ${order.customer_name}\n`;
     body += `Correo Electrónico: ${order.customer_email}\n`;
@@ -508,7 +528,7 @@ export class EmailService {
     body += `Fecha de Nacimiento: ${order.customer_birthdate}\n\n`;
 
     body += `--- DETALLES DEL SERVICIO ---\n`;
-    body += `Servicio: ${tierInfo.name} ($${order.amount_mxn} MXN)\n`;
+    body += `Servicio: ${tierInfo.name} (${priceDisplay(order)})\n`;
     body += `Categoría: ${order.category}\n`;
     body += `Pregunta / Situación: ${order.question}\n`;
 
@@ -589,9 +609,12 @@ export class EmailService {
     slotDetails?: { date: string; time_start: string; time_end: string } | null
   ): string {
     const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id, price: order.amount_mxn };
+    const promo = freePromoOf(order);
 
     let body = `¡Hola ${order.customer_name}!\n\n`;
-    body += `Muchas gracias por confiar en Lumina Umay. Hemos recibido tu pago con éxito.\n\n`;
+    body += promo
+      ? `Muchas gracias por confiar en Lumina Umay. Tu código ${promo} fue aplicado con éxito.\n\n`
+      : `Muchas gracias por confiar en Lumina Umay. Hemos recibido tu pago con éxito.\n\n`;
 
     if (order.tier_id === 'llamada' || order.tier_id === 'call_session') {
       body += `Tu sesión por llamada ha sido agendada y confirmada exitosamente:\n`;
@@ -611,7 +634,7 @@ export class EmailService {
     body += `Orden: ${order.id}\n`;
     body += `Servicio: ${tierInfo.name}\n`;
     body += `Categoría: ${order.category}\n`;
-    body += `Total pagado: $${order.amount_mxn} MXN\n`;
+    body += promo ? `Descuento aplicado: ${priceDisplay(order)}\n` : `Total pagado: $${order.amount_mxn} MXN\n`;
     body += `Pregunta: ${order.question}\n\n`;
     body += `Con luz y gratitud,\nLumina Umay`;
 
@@ -635,7 +658,10 @@ export class EmailService {
     slotDetails?: { date: string; time_start: string; time_end: string } | null
   ): Promise<boolean> {
     const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id, price: order.amount_mxn };
-    const subject = `[Lumina Umay] Nueva Consulta Pagada: ${order.customer_name} (${tierInfo.name})`;
+    const promo = freePromoOf(order);
+    const subject = promo
+      ? `[Lumina Umay] Nueva Consulta Confirmada (código ${promo}): ${order.customer_name} (${tierInfo.name})`
+      : `[Lumina Umay] Nueva Consulta Pagada: ${order.customer_name} (${tierInfo.name})`;
     const isCall = order.tier_id === 'llamada' || order.tier_id === 'call_session';
     const chatgptPrompt = this.generateClaudiaChatGptPrompt(order);
 
@@ -643,6 +669,9 @@ export class EmailService {
       order_id: order.id,
       mp_payment_id: order.mp_payment_id || 'N/A',
       amount_mxn: order.amount_mxn,
+      is_free: !!promo,
+      promo_code: promo || '',
+      price_display: priceDisplay(order),
       date: SlotService.getCurrentIso(),
       customer_name: order.customer_name,
       customer_email: order.customer_email,
@@ -692,6 +721,9 @@ export class EmailService {
     const templateData: Record<string, any> = {
       order_id: order.id,
       amount_mxn: order.amount_mxn,
+      is_free: !!freePromoOf(order),
+      promo_code: freePromoOf(order) || '',
+      price_display: priceDisplay(order),
       date: SlotService.getCurrentIso(),
       customer_name: order.customer_name,
       customer_email: order.customer_email,
