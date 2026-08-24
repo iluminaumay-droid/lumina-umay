@@ -162,6 +162,9 @@ export class SmtpEmailProvider implements IEmailProvider {
   async sendEmail(payload: EmailPayload): Promise<SendEmailResult> {
     if (!this.transporter) {
       console.warn('[EmailService:Smtp] SMTP credentials not configured. Falling back to Mock capture.');
+      if (this.appConfig.nodeEnv === 'production') {
+        console.error(`⚠️ [EmailService] REAL EMAIL NOT SENT to ${payload.to} ("${payload.subject}") — SMTP credentials missing in production.`);
+      }
       MockEmailProvider.record(payload, 'smtp-fallback');
       return {
         success: true,
@@ -198,6 +201,9 @@ export class SmtpEmailProvider implements IEmailProvider {
       };
     } catch (err: any) {
       console.error('[EmailService:Smtp] Failed to send email via SMTP:', err.message);
+      if (this.appConfig.nodeEnv === 'production') {
+        console.error(`⚠️ [EmailService] REAL EMAIL NOT SENT to ${payload.to} ("${payload.subject}") — SMTP rejected it: ${err.message}`);
+      }
       MockEmailProvider.record(payload, 'smtp-error-fallback');
       return {
         success: false,

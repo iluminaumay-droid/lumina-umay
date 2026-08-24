@@ -17,6 +17,25 @@ import { db } from './db/database.js';
 export function createApp(): Express {
   const app = express();
 
+  // ── EMAIL DELIVERY SIREN ──
+  // The providers silently fall back to an in-memory capture when the real
+  // transport is unavailable, which once let a production deployment "send"
+  // emails that went nowhere. Surface that at boot, loudly, where Vercel
+  // logs it on every cold start.
+  if (config.nodeEnv === 'production') {
+    const smtpReady = config.smtpHost && config.smtpUser && config.smtpPass;
+    if (config.emailProvider === 'mock' || config.emailProvider === 'console') {
+      console.error(
+        `⚠️ [EmailService] EMAIL_PROVIDER='${config.emailProvider}' in PRODUCTION — customer and owner emails WILL NOT BE SENT. ` +
+          `Set EMAIL_PROVIDER=smtp (and SMTP_USER/SMTP_PASS) in the deployment environment.`
+      );
+    } else if (config.emailProvider === 'smtp' && !smtpReady) {
+      console.error(
+        `⚠️ [EmailService] EMAIL_PROVIDER='smtp' but SMTP_USER/SMTP_PASS are missing in PRODUCTION — emails WILL NOT BE SENT.`
+      );
+    }
+  }
+
   // CORS middleware
   app.use(
     cors({
