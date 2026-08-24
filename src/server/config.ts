@@ -16,6 +16,9 @@ export interface AppConfig {
   emailProvider: EmailProviderType;
   emailFrom: string;
   claudiaNotificationEmail: string;
+  /** Client-facing contact details, shown only inside confirmation emails. */
+  supportWhatsApp: string;
+  supportEmail: string;
   resendApiKey: string;
   smtpHost: string;
   smtpPort: number;
@@ -88,7 +91,11 @@ export const config: AppConfig = {
   mpWebhookSecret: process.env.MP_WEBHOOK_SECRET || '',
   emailProvider: (process.env.EMAIL_PROVIDER as EmailProviderType) || 'mock',
   emailFrom: process.env.EMAIL_FROM || 'Lumina Umay <contacto@luminaumay.com>',
-  claudiaNotificationEmail: process.env.CLAUDIA_NOTIFICATION_EMAIL || 'claudia@luminaumay.com',
+  claudiaNotificationEmail: process.env.CLAUDIA_NOTIFICATION_EMAIL || 'claudiamjw187@gmail.com',
+  // Contact details revealed ONLY in the post-payment confirmation email —
+  // never on the public site (standing design rule).
+  supportWhatsApp: process.env.SUPPORT_WHATSAPP || '+52 870 171 3372',
+  supportEmail: process.env.SUPPORT_EMAIL || 'iluminaumay@gmail.com',
   resendApiKey: process.env.RESEND_API_KEY || '',
   smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com',
   smtpPort: parseInt(process.env.SMTP_PORT || '587', 10),

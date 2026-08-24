@@ -960,6 +960,53 @@ a:focus-visible,
   line-height: 1.4;
 }
 
+/* ═════════════════════════════════════════════════════════════
+   PROMO MARQUEE — gold sale banner (WELCOME code)
+═══════════════════════════════════════════════════════════ */
+.promo-banner {
+  background: var(--gold);
+  color: #090a0d;
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(9, 10, 13, 0.35);
+  user-select: none;
+}
+
+.promo-banner-track {
+  display: inline-flex;
+  animation: promo-scroll 28s linear infinite;
+}
+
+.promo-banner:hover .promo-banner-track {
+  animation-play-state: paused;
+}
+
+.promo-banner-item {
+  display: inline-block;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes promo-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Reduced motion: the banner holds still, centered, fully readable. */
+@media (prefers-reduced-motion: reduce) {
+  .promo-banner-track {
+    animation: none;
+    display: block;
+    text-align: center;
+  }
+  .promo-banner-item:not(:first-child) {
+    display: none;
+  }
+}
+
 /* Promo / discount code field (both booking forms) */
 .promo-field { margin-top: 4px; }
 
@@ -1184,6 +1231,28 @@ a:focus-visible,
   background: var(--paper-raised);
   border: 1px solid rgba(217, 101, 93, 0.6);
   border-radius: 50%;
+}
+
+/* Owner mode, removed state: crossed out = not publicly available.
+   One click restores it (the ✕ badge makes way for the strike-through). */
+.slot-chip.admin-mode.removed {
+  text-decoration: line-through;
+  text-decoration-color: var(--wine);
+  text-decoration-thickness: 2px;
+  opacity: 0.55;
+  border-style: dashed;
+  border-color: rgba(217, 101, 93, 0.4);
+}
+
+.slot-chip.admin-mode.removed::after {
+  content: '↺';
+  color: var(--gold);
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+.slot-chip.admin-mode.removed:hover {
+  opacity: 0.85;
+  background: var(--paper-raised);
 }
 
 .slot-chip.selected::after {

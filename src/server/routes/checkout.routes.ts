@@ -1,12 +1,10 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/database.js';
-import { config } from '../config.js';
 import { createPreferenceSchema } from '../validators/checkout.validator.js';
 import { MercadoPagoService } from '../services/mercadopago.service.js';
 import { SlotService } from '../services/slot.service.js';
 import { EmailService } from '../services/email.service.js';
-import { GoogleCalendarService } from '../services/google-calendar.service.js';
 import { syncOrderToSupabase, syncSlotToSupabase, syncPromoRedemptionToSupabase } from '../db/supabase.js';
 import { resolvePromo, consumeRedemption, PromoUnavailableError, getClientIp, hashIp } from '../services/promo.service.js';
 import { Order, TIER_CONFIG } from '../types/checkout.types.js';
@@ -267,15 +265,10 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
         const bookedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(finalSlotId) as any;
         if (bookedSlot) {
           syncSlotToSupabase(bookedSlot).catch(() => {});
-          // Same switch as availability reads — no surprise calendar API calls
-          // when the calendar side of the engine is disabled.
-          if (config.availabilityEnabled) {
-            GoogleCalendarService.createAppointmentEvent(freeOrder, bookedSlot).catch((calErr: any) => {
-              console.warn('[Google Calendar Event Notice]:', calErr?.message);
-            });
-          }
         }
       }
+      // No Google Calendar event on purpose — invites would email the
+      // customer a reservation they didn't ask for (owner decision).
 
       return res.status(200).json({
         success: true,

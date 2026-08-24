@@ -3,303 +3,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nueva Consulta Pagada — Lumina Umay</title>
+  <title>Nueva Consulta — Lumina Umay</title>
   <style>
-    :root {
-      --teal: #22302b;
-      --teal-deep: #182420;
-      --gold: #8a6a14;
-      --gold-light: #e8c85a;
-      --cream: #f7f2e8;
-      --text-dark: #1f2937;
-    }
+    /* Deliberately plain: Claudia's working email. One column, high legibility,
+       no decoration — the prompt block is the only thing that matters visually. */
     body {
       margin: 0;
       padding: 0;
-      background-color: #f7f2e8;
+      background-color: #ffffff;
       font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #1f2937;
-      line-height: 1.6;
+      line-height: 1.55;
     }
-    .wrapper {
-      width: 100%;
-      background-color: #f7f2e8;
-      padding: 30px 15px;
-      box-sizing: border-box;
-    }
-    .container {
-      max-width: 600px;
+    .wrap {
+      max-width: 620px;
       margin: 0 auto;
-      background-color: #ffffff;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(34, 48, 43, 0.10);
-      border: 1px solid #eedec3;
+      padding: 28px 20px 40px;
     }
-    .header {
-      background: #22302b;
-      padding: 36px 24px 28px;
-      text-align: center;
-      border-bottom: 3px solid #8a6a14;
-    }
-    .header-logo {
+    .brand {
       font-family: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: 4px;
-      color: #8a6a14;
-      text-transform: uppercase;
-      margin: 0 0 6px 0;
-    }
-    .header-subtitle {
-      font-size: 14px;
-      letter-spacing: 2px;
-      color: #f7f2e8;
-      text-transform: uppercase;
-      margin: 0;
-      opacity: 0.9;
-    }
-    .content {
-      padding: 32px 28px;
-    }
-    .order-badge-box {
-      background-color: #f7f2e8;
-      border: 1px dashed #8a6a14;
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin-bottom: 28px;
-    }
-    .order-meta-grid {
-      display: table;
-      width: 100%;
-    }
-    .order-meta-row {
-      display: table-row;
-    }
-    .order-meta-label {
-      display: table-cell;
-      font-size: 13px;
-      color: #6b7280;
-      padding: 4px 8px 4px 0;
-      font-weight: 500;
-    }
-    .order-meta-value {
-      display: table-cell;
-      font-size: 13px;
+      font-size: 16px;
+      letter-spacing: 3px;
       color: #22302b;
-      font-weight: 600;
-      text-align: right;
-      padding: 4px 0 4px 8px;
+      font-weight: bold;
+      border-bottom: 2px solid #8a6a14;
+      display: inline-block;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
     }
-    .section-card {
-      background-color: #ffffff;
-      border: 1px solid #ede8df;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    .section-title {
-      font-family: 'Libre Caslon Text', Georgia, serif;
+    h1 {
       font-size: 20px;
-      font-weight: 600;
       color: #22302b;
-      margin: 0 0 14px 0;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #eedec3;
-      display: flex;
-      align-items: center;
+      margin: 14px 0 18px;
+      font-weight: normal;
     }
-    .field-row {
-      margin-bottom: 12px;
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 22px;
     }
-    .field-row:last-child {
-      margin-bottom: 0;
+    table.data td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #eeeeee;
+      font-size: 14px;
+      vertical-align: top;
     }
-    .field-label {
+    table.data td.k {
+      color: #78716c;
+      width: 38%;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-top: 9px;
+    }
+    table.data td.v {
+      color: #1f2937;
+      font-weight: bold;
+      word-break: break-word;
+    }
+    .question {
+      background: #faf7f0;
+      border-left: 3px solid #8a6a14;
+      padding: 10px 12px;
+      margin: 4px 0 22px;
+      font-style: italic;
+      font-size: 14px;
+    }
+    .prompt-label {
+      font-family: Arial, Helvetica, sans-serif;
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: #78716c;
-      margin-bottom: 2px;
-      font-weight: 600;
+      margin: 0 0 8px;
     }
-    .field-value {
-      font-size: 15px;
-      color: #1f2937;
-      font-weight: 500;
-      word-break: break-word;
-    }
-    .highlight-box {
-      background-color: #f7f2e8;
-      border-left: 4px solid #8a6a14;
-      padding: 14px 18px;
-      border-radius: 0 8px 8px 0;
-      margin-top: 14px;
-    }
-    .call-box {
+    .prompt-box {
       background: #f7f2e8;
-      border: 1px solid #8a6a14;
-      border-radius: 8px;
-      padding: 18px 20px;
-      margin-top: 20px;
-    }
-    .sla-banner {
-      background-color: #efe8d8;
-      border-left: 4px solid #22302b;
-      padding: 14px 18px;
-      border-radius: 0 8px 8px 0;
-      margin-top: 20px;
-      font-size: 14px;
+      border: 1px solid #d9c9a3;
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
       color: #22302b;
+      margin: 0 0 22px;
+    }
+    .note {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      color: #6b7280;
+      background: #faf7f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 0 0 22px;
     }
     .footer {
-      background-color: #f7f2e8;
-      border-top: 1px solid #eedec3;
-      padding: 24px;
-      text-align: center;
-      font-size: 13px;
-      color: #78716c;
-    }
-    .footer-brand {
-      font-family: 'Libre Caslon Text', Georgia, serif;
-      font-size: 16px;
-      font-weight: 600;
-      color: #22302b;
-      margin-bottom: 4px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      color: #a8a29e;
+      border-top: 1px solid #eeeeee;
+      padding-top: 14px;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="wrapper">
-    <div class="container">
-      <!-- HEADER -->
-      <div class="header">
-        <div class="header-logo">LUMINA UMAY</div>
-        <div class="header-subtitle">Nueva Consulta Pagada</div>
-      </div>
+  <div class="wrap">
+    <div class="brand">LUMINA UMAY</div>
+    <h1>{{#if is_free}}Nueva consulta confirmada (código {{promo_code}}){{else}}Nueva consulta pagada{{/if}}</h1>
 
-      <!-- CONTENT -->
-      <div class="content">
-        <!-- ORDER METADATA -->
-        <div class="order-badge-box">
-          <div class="order-meta-grid">
-            <div class="order-meta-row">
-              <div class="order-meta-label">ID de Orden:</div>
-              <div class="order-meta-value">{{order_id}}</div>
-            </div>
-            <div class="order-meta-row">
-              <div class="order-meta-label">ID Pago Mercado Pago:</div>
-              <div class="order-meta-value">{{mp_payment_id}}</div>
-            </div>
-            {{#if is_free}}
-            <div class="order-meta-row">
-              <div class="order-meta-label">Código Aplicado:</div>
-              <div class="order-meta-value">{{promo_code}} — consulta sin costo</div>
-            </div>
-            {{else}}
-            <div class="order-meta-row">
-              <div class="order-meta-label">Monto Recibido:</div>
-              <div class="order-meta-value">${{amount_mxn}} MXN</div>
-            </div>
-            {{/if}}
-            <div class="order-meta-row">
-              <div class="order-meta-label">Fecha de Confirmación:</div>
-              <div class="order-meta-value">{{date}}</div>
-            </div>
-          </div>
-        </div>
+    <table class="data">
+      <tr><td class="k">Orden</td><td class="v">{{order_id}}</td></tr>
+      {{#if is_free}}
+      <tr><td class="k">Cobro</td><td class="v">Sin costo — código {{promo_code}}</td></tr>
+      {{else}}
+      <tr><td class="k">Pago Mercado Pago</td><td class="v">{{mp_payment_id}}</td></tr>
+      <tr><td class="k">Monto recibido</td><td class="v">${{amount_mxn}} MXN</td></tr>
+      {{/if}}
+      <tr><td class="k">Fecha</td><td class="v">{{date}}</td></tr>
+      <tr><td class="k">Cliente</td><td class="v">{{customer_name}}</td></tr>
+      <tr><td class="k">Correo</td><td class="v">{{customer_email}}</td></tr>
+      {{#if has_phone}}<tr><td class="k">Teléfono / WhatsApp</td><td class="v">{{customer_phone}}</td></tr>{{/if}}
+      <tr><td class="k">Nacimiento</td><td class="v">{{customer_birthdate}}</td></tr>
+      <tr><td class="k">Servicio</td><td class="v">{{tier_name}}</td></tr>
+      <tr><td class="k">Categoría</td><td class="v">{{category}}</td></tr>
+      {{#if has_involved_names}}<tr><td class="k">Personas involucradas</td><td class="v">{{involved_names}}</td></tr>{{/if}}
+      {{#if has_core_focus}}<tr><td class="k">Enfoque principal</td><td class="v">{{core_focus}}</td></tr>{{/if}}
+    </table>
 
-        <!-- CONSULTANTE -->
-        <div class="section-card">
-          <div class="section-title">Datos del Consultante</div>
-          <div class="field-row">
-            <div class="field-label">Nombre Completo</div>
-            <div class="field-value">{{customer_name}}</div>
-          </div>
-          <div class="field-row">
-            <div class="field-label">Correo Electrónico</div>
-            <div class="field-value">{{customer_email}}</div>
-          </div>
-          {{#if has_phone}}
-          <div class="field-row">
-            <div class="field-label">Teléfono</div>
-            <div class="field-value">{{customer_phone}}</div>
-          </div>
-          {{/if}}
-          <div class="field-row">
-            <div class="field-label">Fecha de Nacimiento</div>
-            <div class="field-value">{{customer_birthdate}}</div>
-          </div>
-        </div>
+    <p class="prompt-label">Pregunta del cliente</p>
+    <div class="question">"{{question}}"</div>
 
-        <!-- SERVICIO -->
-        <div class="section-card">
-          <div class="section-title">Detalles de la Consulta</div>
-          <div class="field-row">
-            <div class="field-label">Servicio Contratado</div>
-            <div class="field-value"><strong>{{tier_name}}</strong> ({{{price_display}}})</div>
-          </div>
-          <div class="field-row">
-            <div class="field-label">Categoría</div>
-            <div class="field-value">{{category}}</div>
-          </div>
-          <div class="field-row">
-            <div class="field-label">Pregunta o Situación</div>
-            <div class="highlight-box">{{question}}</div>
-          </div>
-
-          {{#if has_involved_names}}
-          <div class="field-row" style="margin-top: 14px;">
-            <div class="field-label">Personas Involucradas</div>
-            <div class="field-value">{{involved_names}}</div>
-          </div>
-          {{/if}}
-
-          {{#if has_core_focus}}
-          <div class="field-row" style="margin-top: 14px;">
-            <div class="field-label">Qué es lo que más deseas saber (Enfoque)</div>
-            <div class="highlight-box">{{core_focus}}</div>
-          </div>
-          {{/if}}
-        </div>
-
-        <!-- CHATGPT DRAFT PROMPT (async readings only) -->
-        {{#if has_chatgpt_prompt}}
-        <div class="section-card">
-          <div class="section-title">Prompt Listo para ChatGPT</div>
-          <p style="font-size: 13px; color: #78716c; margin: 0 0 10px 0;">
-            Copia y pega el siguiente texto en ChatGPT para generar el borrador de la lectura.
-          </p>
-          <div style="background-color: #f7f2e8; border: 1px solid #eedec3; border-radius: 8px; padding: 16px; font-family: 'Courier New', Courier, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #22302b;">{{chatgpt_prompt}}</div>
-        </div>
-        {{/if}}
-
-        <!-- CALL OR ASYNC SLA -->
-        {{#if is_call}}
-        <div class="call-box">
-          <div class="section-title" style="color: #22302b; border-bottom-color: #8a6a14;">Horario de Llamada Reservado</div>
-          <div class="field-row">
-            <div class="field-label">Fecha de la Sesión</div>
-            <div class="field-value"><strong>{{slot_date}}</strong></div>
-          </div>
-          <div class="field-row">
-            <div class="field-label">Horario (Hora de la Ciudad de México)</div>
-            <div class="field-value"><strong>{{slot_time_start}} - {{slot_time_end}} hrs (CDMX)</strong></div>
-          </div>
-        </div>
-        {{else}}
-        <div class="sla-banner">
-          <strong>Compromiso de Entrega Asíncrona:</strong> Recordatorio para Claudia: la lectura debe ser enviada al correo del consultante en un plazo máximo de <strong>24 horas</strong>.
-        </div>
-        {{/if}}
-      </div>
-
-      <!-- FOOTER -->
-      <div class="footer">
-        <div class="footer-brand">Lumina Umay</div>
-        <div>Portal de Lecturas, Tarot y Sabiduría Ancestral</div>
-      </div>
+    {{#if is_call}}
+    <div class="note">
+      <strong>Horario de Llamada Reservado:</strong> {{slot_date}}, {{slot_time_start}} - {{slot_time_end}} hrs (CDMX). No requiere lectura asíncrona.
     </div>
+    {{else}}
+    <div class="note">
+      <strong>Compromiso de Entrega Asíncrona:</strong> entrega en un máximo de <strong>24 horas</strong>, grabada como audio y enviada por WhatsApp al cliente.
+    </div>
+    {{/if}}
+
+    {{#if has_chatgpt_prompt}}
+    <p class="prompt-label">Copia y pega en tu chat de ChatGPT</p>
+    <div class="prompt-box">{{chatgpt_prompt}}</div>
+    {{/if}}
+
+    <div class="footer">Notificación automática de luminaumay.com — no responder a este correo.</div>
   </div>
 </body>
 </html>

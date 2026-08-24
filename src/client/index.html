@@ -23,6 +23,16 @@
 <div class="site-shell">
 
   <!-- ═════════════════════════════════════════════════════════════
+       PROMO MARQUEE — WELCOME code (owner request, 2026-08-23)
+  ═════════════════════════════════════════════════════════════ -->
+  <div class="promo-banner" role="status" aria-label="Código WELCOME: cualquier lectura gratis para las primeras 50 personas">
+    <div class="promo-banner-track" aria-hidden="true">
+      <span class="promo-banner-item">✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas&nbsp;</span>
+      <span class="promo-banner-item">✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════════
        DESKTOP TOP NAVIGATION BAR
   ═════════════════════════════════════════════════════════════ -->
   <header class="desktop-navbar" role="banner">
@@ -124,7 +134,7 @@
             <div class="service-body">
               <h3 class="service-title">Lecturas de Tarot</h3>
               <p class="service-summary">
-                Tirada personalizada a distancia enviada en audio/texto detallado a tu correo dentro de las próximas 24 horas.
+                Tirada personalizada a distancia, grabada en audio y enviada por WhatsApp dentro de las próximas 24 horas.
               </p>
               <ul class="service-features">
                 <li><span>✦</span> 1 Carta ($150 MXN) — Respuesta puntual</li>
@@ -209,7 +219,7 @@
             </div>
             <h2 class="form-main-title" id="lectura-main-title">Lectura de Tarot</h2>
             <p class="form-intro-desc">
-              Selecciona la modalidad de tu tirada y completa los datos de tu consulta. Tu lectura será realizada con absoluta dedicación y enviada a tu correo dentro de 24 horas.
+              Selecciona la modalidad de tu tirada y completa los datos de tu consulta. Tu lectura será realizada con absoluta dedicación y enviada en audio por WhatsApp dentro de 24 horas.
             </p>
 
             <!-- TIER SELECTOR SEGMENTS -->
@@ -254,7 +264,7 @@
                 <label for="customer_name" class="input-label">
                   Tu Nombre Completo <span class="req-star">*</span>
                 </label>
-                <input type="text" id="customer_name" name="customer_name" class="text-input" placeholder="Ej. María Elena Garza" required autocomplete="name">
+                <input type="text" id="customer_name" name="customer_name" class="text-input" required autocomplete="name">
               </div>
 
               <!-- Email -->
@@ -262,16 +272,15 @@
                 <label for="customer_email" class="input-label">
                   Correo Electrónico <span class="req-star">*</span>
                 </label>
-                <input type="email" id="customer_email" name="customer_email" class="text-input" placeholder="tu-correo@ejemplo.com" required autocomplete="email">
-                <span class="input-hint">Aquí recibirás tu lectura en audio y texto dentro de 24h.</span>
+                <input type="email" id="customer_email" name="customer_email" class="text-input" required autocomplete="email">
               </div>
 
-              <!-- Phone (Optional) -->
+              <!-- WhatsApp Number (required — audio delivery) -->
               <div class="input-field-wrap">
                 <label for="customer_phone" class="input-label">
-                  Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
+                  Tu Número de WhatsApp <span class="req-star">*</span>
                 </label>
-                <input type="tel" id="customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
+                <input type="tel" id="customer_phone" name="customer_phone" class="text-input" required autocomplete="tel">
               </div>
 
               <!-- Birthdate -->
@@ -280,7 +289,6 @@
                   Fecha de Nacimiento <span class="req-star">*</span>
                 </label>
                 <input type="date" id="customer_birthdate" name="customer_birthdate" class="text-input date-input" required autocomplete="bday">
-                <span class="input-hint">Para sintonizar con tu mapa astral y energía natal.</span>
               </div>
 
               <!-- Category -->
@@ -303,8 +311,7 @@
                 <label for="involved_names" class="input-label">
                   Nombre(s) de Persona(s) Involucrada(s) <span class="opt-tag">(Opcional)</span>
                 </label>
-                <input type="text" id="involved_names" name="involved_names" class="text-input" placeholder="Ej. Carlos Méndez">
-                <span class="input-hint">Ayuda a enfocar los lazos energéticos y dinámicas mutuas.</span>
+                <input type="text" id="involved_names" name="involved_names" class="text-input">
               </div>
 
               <!-- Dynamic Field: Core Focus (5 Cartas Required) -->
@@ -312,7 +319,7 @@
                 <label for="core_focus" class="input-label">
                   ¿Qué es lo que más deseas saber o descubrir? <span class="req-star">*</span>
                 </label>
-                <textarea id="core_focus" name="core_focus" class="text-input textarea-input" placeholder="Describe tu mayor inquietud o el aspecto principal que deseas profundizar en la tirada..."></textarea>
+                <textarea id="core_focus" name="core_focus" class="text-input textarea-input"></textarea>
               </div>
 
               <!-- Primary Question -->
@@ -320,7 +327,7 @@
                 <label for="question" class="input-label">
                   Tu Pregunta o Situación <span class="req-star">*</span>
                 </label>
-                <textarea id="question" name="question" class="text-input textarea-input" placeholder="Escribe tu pregunta o situación con el mayor detalle posible para darte la respuesta más clara y reveladora..." required></textarea>
+                <textarea id="question" name="question" class="text-input textarea-input" required></textarea>
               </div>
 
               <!-- Promo / Discount Code -->
@@ -328,7 +335,7 @@
                 <label for="promo-input-lectura" class="input-label">
                   Código de Descuento <span class="opt-tag">(Opcional)</span>
                 </label>
-                <input type="text" id="promo-input-lectura" class="text-input promo-input" placeholder="Ej. BIENVENIDO" autocomplete="off" maxlength="64">
+                <input type="text" id="promo-input-lectura" class="text-input promo-input" autocomplete="off" maxlength="64">
                 <span class="input-hint promo-hint" id="promo-hint-lectura">Si tienes un código, escríbelo aquí y se aplicará a tu orden.</span>
               </div>
 
@@ -445,7 +452,7 @@
                   <label for="call_customer_name" class="input-label">
                     Tu Nombre Completo <span class="req-star">*</span>
                   </label>
-                  <input type="text" id="call_customer_name" name="customer_name" class="text-input" placeholder="Ej. María Elena Garza" required autocomplete="name">
+                  <input type="text" id="call_customer_name" name="customer_name" class="text-input" required autocomplete="name">
                 </div>
 
                 <!-- Customer Email -->
@@ -453,16 +460,15 @@
                   <label for="call_customer_email" class="input-label">
                     Correo Electrónico <span class="req-star">*</span>
                   </label>
-                  <input type="email" id="call_customer_email" name="customer_email" class="text-input" placeholder="tu-correo@ejemplo.com" required autocomplete="email">
-                  <span class="input-hint">Aquí te enviaremos el enlace y acceso a la sesión.</span>
+                  <input type="email" id="call_customer_email" name="customer_email" class="text-input" required autocomplete="email">
                 </div>
 
                 <!-- Customer Phone -->
                 <div class="input-field-wrap">
                   <label for="call_customer_phone" class="input-label">
-                    Teléfono / WhatsApp <span class="opt-tag">(Opcional)</span>
+                    Teléfono / WhatsApp <span class="req-star">*</span>
                   </label>
-                  <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" placeholder="Ej. 55 1234 5678" autocomplete="tel">
+                  <input type="tel" id="call_customer_phone" name="customer_phone" class="text-input" required autocomplete="tel">
                 </div>
 
                 <!-- Customer Birthdate -->
@@ -493,7 +499,7 @@
                   <label for="call_question" class="input-label">
                     Preguntas o Temas Específicos para la Llamada <span class="req-star">*</span>
                   </label>
-                  <textarea id="call_question" name="question" class="text-input textarea-input" placeholder="Cuéntanos brevemente los temas o situaciones específicas que deseas profundizar durante tus 30 minutos con Claudia..." required></textarea>
+                  <textarea id="call_question" name="question" class="text-input textarea-input" required></textarea>
                 </div>
 
                 <!-- Promo / Discount Code -->
@@ -501,7 +507,7 @@
                   <label for="promo-input-llamada" class="input-label">
                     Código de Descuento <span class="opt-tag">(Opcional)</span>
                   </label>
-                  <input type="text" id="promo-input-llamada" class="text-input promo-input" placeholder="Ej. BIENVENIDO" autocomplete="off" maxlength="64">
+                  <input type="text" id="promo-input-llamada" class="text-input promo-input" autocomplete="off" maxlength="64">
                   <span class="input-hint promo-hint" id="promo-hint-llamada">Si tienes un código, escríbelo aquí y se aplicará a tu orden.</span>
                 </div>
 
@@ -519,7 +525,7 @@
 
               <!-- Reassurance Note -->
               <div class="form-contact-footer">
-                <span>Los datos de conexión llegarán a tu correo una vez confirmado el pago.<br>
+                <span>Claudia te llamará al número registrado en el horario apartado.<br>
                 Todos los pagos son finales; las sesiones <strong>no son reembolsables</strong>.</span>
               </div>
             </section>
@@ -585,7 +591,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Una vez confirmado tu pago, Claudia realiza tu tirada de manera personalizada y te envía la interpretación detallada directamente a tu correo electrónico registrado.</p>
+                <p>Una vez confirmado tu pago, Claudia realiza tu tirada de manera personalizada y te la envía <strong>grabada en audio por WhatsApp</strong> al número que registraste, dentro de las próximas 24 horas.</p>
               </div>
             </div>
 
@@ -607,7 +613,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Si surge algún imprevisto, puedes reprogramar tu sesión avisando con al menos <strong>4 horas de anticipación</strong> respondiendo al correo de confirmación de tu reserva.</p>
+                <p>Tu sesión puede reprogramarse hacia <strong>cualquier otro horario disponible en el calendario de esta página</strong>, avisando con al menos <strong>1 hora de anticipación</strong> por WhatsApp al contacto que aparece en tu correo de confirmación.</p>
               </div>
             </div>
 
@@ -629,7 +635,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Si necesitas corregir o agregar información, responde al correo de confirmación dentro de las primeras <strong>2 horas</strong> tras realizar tu pago y con gusto lo ajustamos.</p>
+                <p>Claro que sí. Envíanos un mensaje por <strong>WhatsApp</strong> al contacto que aparece en tu correo de confirmación, incluyendo el <strong>nombre con el que registraste tu orden</strong> y tu <strong>Número de Orden (Order ID)</strong>, y con gusto ajustamos tu información.</p>
               </div>
             </div>
 
@@ -651,7 +657,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p>Busca un lugar privado, silencioso y tranquilo. Conéctate 5 minutos antes con mente abierta para recibir los mensajes del oráculo.</p>
+                <p><strong>Claudia te llamará en el horario que agendaste.</strong> Prepárate en un lugar privado, silencioso y tranquilo, con mente abierta para recibir los mensajes del oráculo. Si la llamada no llega dentro de los primeros <strong>5 minutos</strong>, siéntete con toda libertad de llamarla tú al número de WhatsApp que aparece en tu correo de confirmación.</p>
               </div>
             </div>
 
@@ -727,7 +733,7 @@
 
         <div class="modal-receipt-box">
           <p class="receipt-highlight"><strong>Garantía de Entrega en 24 Horas</strong></p>
-          <p id="async-turnaround-text">Claudia revisará tu consulta con total dedicación. Tu lectura será enviada directamente a tu correo (<span id="async-customer-email">tu correo</span>) dentro de las próximas 24 horas.</p>
+          <p id="async-turnaround-text">Claudia revisará tu consulta con total dedicación. Tu lectura será enviada en audio por WhatsApp dentro de las próximas 24 horas.</p>
           <div class="receipt-support-line">
             <span>Dudas con tu orden: responde directamente a tu correo de confirmación.</span>
           </div>
@@ -749,7 +755,7 @@
           <p>Fecha: <strong id="call-slot-date">-</strong></p>
           <p>Horario: <strong id="call-slot-time">-</strong> (Hora CDMX)</p>
           <div class="receipt-support-line">
-            <span>El enlace y los datos de conexión llegarán a tu correo. Para cualquier ajuste, responde a ese correo.</span>
+            <span>Claudia te llamará en el horario reservado. Para cualquier ajuste, responde a tu correo de confirmación.</span>
           </div>
         </div>
 

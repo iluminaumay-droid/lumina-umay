@@ -460,7 +460,7 @@ export class EmailService {
     {{#if has_phone}}<p><strong>Teléfono:</strong> {{customer_phone}}</p>{{/if}}
     <p><strong>Fecha de Nacimiento:</strong> {{customer_birthdate}}</p>
     <h3>Detalles del Servicio</h3>
-    <p><strong>Servicio:</strong> {{tier_name}} ({{{price_display}}})</p>
+    <p><strong>Servicio:</strong> {{tier_name}} ({{price_display}})</p>
     <p><strong>Categoría:</strong> {{category}}</p>
     <p><strong>Pregunta:</strong> {{question}}</p>
     {{#if has_involved_names}}<p><strong>Personas Involucradas:</strong> {{involved_names}}</p>{{/if}}
@@ -470,7 +470,7 @@ export class EmailService {
     <p><strong>Fecha:</strong> {{slot_date}}</p>
     <p><strong>Horario:</strong> {{slot_time_start}} - {{slot_time_end}} hrs (CDMX)</p>
     {{else}}
-    <p style="background: #efe8d8; padding: 10px; border-left: 4px solid #22302b;"><strong>SLA:</strong> Entrega requerida en un plazo máximo de 24 horas.</p>
+    <p style="background: #efe8d8; padding: 10px; border-left: 4px solid #22302b;"><strong>SLA:</strong> Entrega en un máximo de 24 horas, grabada como audio y enviada por WhatsApp al cliente.</p>
     {{/if}}
     {{#if has_chatgpt_prompt}}
     <h3>Prompt Listo para ChatGPT</h3>
@@ -491,15 +491,20 @@ export class EmailService {
     <p>{{#if is_free}}Tu código de descuento fue aplicado con éxito.{{else}}Hemos recibido tu pago con éxito.{{/if}}</p>
     {{#if is_call}}
     <p><strong>Tu sesión por llamada ha sido agendada:</strong> Fecha: {{slot_date}}, Horario: {{slot_time_start}} - {{slot_time_end}} hrs (Hora de la Ciudad de México).</p>
+    <p>Claudia te llamará puntualmente. Si en los primeros 5 minutos no has recibido la llamada, siéntete libre de llamarla al WhatsApp de abajo.</p>
     {{else}}
-    <p>Responderemos en un plazo máximo de <strong>24 horas</strong> a tu correo electrónico con tu lectura e interpretación detallada.</p>
+    <p>Recibirás tu lectura grabada en <strong>audio por WhatsApp</strong> al número que registraste, en un plazo máximo de <strong>24 horas</strong>.</p>
     {{/if}}
     <h3>Resumen de tu Pedido</h3>
     <p><strong>Orden:</strong> {{order_id}}</p>
     <p><strong>Servicio:</strong> {{tier_name}}</p>
     <p><strong>Categoría:</strong> {{category}}</p>
-    <p><strong>{{#if is_free}}Descuento aplicado{{else}}Total pagado{{/if}}:</strong> {{{price_display}}}</p>
+    <p><strong>{{#if is_free}}Descuento aplicado{{else}}Total pagado{{/if}}:</strong> {{price_display}}</p>
     <p><strong>Tu Pregunta:</strong> "{{question}}"</p>
+    <h3>Contacto para dudas o cambios</h3>
+    <p>Incluye siempre tu nombre registrado y tu Número de Orden.<br>
+    WhatsApp: {{support_whatsapp}}<br>
+    Correo: {{support_email}}</p>
     <p style="margin-top: 20px;">Con luz y gratitud,<br>Claudia — Lumina Umay</p>
   </div>
 </body>
@@ -575,28 +580,23 @@ export class EmailService {
       '5_cartas': 5,
     };
     const cards = cardCountByTier[order.tier_id] ?? 1;
-    const tierInfo = TIER_CONFIG[order.tier_id] || { name: order.tier_id };
     const plural = cards > 1 ? 's' : '';
 
-    let prompt = `Actúa como una tarotista profesional con más de 20 años de experiencia, de trato cálido y cercano. Redacta una lectura de tarot asíncrona en español mexicano, lista para enviarse por correo electrónico.\n\n`;
-    prompt += `Datos del consultante:\n`;
-    prompt += `- Lectura contratada: ${tierInfo.name} (${cards} carta${plural})\n`;
-    prompt += `- Nombre: ${order.customer_name}\n`;
-    prompt += `- Fecha de nacimiento: ${order.customer_birthdate}\n`;
+    // Deliberately data-only: Claudia's ChatGPT chat already carries the full
+    // Lumina Umay scheme (tone, structure, delivery), so the prompt just hands
+    // over this consultation's parameters.
+    let prompt = `Nueva lectura para el esquema Lumina Umay que ya conoces. Genera la lectura lista para grabarse como audio de WhatsApp.\n\n`;
+    prompt += `- Cliente: ${order.customer_name}\n`;
+    prompt += `- Tirada: ${cards} carta${plural}\n`;
     prompt += `- Categoría: ${order.category}\n`;
-    prompt += `- Pregunta o situación: "${order.question}"\n`;
+    prompt += `- Fecha de nacimiento: ${order.customer_birthdate}\n`;
+    prompt += `- Pregunta: "${order.question}"\n`;
     if (order.involved_names) {
       prompt += `- Personas involucradas: ${order.involved_names}\n`;
     }
     if (order.core_focus) {
       prompt += `- Enfoque principal: ${order.core_focus}\n`;
     }
-    prompt += `\nEstructura de la lectura:\n`;
-    prompt += `1. Una breve introducción sobre la energía que rodea la consulta.\n`;
-    prompt += `2. La tirada de ${cards} carta${plural}: nombra cada carta (mazo y arcano), su posición y su interpretación aplicada directamente a la pregunta.\n`;
-    prompt += `3. Un consejo práctico y accionable.\n`;
-    prompt += `4. Un cierre breve, esperanzador y personal.\n\n`;
-    prompt += `Indicaciones: tono humano, cálido y profesional; entre 350 y 500 palabras; sin lenguaje mecánico; dirigirse al consultante por su nombre.`;
 
     return prompt;
   }
@@ -624,10 +624,10 @@ export class EmailService {
       } else {
         body += `Tu horario de llamada ha quedado reservado.\n\n`;
       }
-      body += `Claudia se conectará contigo puntualmente a través del enlace que recibirás antes de la sesión.\n`;
+      body += `Claudia se conectará contigo puntualmente a tu número en el horario reservado. Si en los primeros 5 minutos no has recibido la llamada, siéntete libre de llamarla tú al WhatsApp de abajo.\n`;
     } else {
       body += `Tu orden para ${tierInfo.name} ha sido confirmada.\n`;
-      body += `Responderemos en un plazo máximo de 24 horas a tu correo electrónico con tu lectura e interpretación detallada.\n\n`;
+      body += `Recibirás tu lectura grabada en audio por WhatsApp al número que registraste, en un plazo máximo de 24 horas.\n\n`;
     }
 
     body += `--- Resumen de tu pedido ---\n`;
@@ -636,6 +636,10 @@ export class EmailService {
     body += `Categoría: ${order.category}\n`;
     body += promo ? `Descuento aplicado: ${priceDisplay(order)}\n` : `Total pagado: $${order.amount_mxn} MXN\n`;
     body += `Pregunta: ${order.question}\n\n`;
+    body += `--- Contacto para dudas o cambios ---\n`;
+    body += `Incluye siempre tu nombre registrado y tu Número de Orden.\n`;
+    body += `WhatsApp: ${config.supportWhatsApp}\n`;
+    body += `Correo: ${config.supportEmail}\n\n`;
     body += `Con luz y gratitud,\nLumina Umay`;
 
     return body;
@@ -730,6 +734,9 @@ export class EmailService {
       tier_name: tierInfo.name,
       category: order.category,
       question: order.question,
+      support_whatsapp: config.supportWhatsApp,
+      support_whatsapp_link: `https://wa.me/${config.supportWhatsApp.replace(/\D/g, '')}`,
+      support_email: config.supportEmail,
       is_call: isCall,
       slot_date: slotDetails?.date || '',
       slot_time_start: slotDetails?.time_start || '',

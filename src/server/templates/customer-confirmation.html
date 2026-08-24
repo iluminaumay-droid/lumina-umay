@@ -205,14 +205,14 @@
               <li><strong>Fecha:</strong> {{slot_date}}</li>
               <li><strong>Horario:</strong> {{slot_time_start}} - {{slot_time_end}} hrs (Hora de la Ciudad de México)</li>
             </ul>
-            Claudia se conectará contigo puntualmente. Te recomendamos estar en un espacio tranquilo y libre de distracciones 5 minutos antes de la hora programada.
+            Claudia te llamará puntualmente a tu número en el horario reservado. Te recomendamos estar en un espacio tranquilo y libre de distracciones 5 minutos antes de la hora programada. Si en los primeros 5 minutos no has recibido la llamada, siéntete con toda libertad de llamarla tú al WhatsApp de abajo.
           </div>
         </div>
         {{else}}
         <div class="status-card">
           <div class="status-card-title">Garantía de Entrega (24 Horas)</div>
           <div class="status-card-text">
-            Claudia revisará tu consulta con total dedicación. Recibirás tu lectura detallada en un plazo máximo de <strong>24 horas</strong> directamente a este correo electrónico.
+            Claudia revisará tu consulta con total dedicación. Recibirás tu lectura grabada en <strong>audio por WhatsApp</strong> al número que registraste, en un plazo máximo de <strong>24 horas</strong>.
           </div>
         </div>
         {{/if}}
@@ -234,7 +234,7 @@
           </div>
           <div class="receipt-row">
             <div class="receipt-label">{{#if is_free}}Descuento Aplicado:{{else}}Total Pagado:{{/if}}</div>
-            <div class="receipt-value" style="color: #22302b; font-size: 16px;">{{{price_display}}}</div>
+            <div class="receipt-value" style="color: #22302b; font-size: 16px;">{{price_display}}</div>
           </div>
           <div class="question-box">
             "{{question}}"
@@ -243,10 +243,13 @@
 
         <!-- CLOSING -->
         <div class="closing-text">
-          Si tienes alguna duda o necesitas asistencia adicional, puedes responder a este correo electrónico o comunicarte directamente con nosotras:
+          Para cualquier duda, cambio de información en tu pedido o reprogramación de tu sesión, escríbeme por WhatsApp — incluye el <strong>nombre con el que registraste tu orden</strong> y tu <strong>Número de Orden</strong> para poder ayudarte más rápido:
         </div>
         <div class="contact-box">
-          <strong>Teléfono / WhatsApp:</strong> +52 870 171 3372
+          <strong style="color: #22302b;">Contacto de Claudia</strong><br>
+          WhatsApp: <a href="{{support_whatsapp_link}}" style="color: #8a6a14; font-weight: bold; text-decoration: none;">{{support_whatsapp}}</a><br>
+          Correo: <a href="mailto:{{support_email}}" style="color: #8a6a14; text-decoration: none;">{{support_email}}</a><br>
+          <span style="font-size: 13px; color: #6b7280;">Tu Número de Orden: <strong>{{order_id}}</strong></span>
         </div>
         <div class="signature">
           Con luz, gratitud y bendiciones,<br>
@@ -259,7 +262,7 @@
         <div class="footer-brand">Lumina Umay</div>
         <div>Portal de Lecturas, Tarot y Sabiduría Ancestral</div>
         <div style="font-size: 11px; margin-top: 6px; color: #a8a29e;">
-          contacto@luminaumay.com • Ciudad de México
+          {{support_email}} • Ciudad de México
         </div>
       </div>
     </div>

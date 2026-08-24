@@ -324,7 +324,12 @@ async function loadSlots() {
   if (!container || !strip) return;
 
   try {
-    const res = await fetch('/api/slots');
+    // Owner mode sees removed (cancelled) times too, so they can be restored.
+    const url = (state.adminUnlocked && state.adminCode) ? '/api/slots/admin-list' : '/api/slots';
+    const fetchOpts = (state.adminUnlocked && state.adminCode)
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ admin_code: state.adminCode }) }
+      : undefined;
+    const res = await fetch(url, fetchOpts);
     const data = await res.json();
 
     if (!data.success || !Array.isArray(data.slots)) {
@@ -422,14 +427,19 @@ function renderTimesForDay(key) {
     .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
 
   daySlots.forEach(slot => {
+    const isRemoved = state.adminUnlocked && ['CANCELLED', 'cancelled'].includes(String(slot.status));
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''} ${state.adminUnlocked ? 'admin-mode' : ''}`;
+    chip.className = `slot-chip ${state.selectedSlotId === slot.id ? 'selected' : ''} ${state.adminUnlocked ? 'admin-mode' : ''} ${isRemoved ? 'removed' : ''}`;
     chip.id = `slot-chip-${slot.id}`;
     if (state.adminUnlocked) {
-      // Owner mode: a plain action button (no toggle semantics) that removes.
+      // Owner mode: a plain action button (no toggle semantics) that flips
+      // the slot between available and removed.
       chip.removeAttribute('aria-pressed');
-      chip.setAttribute('aria-label', `Eliminar el horario de las ${slot.time_start || ''}`);
+      chip.setAttribute(
+        'aria-label',
+        isRemoved ? `Restaurar el horario de las ${slot.time_start || ''}` : `Eliminar el horario de las ${slot.time_start || ''}`
+      );
     } else {
       chip.setAttribute('aria-pressed', state.selectedSlotId === slot.id ? 'true' : 'false');
     }
@@ -462,28 +472,27 @@ function handleSlotSelection(slotId) {
 window.handleSlotSelection = handleSlotSelection;
 
 async function handleSlotSelect(slotId) {
-  // Owner mode: tapping a time removes it from public availability instead of
-  // booking it. Confirmed bookings are refused server-side.
+  // Owner mode: one click toggles the time — crossed-out means removed from
+  // public availability, normal means bookable. Fully reversible.
   if (state.adminUnlocked && state.adminCode) {
-    const chip = document.getElementById(`slot-chip-${slotId}`);
-    const label = chip?.querySelector('.slot-time')?.textContent || 'este horario';
-    if (!window.confirm(`¿Eliminar el horario de las ${label}? Dejará de mostrarse públicamente.`)) {
-      return;
-    }
+    const slot = state.slots.find(s => s.id === slotId);
+    const isRemoved = slot && ['CANCELLED', 'cancelled'].includes(String(slot.status));
     try {
-      const res = await fetch(`/api/slots/${encodeURIComponent(slotId)}/remove`, {
+      const action = isRemoved ? 'restore' : 'remove';
+      const res = await fetch(`/api/slots/${encodeURIComponent(slotId)}/${action}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ admin_code: state.adminCode })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast(data.error || 'No fue posible eliminar el horario.');
+        showToast(data.error || 'No fue posible cambiar el horario.');
         return;
       }
-      showToast('Horario eliminado correctamente.');
-      state.slots = state.slots.filter(s => s.id !== slotId);
-      if (state.selectedSlotId === slotId) {
+      showToast(isRemoved ? 'Horario restaurado.' : 'Horario eliminado.');
+      if (isRemoved && slot) slot.status = 'AVAILABLE';
+      if (!isRemoved && slot) slot.status = 'CANCELLED';
+      if (!isRemoved && state.selectedSlotId === slotId) {
         state.selectedSlotId = null;
         state.lockToken = null;
         // Keep the hidden input from pointing at the now-removed slot.
@@ -494,7 +503,7 @@ async function handleSlotSelect(slotId) {
       }
       loadSlots();
     } catch (err) {
-      showToast('Error de conexión al eliminar el horario.');
+      showToast('Error de conexión al cambiar el horario.');
     }
     return;
   }
@@ -564,8 +573,8 @@ async function handleLecturaSubmit(event) {
   const involvedNames = document.getElementById('involved_names')?.value.trim() || undefined;
   const coreFocus = document.getElementById('core_focus')?.value.trim() || undefined;
 
-  if (!name || !email || !birthdate || !category || !question) {
-    showToast('Por favor completa todos los campos requeridos.');
+  if (!name || !email || !phone || !birthdate || !category || !question) {
+    showToast('Por favor completa todos los campos requeridos, incluido tu número de WhatsApp.');
     return;
   }
 
@@ -612,8 +621,8 @@ async function handleLlamadaSubmit(event) {
     return;
   }
 
-  if (!name || !email || !birthdate || !question) {
-    showToast('Por favor completa todos los datos requeridos para la llamada.');
+  if (!name || !email || !phone || !birthdate || !question) {
+    showToast('Por favor completa todos los datos requeridos para la llamada, incluido tu número de WhatsApp.');
     return;
   }
 

@@ -240,4 +240,45 @@ describe('Promo Code Engine', () => {
     const row = db.prepare(`SELECT status FROM slots WHERE id = ?`).get(slot.id) as any;
     expect(row.status.toLowerCase()).toBe('booked');
   });
+
+  it('admin-list shows removed slots and restore brings them back (one-click toggle)', async () => {
+    const slot = seedSlot('promo-toggle-slot-1');
+
+    // Public list shows it; admin list shows it too (available).
+    const adminBefore = await request(app)
+      .post('/api/slots/admin-list')
+      .send({ admin_code: ADMIN_CODE });
+    expect(adminBefore.status).toBe(200);
+    const beforeRow = adminBefore.body.slots.find((s: any) => s.id === slot.id);
+    expect(beforeRow).toBeTruthy();
+    expect(beforeRow.status).toBe('AVAILABLE');
+
+    // Remove → gone from public list, present + CANCELLED in admin list.
+    await request(app).post(`/api/slots/${slot.id}/remove`).send({ admin_code: ADMIN_CODE });
+    const publicList = await request(app).get('/api/slots');
+    expect((publicList.body.slots || []).some((s: any) => s.id === slot.id)).toBe(false);
+    const adminMid = await request(app).post('/api/slots/admin-list').send({ admin_code: ADMIN_CODE });
+    const midRow = adminMid.body.slots.find((s: any) => s.id === slot.id);
+    expect(midRow.status).toBe('CANCELLED');
+
+    // Restore → back in the public list.
+    const restored = await request(app)
+      .post(`/api/slots/${slot.id}/restore`)
+      .send({ admin_code: ADMIN_CODE });
+    expect(restored.status).toBe(200);
+    const publicAfter = await request(app).get('/api/slots');
+    expect((publicAfter.body.slots || []).some((s: any) => s.id === slot.id)).toBe(true);
+
+    // Restoring twice conflicts (no longer cancelled).
+    const again = await request(app)
+      .post(`/api/slots/${slot.id}/restore`)
+      .send({ admin_code: ADMIN_CODE });
+    expect(again.status).toBe(409);
+
+    // Both endpoints reject wrong codes.
+    const badList = await request(app).post('/api/slots/admin-list').send({ admin_code: 'NOPE' });
+    expect(badList.status).toBe(403);
+    const badRestore = await request(app).post(`/api/slots/${slot.id}/restore`).send({ admin_code: 'NOPE' });
+    expect(badRestore.status).toBe(403);
+  });
 });
