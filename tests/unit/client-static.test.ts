@@ -4,6 +4,9 @@
 
 import { describe, it, expect, beforeAll } from 'vitest';
 import request from 'supertest';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createApp } from '../../src/server/app.js';
 import type { Express } from 'express';
 
@@ -12,6 +15,21 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
 
   beforeAll(() => {
     app = createApp();
+  });
+
+  // Regression guard: the baseMs-scaler edit once deleted `function build() {`,
+  // leaving blackhole.js unparseable — every browser then silently fell back
+  // to the static gradient because initBlackHole was never defined. String
+  // assertions cannot catch that; only parsing can.
+  it('client scripts parse as valid JavaScript', () => {
+    const clientDir = path.resolve(process.cwd(), 'src', 'client');
+    for (const file of ['app.js', 'blackhole.js']) {
+      const source = fs.readFileSync(path.join(clientDir, file), 'utf-8');
+      expect(() => new vm.Script(source, { filename: file }), `${file} must parse`).not.toThrow();
+    }
+    // The hero entrypoint must actually be exported, or the hero never runs.
+    const blackhole = fs.readFileSync(path.join(clientDir, 'blackhole.js'), 'utf-8');
+    expect(blackhole).toContain('window.initBlackHole = initBlackHole');
   });
 
   it('serves index.html at root (GET /) with HTTP 200 and text/html content type', async () => {

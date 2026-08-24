@@ -765,6 +765,8 @@ void main() {
     idleEvents.forEach(function (ev) {
       window.addEventListener(ev, resetIdle, { passive: true });
     });
+
+    function build() {
       sceneProg = link(SCENE_FRAG);
       blendProg = link(BLEND_FRAG);
       brightProg = link(BRIGHT_FRAG);
