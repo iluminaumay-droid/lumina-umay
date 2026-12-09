@@ -133,4 +133,36 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('Con luz, gratitud y bendiciones — Claudia');
     expect(res.text).toContain('© 2026 Lumina Umay');
   });
+
+  it('serves /v2 Botanical Tarot redesign preview with valid JS, all tiers, and zero AI-tell/XSS violations', async () => {
+    const v2AppPath = path.resolve(process.cwd(), 'src', 'client', 'v2', 'app.js');
+    const v2Source = fs.readFileSync(v2AppPath, 'utf-8');
+    expect(() => new vm.Script(v2Source, { filename: 'v2/app.js' })).not.toThrow();
+
+    const htmlRes = await request(app).get('/v2');
+    expect(htmlRes.status).toBe(200);
+    expect(htmlRes.headers['content-type']).toContain('text/html');
+    expect(htmlRes.text).toContain('El universo susurra, el tarot escucha');
+    expect(htmlRes.text).toContain('claudia.jpg');
+    expect(htmlRes.text).toContain('consulta_rapida');
+    expect(htmlRes.text).toContain('$50');
+    expect(htmlRes.text).toContain('$150');
+    expect(htmlRes.text).toContain('$350');
+    expect(htmlRes.text).toContain('$500');
+    expect(htmlRes.text).toContain('$450');
+    expect(htmlRes.text).toContain('Aviso de Privacidad');
+    expect(htmlRes.text).toContain('no sustituyen asesoría médica');
+    expect(htmlRes.text).not.toContain('wa.me');
+    expect(htmlRes.text).not.toContain('api.whatsapp.com');
+    expect(htmlRes.text).not.toContain('blackhole.js');
+    expect(htmlRes.text).not.toMatch(/\bon\w+=/i);
+
+    const cssRes = await request(app).get('/v2/styles.css');
+    expect(cssRes.status).toBe(200);
+    expect(cssRes.headers['content-type']).toContain('text/css');
+
+    const jsRes = await request(app).get('/v2/app.js');
+    expect(jsRes.status).toBe(200);
+    expect(jsRes.headers['content-type']).toContain('application/javascript');
+  });
 });

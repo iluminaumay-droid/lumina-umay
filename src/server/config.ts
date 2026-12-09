@@ -1,7 +1,9 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 
 export type EmailProviderType = 'smtp' | 'resend' | 'brevo' | 'mock' | 'console';
 

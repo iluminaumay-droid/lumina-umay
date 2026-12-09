@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ecefe7">
+  <meta name="description" content="Lumina Umay — Lecturas de tarot por audio de WhatsApp y sesiones en vivo con Claudia. Entrega en máximo 24 horas y pago seguro con Mercado Pago.">
+  <title>Lumina Umay — Lecturas de Tarot con Claudia</title>
+
+  <link rel="icon" href="/images/logo.svg">
+
+  <!-- Editorial serif (Newsreader) + crisp UI grotesque (Archivo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/v2/styles.css">
+</head>
+<body>
+
+  <!-- Quiet comparison bar so Richard can switch between / and /v2 -->
+  <div class="preview-bar">
+    <span>Vista previa de rediseño (/v2)</span>
+    <a href="/" class="preview-switch-link">Ver diseño actual</a>
+  </div>
+
+  <!-- Quiet sticky header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup" aria-label="Lumina Umay, volver arriba">
+        <img src="/images/logo.svg" alt="" width="36" height="36" class="brand-mark">
+        <span class="brand-title">Lumina Umay</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Secciones principales">
+        <a href="#lecturas" class="nav-link">Lecturas</a>
+        <a href="#llamada" class="nav-link">Llamada</a>
+        <a href="#sobre-claudia" class="nav-link">Sobre Claudia</a>
+        <a href="#dudas" class="nav-link">Dudas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ══ HERO: EMPRESS CARD + DIRECT ENTRY ══ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-heading">Lumina Umay</h1>
+          <p class="hero-tagline">El universo susurra, el tarot escucha</p>
+          <p class="hero-lead">
+            Soy Claudia. Leo el tarot como un espejo claro y cercano para tus decisiones de amor, trabajo, dinero o familia. Eliges tu tirada, me cuentas tu situación y recibes tu lectura grabada en audio por WhatsApp en máximo 24 horas — o conversamos en vivo durante 30 minutos.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="v2-hero-start-50">Empezar por $50 MXN</button>
+            <a href="#llamada" class="btn-secondary">Agendar llamada ($450 MXN)</a>
+          </div>
+
+          <p class="hero-payment-note">
+            Pagas en línea con Mercado Pago: tarjeta de débito o crédito, transferencia SPEI o efectivo en OXXO.
+          </p>
+        </div>
+
+        <figure class="empress-plate">
+          <div class="plate-mat">
+            <img src="/images/claudia.jpg" alt="Ilustración de Claudia como La Emperatriz del tarot, sosteniendo un cetro dorado en un bosque con río" width="480" height="676" class="plate-image">
+          </div>
+          <figcaption class="plate-caption">Arcano III · La Emperatriz — Claudia, Lumina Umay</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ══ CÓMO FUNCIONA (3 REAL STEPS) ══ -->
+    <section class="steps-band" aria-labelledby="steps-heading">
+      <div class="container">
+        <h2 class="section-kicker" id="steps-heading">Cómo funciona</h2>
+        <ol class="steps-grid">
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3 class="step-title">Eliges tu consulta y escribes tu pregunta</h3>
+            <p class="step-text">Desde una duda puntual por $50 MXN hasta una lectura profunda o sesión en vivo.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3 class="step-title">Pagas con Mercado Pago</h3>
+            <p class="step-text">Tu orden queda protegida con tarjeta, transferencia SPEI o depósito en efectivo en OXXO.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3 class="step-title">Recibes la guía de Claudia</h3>
+            <p class="step-text">Te enviamos tu audio por WhatsApp en máximo 24 horas, o nos conectamos en el horario que apartaste.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 1: LECTURAS POR AUDIO DE WHATSAPP ══ -->
+    <section class="reading-section" id="lecturas" aria-labelledby="lecturas-heading">
+      <div class="container reading-layout">
+
+        <!-- Left column: Editorial service menu -->
+        <div class="menu-column">
+          <div class="section-intro">
+            <h2 class="section-title" id="lecturas-heading">Lecturas por audio de WhatsApp</h2>
+            <p class="section-desc">
+              Elige la profundidad que necesita tu momento. Todas se graban especialmente para ti y llegan en un plazo máximo de 24 horas.
+            </p>
+          </div>
+
+          <div class="tier-list" role="radiogroup" aria-label="Opciones de lectura por audio">
+
+            <button type="button" class="tier-row active" id="v2-tier-consulta_rapida" data-tier="consulta_rapida" role="radio" aria-checked="true">
+              <div class="tier-row-main">
+                <div class="tier-row-head">
+                  <span class="tier-row-name">Pregunta Rápida</span>
+                  <span class="tier-tag">Entrada</span>
+                </div>
+                <p class="tier-row-desc">Una pregunta directa y concreta. Respuesta breve y clara en audio de WhatsApp.</p>
+              </div>
+              <span class="tier-row-price">$50 MXN</span>
+            </button>
+
+            <button type="button" class="tier-row" id="v2-tier-1_carta" data-tier="1_carta" role="radio" aria-checked="false">
+              <div class="tier-row-main">
+                <div class="tier-row-head">
+                  <span class="tier-row-name">Lectura de 1 Carta</span>
+                </div>
+                <p class="tier-row-desc">Para decidir entre dos caminos o aclarar una pregunta específica de sí o no con contexto.</p>
+              </div>
+              <span class="tier-row-price">$150 MXN</span>
+            </button>
+
+            <button type="button" class="tier-row" id="v2-tier-3_cartas" data-tier="3_cartas" role="radio" aria-checked="false">
+              <div class="tier-row-main">
+                <div class="tier-row-head">
+                  <span class="tier-row-name">Lectura de 3 Cartas</span>
+                </div>
+                <p class="tier-row-desc">Pasado, energía actual y consejo directo. Ideal cuando sientes una situación en movimiento.</p>
+              </div>
+              <span class="tier-row-price">$350 MXN</span>
+            </button>
+
+            <button type="button" class="tier-row" id="v2-tier-5_cartas" data-tier="5_cartas" role="radio" aria-checked="false">
+              <div class="tier-row-main">
+                <div class="tier-row-head">
+                  <span class="tier-row-name">Lectura de 5 Cartas</span>
+                  <span class="tier-tag tier-tag-brass">Completa</span>
+                </div>
+                <p class="tier-row-desc">Análisis completo: raíces, bloqueos, personas involucradas y hacia dónde se inclina el camino.</p>
+              </div>
+              <span class="tier-row-price">$500 MXN</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Right column: Inline order sheet -->
+        <div class="form-column">
+          <div class="vellum-sheet">
+            <div class="sheet-header">
+              <div>
+                <p class="sheet-kicker">Tu consulta</p>
+                <h3 class="sheet-title" id="v2-selected-tier-title">Pregunta Rápida</h3>
+              </div>
+              <span class="sheet-price" id="v2-selected-tier-price">$50 MXN</span>
+            </div>
+
+            <form id="v2-lectura-form" class="v2-form">
+              <input type="hidden" id="v2-tier-input" name="tier_id" value="consulta_rapida">
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="v2-name" class="field-label">Tu nombre completo <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="v2-name" name="customer_name" class="field-control" required autocomplete="name">
+                </div>
+
+                <div class="field">
+                  <label for="v2-email" class="field-label">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+                  <input type="email" id="v2-email" name="customer_email" class="field-control" required autocomplete="email">
+                </div>
+
+                <div class="field">
+                  <label for="v2-phone" class="field-label">Tu WhatsApp (ahí llega tu audio) <span class="req" aria-hidden="true">*</span></label>
+                  <input type="tel" id="v2-phone" name="customer_phone" class="field-control" required autocomplete="tel" placeholder="Ej. 870 123 4567">
+                </div>
+
+                <div class="field">
+                  <label for="v2-birthdate" class="field-label">Fecha de nacimiento <span class="req" aria-hidden="true">*</span></label>
+                  <input type="date" id="v2-birthdate" name="customer_birthdate" class="field-control" required autocomplete="bday">
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-category" class="field-label">Tema de tu consulta <span class="req" aria-hidden="true">*</span></label>
+                  <select id="v2-category" name="category" class="field-control" required>
+                    <option value="Amor">Amor y relaciones</option>
+                    <option value="Trabajo/Dinero">Trabajo y dinero</option>
+                    <option value="Familia">Familia y hogar</option>
+                    <option value="Otro">Crecimiento personal / Otro</option>
+                  </select>
+                </div>
+
+                <div class="field field-full hidden" id="v2-field-involved">
+                  <label for="v2-involved" class="field-label">Nombre(s) de persona(s) involucrada(s) <span class="opt">(Opcional)</span></label>
+                  <input type="text" id="v2-involved" name="involved_names" class="field-control">
+                </div>
+
+                <div class="field field-full hidden" id="v2-field-core">
+                  <label for="v2-core" class="field-label">¿Qué es lo que más deseas saber? <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="v2-core" name="core_focus" class="field-control field-textarea"></textarea>
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-question" class="field-label">Tu pregunta o situación <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="v2-question" name="question" class="field-control field-textarea" required placeholder="Cuéntale a Claudia tu duda con el contexto que creas importante."></textarea>
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-promo-lectura" class="field-label">Código promocional <span class="opt">(Opcional)</span></label>
+                  <input type="text" id="v2-promo-lectura" class="field-control promo-code-input" autocomplete="off" maxlength="64">
+                  <p class="field-hint" id="v2-promo-hint-lectura">Si tienes un código, escríbelo aquí.</p>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary btn-block" id="v2-lectura-submit">
+                Pagar con Mercado Pago — <span id="v2-lectura-btn-price">$50 MXN</span>
+              </button>
+
+              <div class="form-footnotes">
+                <p>Pago cifrado vía Mercado Pago. Todas las ventas son finales y no reembolsables.</p>
+                <p>Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
+                <button type="button" class="text-link-btn v2-open-privacy">Aviso de Privacidad</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 2: SESIÓN EN VIVO POR LLAMADA ($450 MXN) ══ -->
+    <section class="call-band" id="llamada" aria-labelledby="llamada-heading">
+      <div class="container call-layout">
+
+        <div class="call-intro">
+          <span class="call-badge">Sesión 1 a 1 en vivo</span>
+          <h2 class="section-title" id="llamada-heading">Sesión por llamada de 30 minutos</h2>
+          <p class="section-desc">
+            Para cuando prefieres conversar directamente con Claudia, hacer todas las preguntas que surjan durante la lectura y profundizar en tiempo real.
+          </p>
+          <p class="call-price-display" id="v2-call-price-chip">$450 MXN</p>
+          <ul class="call-points">
+            <li>30 minutos completos solo para ti, hora Ciudad de México.</li>
+            <li>Preguntas ilimitadas mientras dura la llamada.</li>
+            <li>Claudia te marca al número de WhatsApp que registres.</li>
+          </ul>
+        </div>
+
+        <div class="call-wizard-card">
+          <form id="v2-llamada-form" class="v2-form">
+            <ol class="wizard-steps" aria-label="Pasos para agendar tu llamada">
+              <li class="wizard-step active" data-step="1"><span>1. Día</span></li>
+              <li class="wizard-step" data-step="2"><span>2. Horario</span></li>
+              <li class="wizard-step" data-step="3"><span>3. Tus datos</span></li>
+            </ol>
+
+            <!-- Step 1: Day picker -->
+            <div class="wizard-pane active" id="v2-wiz-1">
+              <h3 class="wizard-heading">¿Qué día prefieres tu llamada?</h3>
+              <div id="v2-slots-loading" class="slots-status">Consultando horarios disponibles...</div>
+              <div id="v2-day-grid" class="day-grid"></div>
+            </div>
+
+            <!-- Step 2: Time picker -->
+            <div class="wizard-pane" id="v2-wiz-2">
+              <button type="button" class="wizard-back" id="v2-back-day">‹ Cambiar día</button>
+              <h3 class="wizard-heading">Elige tu horario (<span id="v2-chosen-day-label"></span>)</h3>
+              <div id="v2-time-grid" class="time-grid"></div>
+            </div>
+
+            <!-- Step 3: Client details & payment -->
+            <div class="wizard-pane" id="v2-wiz-3">
+              <button type="button" class="wizard-back" id="v2-back-time">‹ Cambiar horario</button>
+
+              <div class="chosen-slot-bar">
+                <strong id="v2-summary-date">—</strong>
+                <span id="v2-summary-time">—</span>
+                <span class="slot-tz">30 min · CDMX</span>
+              </div>
+
+              <div id="v2-lock-banner" class="lock-banner hidden">
+                Horario apartado para ti por 15 minutos mientras completas tu pago.
+              </div>
+
+              <input type="hidden" id="v2-selected-slot-id" name="slot_id" required>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="v2-call-name" class="field-label">Tu nombre completo <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="v2-call-name" name="customer_name" class="field-control" required autocomplete="name">
+                </div>
+
+                <div class="field">
+                  <label for="v2-call-email" class="field-label">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+                  <input type="email" id="v2-call-email" name="customer_email" class="field-control" required autocomplete="email">
+                </div>
+
+                <div class="field">
+                  <label for="v2-call-phone" class="field-label">WhatsApp / Teléfono <span class="req" aria-hidden="true">*</span></label>
+                  <input type="tel" id="v2-call-phone" name="customer_phone" class="field-control" required autocomplete="tel" placeholder="Ej. 870 123 4567">
+                </div>
+
+                <div class="field">
+                  <label for="v2-call-birthdate" class="field-label">Fecha de nacimiento <span class="req" aria-hidden="true">*</span></label>
+                  <input type="date" id="v2-call-birthdate" name="customer_birthdate" class="field-control" required autocomplete="bday">
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-call-category" class="field-label">Tema principal <span class="req" aria-hidden="true">*</span></label>
+                  <select id="v2-call-category" name="category" class="field-control" required>
+                    <option value="Amor">Amor y relaciones</option>
+                    <option value="Trabajo/Dinero">Trabajo, negocios y dinero</option>
+                    <option value="Familia">Familia y hogar</option>
+                    <option value="Otro" selected>Crecimiento personal / Consulta general</option>
+                  </select>
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-call-question" class="field-label">¿Qué temas quieres tratar en la llamada? <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="v2-call-question" name="question" class="field-control field-textarea" required></textarea>
+                </div>
+
+                <div class="field field-full">
+                  <label for="v2-promo-llamada" class="field-label">Código promocional <span class="opt">(Opcional)</span></label>
+                  <input type="text" id="v2-promo-llamada" class="field-control promo-code-input" autocomplete="off" maxlength="64">
+                  <p class="field-hint" id="v2-promo-hint-llamada">Si tienes un código, escríbelo aquí.</p>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-burgundy btn-block" id="v2-call-submit">
+                Apartar horario y pagar — <span id="v2-call-btn-price">$450 MXN</span>
+              </button>
+
+              <div class="form-footnotes">
+                <p>Claudia te llamará en el horario apartado. Todas las sesiones son finales y no reembolsables.</p>
+                <p>Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
+                <button type="button" class="text-link-btn v2-open-privacy">Aviso de Privacidad</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 3: SOBRE CLAUDIA + PREVIEW DE ENTREGA ══ -->
+    <section class="claudia-section" id="sobre-claudia" aria-labelledby="claudia-heading">
+      <div class="container claudia-grid">
+
+        <div class="claudia-bio">
+          <h2 class="section-title" id="claudia-heading">Sobre Claudia</h2>
+          <blockquote class="claudia-quote">
+            "El tarot no dicta un destino fijo: es un espejo honesto para ver lo que hoy está en movimiento y elegir tu siguiente paso con paz y claridad."
+          </blockquote>
+          <p class="claudia-story">
+            Cada tirada se realiza de forma personal y sin respuestas automáticas. Claudia lee tu pregunta, tira las cartas pensando en tu caso y te habla directamente en un audio claro y sin rodeos para que puedas escucharlo cuantas veces necesites.
+          </p>
+        </div>
+
+        <aside class="delivery-preview" aria-label="Ejemplo de cómo recibes tu lectura">
+          <p class="preview-label">Así llega tu lectura a tu WhatsApp</p>
+          <div class="voice-card">
+            <div class="voice-header">
+              <img src="/images/logo.svg" alt="" width="34" height="34" class="voice-avatar">
+              <div>
+                <p class="voice-sender">Claudia — Lumina Umay</p>
+                <p class="voice-meta">Mensaje de voz · Entrega dentro de 24 h</p>
+              </div>
+            </div>
+            <div class="voice-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="voice-caption">
+              "Hola, ya hice tu tirada. Te explico qué salió en las cartas y el consejo concreto para tu situación..."
+            </p>
+          </div>
+          <p class="preview-note">
+            Por privacidad, el número de WhatsApp de Claudia se comparte únicamente en tu correo de confirmación después de completar tu pedido.
+          </p>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 4: PREGUNTAS FRECUENTES ══ -->
+    <section class="faq-section" id="dudas" aria-labelledby="faq-heading">
+      <div class="container faq-container">
+        <h2 class="section-title" id="faq-heading">Preguntas frecuentes</h2>
+
+        <div class="faq-list">
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Cómo recibo mi lectura?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Una vez confirmado tu pago, Claudia realiza tu tirada de manera personalizada y te la envía grabada en audio por WhatsApp al número que registraste, dentro de las próximas 24 horas.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Cuánto tarda en llegar la respuesta?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Todas las lecturas por audio se entregan en un máximo de 24 horas posteriores a la confirmación de tu pago. Si necesitas ayuda con tu orden, escribe a <strong>iluminaumay@gmail.com</strong> con tu nombre y Número de Orden.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Qué pasa si no puedo asistir a mi llamada agendada?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Tu sesión puede reprogramarse hacia otro horario disponible avisando con al menos 1 hora de anticipación al WhatsApp de Claudia que viene en tu correo de confirmación.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Los pagos son seguros? ¿Aceptan OXXO o transferencia?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Sí. Todo se procesa de forma cifrada en Mercado Pago, donde puedes pagar con tarjeta de crédito o débito, transferencia SPEI o efectivo en OXXO.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Puedo cambiar mi pregunta después de pagar?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Sí. Escríbenos por WhatsApp al contacto de tu correo de confirmación o a <strong>iluminaumay@gmail.com</strong> indicando tu nombre y Número de Orden antes de que Claudia grabe tu audio.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Qué diferencia hay entre Pregunta Rápida y las lecturas de 1, 3 y 5 cartas?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p><strong>Pregunta Rápida ($50 MXN)</strong> responde una duda puntual en un audio breve. <strong>1 carta ($150 MXN)</strong> profundiza en una decisión de sí o no. <strong>3 cartas ($350 MXN)</strong> cubre pasado, presente y consejo. <strong>5 cartas ($500 MXN)</strong> explora bloqueos, personas involucradas y desenlace.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Cómo me preparo para mi sesión por llamada?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>Busca un espacio tranquilo y privado 5 minutos antes de tu hora. Claudia te llamará en el horario apartado; si en los primeros 5 minutos no entra la llamada, puedes marcarle directamente al WhatsApp de tu correo de confirmación.</p>
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-btn" aria-expanded="false">
+              <span>¿Los pagos son reembolsables?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body">
+              <p>No. Todos los pagos son finales y no reembolsables, ya que cada lectura requiere tiempo personal y tu horario queda reservado exclusivamente para ti.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-blessing">Con luz, gratitud y bendiciones — Claudia</p>
+      <p class="footer-legal">
+        Todas las consultas se agendan en línea con confirmación por correo electrónico. Política de pagos: todas las ventas son finales y no reembolsables.
+      </p>
+      <p class="footer-legal">
+        Las lecturas de tarot tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.
+      </p>
+      <p class="footer-links">
+        <button type="button" class="text-link-btn v2-open-privacy">Aviso de Privacidad</button>
+        <span aria-hidden="true">·</span>
+        <a href="/" class="text-link">Ver versión anterior</a>
+      </p>
+      <p class="footer-copy">© 2026 Lumina Umay. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ══ CONFIRMATION MODAL ══ -->
+  <div class="modal-backdrop hidden" id="v2-confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="v2-modal-heading">
+    <div class="modal-card">
+
+      <div class="modal-pane" id="v2-modal-polling">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 class="modal-title" id="v2-modal-heading">Verificando tu pago...</h2>
+        <p class="modal-text">Estamos confirmando tu orden con Mercado Pago. Esto toma solo unos segundos.</p>
+      </div>
+
+      <div class="modal-pane hidden" id="v2-modal-async">
+        <h2 class="modal-title" id="v2-async-title">Pago confirmado</h2>
+        <p class="modal-order">Orden: <strong id="v2-async-order-id">#ORD</strong></p>
+        <div class="modal-box">
+          <p><strong>Entrega garantizada en 24 horas</strong></p>
+          <p>Claudia grabará tu lectura personalizada y la enviará por WhatsApp al número que registraste.</p>
+          <p class="modal-box-note">Si tienes dudas, responde directamente a tu correo de confirmación.</p>
+        </div>
+        <div class="modal-upsell">
+          <p><strong>¿Quieres profundizar en vivo con Claudia?</strong></p>
+          <p>Agenda una Sesión por Llamada de 30 minutos ($450 MXN) con preguntas ilimitadas en tiempo real.</p>
+          <button type="button" class="btn-burgundy" id="v2-btn-upsell-call">Agendar llamada ($450 MXN)</button>
+        </div>
+        <button type="button" class="btn-outline" id="v2-close-async">Cerrar</button>
+      </div>
+
+      <div class="modal-pane hidden" id="v2-modal-call">
+        <h2 class="modal-title" id="v2-call-title">Cita confirmada</h2>
+        <p class="modal-order">Orden: <strong id="v2-call-order-id">#ORD</strong></p>
+        <div class="modal-box">
+          <p><strong>Tu sesión en vivo con Claudia</strong></p>
+          <p>Fecha: <strong id="v2-call-date">—</strong></p>
+          <p>Horario: <strong id="v2-call-time">—</strong> (Hora CDMX)</p>
+          <p class="modal-box-note">Claudia te llamará en el horario apartado. Si necesitas reprogramar, responde a tu correo de confirmación.</p>
+        </div>
+        <button type="button" class="btn-outline" id="v2-close-call">Cerrar</button>
+      </div>
+
+      <div class="modal-pane hidden" id="v2-modal-overbooked">
+        <h2 class="modal-title" id="v2-overbooked-title">Reprogramación requerida</h2>
+        <div class="modal-box">
+          <p id="v2-overbooked-text">El horario seleccionado se ocupó justo antes de completar el pago. Claudia se pondrá en contacto contigo por correo para asignarte otro horario.</p>
+        </div>
+        <button type="button" class="btn-outline" id="v2-close-overbooked">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ AVISO DE PRIVACIDAD MODAL ══ -->
+  <div class="modal-backdrop hidden" id="v2-privacy-modal" role="dialog" aria-modal="true" aria-labelledby="v2-privacy-title">
+    <div class="modal-card modal-card-wide">
+      <h2 class="modal-title" id="v2-privacy-title">Aviso de Privacidad</h2>
+      <div class="modal-box legal-scroll">
+        <p><strong>Responsable:</strong> Lumina Umay (Claudia), Ciudad de México, México.</p>
+        <p><strong>Datos personales recabados:</strong> Nombre completo, correo electrónico, número de WhatsApp, fecha de nacimiento, categoría de consulta, pregunta personal y, cuando aplique, nombres de personas involucradas o tema principal.</p>
+        <p><strong>Finalidades del tratamiento:</strong> Realizar y entregar la lectura de tarot o sesión en vivo solicitada, procesar tu pago y enviarte la confirmación y seguimiento de tu orden. Tus datos y consultas son estrictamente confidenciales y nunca se venden ni comparten con fines publicitarios.</p>
+        <p><strong>Transferencias necesarias:</strong> Para procesar pagos en línea se utiliza Mercado Pago, y para el envío de confirmaciones se utiliza nuestro proveedor de correo transaccional, bajo sus respectivas políticas de seguridad.</p>
+        <p><strong>Derechos ARCO:</strong> Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiendo a <strong>iluminaumay@gmail.com</strong>.</p>
+        <p><strong>Deslinde de responsabilidad:</strong> Las lecturas de tarot tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
+      </div>
+      <button type="button" class="btn-outline" id="v2-close-privacy">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="v2-toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <script src="/v2/app.js" defer></script>
+</body>
+</html>

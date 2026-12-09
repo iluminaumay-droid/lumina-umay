@@ -89,6 +89,11 @@ export function createApp(): Express {
     res.sendFile(path.join(clientPath, 'styles.css'));
   });
 
+  // Redesign preview route (/v2) — served alongside / for side-by-side comparison
+  app.get(['/v2', '/v2/'], (_req: Request, res: Response) => {
+    res.sendFile(path.join(clientPath, 'v2', 'index.html'));
+  });
+
   app.use(express.static(clientPath));
 
   // Health check endpoints
