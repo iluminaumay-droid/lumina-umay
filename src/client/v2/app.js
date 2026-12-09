@@ -1,5 +1,5 @@
 /**
- * LUMINA UMAY /v2 — "Imprenta de Tarot" Client Controller
+ * LUMINA UMAY /v2 — "Salón de Terciopelo" Client Controller
  * Wired directly to /api/* endpoints without touching /.
  */
 
@@ -7,7 +7,7 @@ const V2_TIERS = {
   consulta_rapida: {
     name: 'Pregunta Rápida',
     price: 50,
-    desc: 'Una pregunta directa y concreta. Respuesta breve y clara en audio de WhatsApp.'
+    desc: 'Una pregunta directa y concreta. Respuesta breve y clara grabada en audio de WhatsApp.'
   },
   '1_carta': {
     name: 'Lectura de 1 Carta',
@@ -68,7 +68,7 @@ function setSelectedTier(tierId) {
   const tierInput = document.getElementById('v2-tier-input');
   if (tierInput) tierInput.value = tierId;
 
-  document.querySelectorAll('.ledger-row[data-tier]').forEach(btn => {
+  document.querySelectorAll('.salon-tier[data-tier]').forEach(btn => {
     const active = btn.getAttribute('data-tier') === tierId;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-checked', active ? 'true' : 'false');
@@ -519,7 +519,7 @@ function closeConfirmModal() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Primary CTA jumps directly from broadsheet ledger to order form and focuses name field
+  // Primary CTA scrolls to the order form and focuses name input
   document.getElementById('v2-continue-consulta')?.addEventListener('click', () => {
     const target = document.getElementById('consulta');
     const nameInput = document.getElementById('v2-name');
@@ -527,8 +527,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => nameInput?.focus({ preventScroll: true }), 260);
   });
 
-  // Ledger radio buttons
-  document.querySelectorAll('.ledger-row[data-tier]').forEach(btn => {
+  // Borderless velvet menu tier buttons
+  document.querySelectorAll('.salon-tier[data-tier]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tier = btn.getAttribute('data-tier');
       if (tier) setSelectedTier(tier);
