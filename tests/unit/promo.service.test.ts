@@ -21,9 +21,12 @@ vi.mock('../../src/server/services/google-calendar.service.js', () => ({
 
 import { db, closeDatabase } from '../../src/server/db/database.js';
 import { SlotService } from '../../src/server/services/slot.service.js';
+import { EmailService } from '../../src/server/services/email.service.js';
+import { config } from '../../src/server/config.js';
 import { createApp } from '../../src/server/app.js';
 import {
   resolvePromo,
+  isAdminCode,
   consumeRedemption,
   PromoUnavailableError,
 } from '../../src/server/services/promo.service.js';
@@ -280,5 +283,34 @@ describe('Promo Code Engine', () => {
     expect(badList.status).toBe(403);
     const badRestore = await request(app).post(`/api/slots/${slot.id}/restore`).send({ admin_code: 'NOPE' });
     expect(badRestore.status).toBe(403);
+  });
+
+  it('free order passes promo notes to EmailService so receipt does not claim payment', async () => {
+    vi.mocked(EmailService.sendConfirmationToCustomer).mockClear();
+
+    const res = await request(app)
+      .post('/api/checkout/create-preference')
+      .set('x-forwarded-for', '203.0.113.88')
+      .send(validOrderBody({ promo_code: 'WELCOME' }));
+
+    expect(res.status).toBe(200);
+    expect(EmailService.sendConfirmationToCustomer).toHaveBeenCalledTimes(1);
+    const [emailedOrder] = vi.mocked(EmailService.sendConfirmationToCustomer).mock.calls[0];
+    expect(emailedOrder.notes).toBe('promo:WELCOME');
+  });
+
+  it('rejects WELCOME when welcomePromoEnabled is false and rejects admin code when adminSlotCode is empty', () => {
+    const origWelcome = config.welcomePromoEnabled;
+    const origAdmin = config.adminSlotCode;
+    try {
+      config.welcomePromoEnabled = false;
+      expect(resolvePromo('WELCOME')).toBeNull();
+
+      config.adminSlotCode = '';
+      expect(isAdminCode('CLAUDIAREMOVE7207')).toBe(false);
+    } finally {
+      config.welcomePromoEnabled = origWelcome;
+      config.adminSlotCode = origAdmin;
+    }
   });
 });

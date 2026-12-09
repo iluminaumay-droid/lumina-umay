@@ -189,9 +189,10 @@ export class GoogleCalendarService {
         .replace(/\.\d{3}/, '');
     };
 
-    const start = formatDate(eventData.startTime);
-    const end = formatDate(eventData.endTime);
-    const now = formatDate(new Date().toISOString());
+    const vevent = GoogleCalendarService.generateVeventBlock({
+      ...eventData,
+      nowStr: formatDate(new Date().toISOString()),
+    });
 
     return [
       'BEGIN:VCALENDAR',
@@ -199,8 +200,41 @@ export class GoogleCalendarService {
       'PRODID:-//Lumina Umay//Tarot Appointments//ES',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
+      vevent,
+      'END:VCALENDAR',
+    ].join('\r\n');
+  }
+
+  /**
+   * Builds a single RFC-5545 VEVENT block without the outer VCALENDAR wrapper.
+   */
+  private static generateVeventBlock(
+    eventData: {
+      summary: string;
+      description: string;
+      startTime: string;
+      endTime: string;
+      organizerEmail?: string;
+      attendeeEmail?: string;
+      uid?: string;
+      nowStr?: string;
+    }
+  ): string {
+    const formatDate = (iso: string) => {
+      return new Date(iso)
+        .toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d{3}/, '');
+    };
+
+    const start = formatDate(eventData.startTime);
+    const end = formatDate(eventData.endTime);
+    const now = eventData.nowStr || formatDate(new Date().toISOString());
+    const uid = eventData.uid || `${now}-lumina-${Math.random().toString(36).substring(2, 9)}@luminaumay.com`;
+
+    return [
       'BEGIN:VEVENT',
-      `UID:${now}-lumina-${Math.random().toString(36).substring(2, 9)}@luminaumay.com`,
+      `UID:${uid}`,
       `DTSTAMP:${now}`,
       `DTSTART:${start}`,
       `DTEND:${end}`,
@@ -215,9 +249,40 @@ export class GoogleCalendarService {
       'DESCRIPTION:Recordatorio de Sesión de Tarot en 1 hora',
       'END:VALARM',
       'END:VEVENT',
-      'END:VCALENDAR',
     ]
       .filter(Boolean)
       .join('\r\n');
+  }
+
+  /**
+   * Generates a valid single-calendar RFC-5545 iCalendar feed containing zero or more events.
+   */
+  static generateCalendarFeed(
+    events: Array<{
+      summary: string;
+      description: string;
+      startTime: string;
+      endTime: string;
+      organizerEmail?: string;
+      attendeeEmail?: string;
+      uid?: string;
+    }>
+  ): string {
+    const nowStr = new Date()
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}/, '');
+
+    const blocks = events.map((ev) => this.generateVeventBlock({ ...ev, nowStr }));
+
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Lumina Umay//Tarot Appointments//ES',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      ...blocks,
+      'END:VCALENDAR',
+    ].join('\r\n');
   }
 }

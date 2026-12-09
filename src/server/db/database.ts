@@ -133,7 +133,7 @@ CREATE INDEX IF NOT EXISTS idx_slots_lock_token ON slots(lock_token);
 
 CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY,
-    tier_id TEXT NOT NULL CHECK(tier_id IN ('1_carta', '3_cartas', '5_cartas', 'call_session', 'llamada')),
+    tier_id TEXT NOT NULL CHECK(tier_id IN ('consulta_rapida', '1_carta', '3_cartas', '5_cartas', 'call_session', 'llamada')),
     category TEXT NOT NULL CHECK(category IN ('Amor', 'Trabajo/Dinero', 'Familia', 'Otro')),
     amount_mxn REAL NOT NULL CHECK(amount_mxn > 0),
     customer_name TEXT NOT NULL,
@@ -229,6 +229,55 @@ export function getDatabase(config?: DatabaseConfig): LuminaDatabase {
 
   // Execute external schema file or embedded fallback schema
   luminaDb.exec(schemaSql || DEFAULT_SCHEMA_SQL);
+
+  // Auto-migrate existing SQLite `orders` tables that predate `consulta_rapida`
+  try {
+    const ordersDef = luminaDb
+      .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'orders'`)
+      .get() as { sql?: string } | undefined;
+    if (ordersDef?.sql && !ordersDef.sql.includes('consulta_rapida')) {
+      luminaDb.exec('PRAGMA foreign_keys = OFF;');
+      luminaDb.transaction(() => {
+        luminaDb.exec(`
+          CREATE TABLE orders_migrated (
+            id TEXT PRIMARY KEY,
+            tier_id TEXT NOT NULL CHECK(tier_id IN ('consulta_rapida', '1_carta', '3_cartas', '5_cartas', 'call_session', 'llamada')),
+            category TEXT NOT NULL CHECK(category IN ('Amor', 'Trabajo/Dinero', 'Familia', 'Otro')),
+            amount_mxn REAL NOT NULL CHECK(amount_mxn > 0),
+            customer_name TEXT NOT NULL,
+            customer_email TEXT NOT NULL,
+            customer_phone TEXT,
+            customer_birthdate TEXT NOT NULL,
+            question TEXT NOT NULL,
+            involved_names TEXT,
+            core_focus TEXT,
+            slot_id TEXT,
+            lock_token TEXT,
+            mp_preference_id TEXT,
+            mp_payment_id TEXT,
+            status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'paid', 'failed', 'cancelled', 'expired', 'manual_review', 'approved', 'rejected', 'PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'OVERBOOKED_NEEDS_RESCHEDULING')),
+            email_sent INTEGER NOT NULL DEFAULT 0 CHECK(email_sent IN (0, 1)),
+            customer_email_sent INTEGER NOT NULL DEFAULT 0 CHECK(customer_email_sent IN (0, 1)),
+            notes TEXT,
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            FOREIGN KEY(slot_id) REFERENCES slots(id) ON DELETE SET NULL
+          );
+          INSERT INTO orders_migrated SELECT * FROM orders;
+          DROP TABLE orders;
+          ALTER TABLE orders_migrated RENAME TO orders;
+          CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+          CREATE INDEX IF NOT EXISTS idx_orders_mp_payment ON orders(mp_payment_id);
+          CREATE INDEX IF NOT EXISTS idx_orders_mp_preference ON orders(mp_preference_id);
+          CREATE INDEX IF NOT EXISTS idx_orders_customer_email ON orders(customer_email);
+          CREATE INDEX IF NOT EXISTS idx_orders_slot_id ON orders(slot_id);
+        `);
+      })();
+      luminaDb.exec('PRAGMA foreign_keys = ON;');
+    }
+  } catch (migrationErr) {
+    console.warn('[Database] Orders migration check warning:', migrationErr);
+  }
 
   dbInstance = luminaDb;
   return dbInstance;

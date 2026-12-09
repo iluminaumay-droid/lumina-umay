@@ -243,32 +243,45 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
         throw err;
       }
 
-      const freeOrder: Order = { ...newOrder, status: finalStatus.toLowerCase() === 'overbooked_needs_rescheduling' ? 'OVERBOOKED_NEEDS_RESCHEDULING' : 'APPROVED' };
-
-      // Mirror the redemption so the WELCOME cap / per-IP guard survive
-      // serverless cold starts (local row is already committed).
-      syncPromoRedemptionToSupabase({ code: promo.code, order_id: newOrder.id, ip_hash: ipHash }).catch(() => {});
+      const freeOrder: Order = {
+        ...newOrder,
+        notes: `promo:${promo.code}`,
+        status:
+          finalStatus.toLowerCase() === 'overbooked_needs_rescheduling'
+            ? 'OVERBOOKED_NEEDS_RESCHEDULING'
+            : 'APPROVED',
+      };
 
       // Emails mirror the webhook's post-transaction dispatch; failures are
       // logged but never fail the booking.
       try {
         const ownerSent = await EmailService.sendOrderNotificationToClaudia(freeOrder, slotDetails);
         const clientSent = await EmailService.sendConfirmationToCustomer(freeOrder, slotDetails);
+        const ownerFlag = ownerSent ? 1 : 0;
+        const clientFlag = clientSent ? 1 : 0;
         // Persist what actually happened — a rejected/fallback transport must
         // not leave the order claiming both emails went out.
         db.prepare(`UPDATE orders SET email_sent = ?, customer_email_sent = ?, updated_at = ? WHERE id = ?`)
-          .run(ownerSent ? 1 : 0, clientSent ? 1 : 0, SlotService.getCurrentIso(), newOrder.id);
+          .run(ownerFlag, clientFlag, SlotService.getCurrentIso(), newOrder.id);
+        freeOrder.email_sent = ownerFlag;
+        freeOrder.customer_email_sent = clientFlag;
       } catch (emailError) {
         console.error('[Checkout] Free-order email dispatch failed:', emailError);
       }
 
-      syncOrderToSupabase(freeOrder).catch(() => {});
+      // Mirror state to Supabase before responding so serverless/restarts
+      // don't lose orders, booked slots, or WELCOME cap usage.
+      const freeSyncTasks: Promise<void>[] = [
+        syncPromoRedemptionToSupabase({ code: promo.code, order_id: newOrder.id, ip_hash: ipHash }),
+        syncOrderToSupabase(freeOrder),
+      ];
       if (finalSlotId && finalStatus !== 'OVERBOOKED_NEEDS_RESCHEDULING') {
         const bookedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(finalSlotId) as any;
         if (bookedSlot) {
-          syncSlotToSupabase(bookedSlot).catch(() => {});
+          freeSyncTasks.push(syncSlotToSupabase(bookedSlot));
         }
       }
+      await Promise.allSettled(freeSyncTasks);
       // No Google Calendar event on purpose — invites would email the
       // customer a reservation they didn't ask for (owner decision).
 
@@ -298,7 +311,7 @@ checkoutRouter.post('/create-preference', async (req: Request, res: Response, ne
     `).run(prefResult.id, SlotService.getCurrentIso(), newOrder.id);
 
     newOrder.mp_preference_id = prefResult.id;
-    syncOrderToSupabase(newOrder).catch(() => {});
+    await Promise.allSettled([syncOrderToSupabase(newOrder)]);
 
     return res.status(200).json({
       success: true,
@@ -342,7 +355,7 @@ function handleGetOrderStatus(req: Request, res: Response, next: NextFunction) {
       isCall: false,
     };
 
-    let turnaroundMessage = 'Responderemos en un plazo máximo de 24 horas a tu correo electrónico con tu lectura.';
+    let turnaroundMessage = 'Responderemos en un plazo máximo de 24 horas con tu lectura en audio por WhatsApp (y confirmación en tu correo electrónico).';
     let slotData: any = null;
 
     const normalizedStatus = order.status.toUpperCase();

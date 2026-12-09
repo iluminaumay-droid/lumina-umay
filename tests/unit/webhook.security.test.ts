@@ -302,4 +302,77 @@ describe('Webhook Security & Idempotency Unit Tests', () => {
       expect(statusRes1.body.turnaround_message).toContain('reprogramar');
     });
   });
+
+  describe('5. Production Fail-Closed Security & Protected Calendar Feed', () => {
+    it('rejects missing MP_WEBHOOK_SECRET in production and rejects underpaid/wrong-currency webhooks', async () => {
+      const origNodeEnv = config.nodeEnv;
+      const origToken = config.mpAccessToken;
+      const origSecret = config.mpWebhookSecret;
+
+      try {
+        config.nodeEnv = 'production';
+        config.mpWebhookSecret = '';
+        const noSecretCheck = MercadoPagoService.verifySignature(undefined, undefined, '123');
+        expect(noSecretCheck.isValid).toBe(false);
+
+        config.mpAccessToken = '';
+        await expect(MercadoPagoService.fetchPaymentDetails('123')).rejects.toThrow();
+      } finally {
+        config.nodeEnv = origNodeEnv;
+        config.mpAccessToken = origToken;
+        config.mpWebhookSecret = origSecret;
+      }
+
+      // Amount mismatch test
+      const prefRes = await request(app)
+        .post('/api/checkout/create-preference')
+        .send({
+          tier_id: '1_carta',
+          category: 'Amor',
+          customer_name: 'Underpay Test',
+          customer_email: 'underpay@example.com',
+          customer_birthdate: '1991-01-01',
+          question: '¿Funciona la validación de monto?',
+        });
+      const orderId = prefRes.body.order_id;
+
+      const mismatchRes = await request(app)
+        .post('/api/webhooks/mercadopago')
+        .send({
+          type: 'payment',
+          data: {
+            id: 'mp_pay_underpaid_1',
+            external_reference: orderId,
+            status: 'approved',
+            transaction_amount: 10,
+            currency_id: 'MXN',
+          },
+        });
+
+      expect(mismatchRes.status).toBe(200);
+      expect(mismatchRes.body.success).toBe(false);
+      const orderAfter = db.prepare(`SELECT status FROM orders WHERE id = ?`).get(orderId) as any;
+      expect(orderAfter.status).toBe('pending');
+    });
+
+    it('protects /api/calendar/feed.ics with CALENDAR_FEED_TOKEN and emits single VCALENDAR', async () => {
+      const origFeedToken = config.calendarFeedToken;
+      try {
+        config.calendarFeedToken = '';
+        const unconfigured = await request(app).get('/api/calendar/feed.ics');
+        expect(unconfigured.status).toBe(403);
+
+        config.calendarFeedToken = 'secret-cal-token-xyz';
+        const wrongToken = await request(app).get('/api/calendar/feed.ics?token=wrong');
+        expect(wrongToken.status).toBe(403);
+
+        const okToken = await request(app).get('/api/calendar/feed.ics?token=secret-cal-token-xyz');
+        expect(okToken.status).toBe(200);
+        expect(okToken.headers['content-type']).toContain('text/calendar');
+        expect((okToken.text.match(/BEGIN:VCALENDAR/g) || []).length).toBe(1);
+      } finally {
+        config.calendarFeedToken = origFeedToken;
+      }
+    });
+  });
 });

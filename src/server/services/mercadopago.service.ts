@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { MercadoPagoConfig, Preference } from 'mercadopago';
 import { config } from '../config.js';
+import { AppError } from '../errors/app-error.js';
 import { Order, TIER_CONFIG } from '../types/checkout.types.js';
 import { SlotService } from './slot.service.js';
 
@@ -21,15 +22,31 @@ export interface PreferenceResult {
 
 export class MercadoPagoService {
   private static mpClient: MercadoPagoConfig | null = null;
+  private static mpClientToken: string = '';
+
+  private static hasLiveToken(): boolean {
+    return (
+      Boolean(config.mpAccessToken) &&
+      !config.mpAccessToken.startsWith('test_') &&
+      config.mpAccessToken.trim() !== '' &&
+      config.nodeEnv !== 'test'
+    );
+  }
 
   private static getClient(): MercadoPagoConfig | null {
-    if (!this.mpClient && config.mpAccessToken && !config.mpAccessToken.startsWith('test_') && config.mpAccessToken !== '') {
+    if (!this.hasLiveToken()) {
+      return null;
+    }
+    if (!this.mpClient || this.mpClientToken !== config.mpAccessToken) {
       try {
         this.mpClient = new MercadoPagoConfig({
           accessToken: config.mpAccessToken,
         });
+        this.mpClientToken = config.mpAccessToken;
       } catch (err) {
         console.warn('[MercadoPagoService] Failed to initialize Mercado Pago SDK:', err);
+        this.mpClient = null;
+        this.mpClientToken = '';
       }
     }
     return this.mpClient;
@@ -49,7 +66,15 @@ export class MercadoPagoService {
     const host = (baseUrl || 'https://lumina-umay.vercel.app').replace(/^http:\/\//i, 'https://');
     const client = this.getClient();
 
-    if (client && config.nodeEnv === 'production') {
+    if (config.nodeEnv === 'production' && !client) {
+      throw new AppError(
+        'Mercado Pago no está configurado en el servidor.',
+        503,
+        'MP_NOT_CONFIGURED'
+      );
+    }
+
+    if (client) {
       try {
         const preference = new Preference(client);
         const response = await preference.create({
@@ -96,12 +121,28 @@ export class MercadoPagoService {
               `https://sandbox.mercadopago.com.mx/checkout/v1/redirect?pref_id=${response.id}`,
           };
         }
+
+        if (config.nodeEnv === 'production') {
+          throw new AppError(
+            'Mercado Pago no devolvió un identificador de pago válido.',
+            502,
+            'MP_PREFERENCE_FAILED'
+          );
+        }
       } catch (error) {
-        console.warn('[MercadoPagoService] SDK preference creation failed, falling back to mock:', error);
+        if (error instanceof AppError) throw error;
+        console.error('[MercadoPagoService] SDK preference creation failed:', error);
+        if (config.nodeEnv === 'production') {
+          throw new AppError(
+            'No se pudo conectar con Mercado Pago. Por favor intenta de nuevo en unos momentos.',
+            502,
+            'MP_PREFERENCE_FAILED'
+          );
+        }
       }
     }
 
-    // Mock / Test fallback
+    // Mock / Test fallback (never reached in production)
     const mockPrefId = `pref_${uuidv4().replace(/-/g, '').slice(0, 16)}`;
     return {
       id: mockPrefId,
@@ -124,8 +165,11 @@ export class MercadoPagoService {
       return { isValid: false, reason: 'Invalid signature test marker detected' };
     }
 
-    // 2. If no secret configured and no header, allow dev/test bypass
+    // 2. If no secret configured: fail closed in production, allow dev/test bypass only outside production
     if (!secret || secret.trim() === '') {
+      if (config.nodeEnv === 'production') {
+        return { isValid: false, reason: 'MP_WEBHOOK_SECRET is not configured in production' };
+      }
       if (!signatureHeader) {
         return { isValid: true, reason: 'Dev bypass: No secret configured' };
       }
@@ -196,36 +240,35 @@ export class MercadoPagoService {
     paymentId: string,
     fallbackPayload?: any
   ): Promise<MercadoPagoPaymentData> {
-    if (
-      config.mpAccessToken &&
-      !config.mpAccessToken.startsWith('test_') &&
-      config.mpAccessToken !== '' &&
-      config.nodeEnv === 'production'
-    ) {
-      try {
-        const response = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-          headers: {
-            Authorization: `Bearer ${config.mpAccessToken}`,
-            'Content-Type': 'application/json',
-          },
-        });
+    if (this.hasLiveToken()) {
+      const response = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+        headers: {
+          Authorization: `Bearer ${config.mpAccessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
-        if (response.ok) {
-          const data = (await response.json()) as any;
-          return {
-            id: String(data.id),
-            status: data.status,
-            external_reference: data.external_reference,
-            transaction_amount: data.transaction_amount,
-            currency_id: data.currency_id,
-          };
-        }
-      } catch (err) {
-        console.warn(`[MercadoPagoService] API lookup failed for payment ${paymentId}, falling back to payload.`);
+      if (response.ok) {
+        const data = (await response.json()) as any;
+        return {
+          id: String(data.id),
+          status: data.status,
+          external_reference: data.external_reference,
+          transaction_amount: data.transaction_amount,
+          currency_id: data.currency_id,
+        };
       }
+
+      const errText = await response.text().catch(() => '');
+      if (config.nodeEnv === 'production') {
+        throw new Error(`Mercado Pago payment lookup failed (${response.status}): ${errText}`);
+      }
+      console.warn(`[MercadoPagoService] API lookup returned ${response.status} for payment ${paymentId}, falling back to payload.`);
+    } else if (config.nodeEnv === 'production') {
+      throw new Error('MP_ACCESS_TOKEN is missing or invalid in production; cannot verify payment');
     }
 
-    // Mock / Test fallback
+    // Mock / Test fallback (never reached in production)
     const status = fallbackPayload?.data?.status || fallbackPayload?.status || 'approved';
     const external_reference =
       fallbackPayload?.data?.external_reference || fallbackPayload?.external_reference;

@@ -239,18 +239,28 @@ export async function hydrateFromSupabase(db: any): Promise<void> {
       console.log(`[Supabase] Hydrated ${orders.length} orders from cloud database.`);
     }
 
-    // Promo redemption counts must survive cold starts for the WELCOME cap
-    // and per-IP guard to hold beyond a single serverless instance.
+    // Promo redemption counts must survive restarts/cold starts for the
+    // WELCOME cap and per-IP guard to hold beyond a single process lifetime.
     const { data: redemptions, error: promoErr } = await client.from('promo_redemptions').select('*');
     if (!promoErr && redemptions && redemptions.length > 0) {
+      const existsByOrder = db.prepare(
+        `SELECT 1 FROM promo_redemptions WHERE code = ? AND order_id = ? LIMIT 1`
+      );
       const insert = db.prepare(`
         INSERT INTO promo_redemptions (code, order_id, ip_hash, created_at)
         VALUES (?, ?, ?, ?)
       `);
+      let inserted = 0;
       for (const r of redemptions) {
+        if (r.order_id && existsByOrder.get(r.code, r.order_id)) {
+          continue;
+        }
         insert.run(r.code, r.order_id || null, r.ip_hash || null, r.created_at);
+        inserted++;
       }
-      console.log(`[Supabase] Hydrated ${redemptions.length} promo redemptions from cloud database.`);
+      if (inserted > 0) {
+        console.log(`[Supabase] Hydrated ${inserted} promo redemptions from cloud database.`);
+      }
     }
   } catch (err: any) {
     console.warn('[Supabase] Hydration warning:', err.message);

@@ -1,6 +1,7 @@
 import { app } from './app.js';
 import { config } from './config.js';
 import { initDatabase, db } from './db/database.js';
+import { hydrateFromSupabase } from './db/supabase.js';
 import { seedDefaultSlots } from './db/seed.js';
 import { SlotService } from './services/slot.service.js';
 
@@ -10,7 +11,10 @@ async function bootstrap() {
     initDatabase();
     console.log('[Database] SQLite initialized with WAL mode.');
 
-    // 2. Seed initial slots if slots table is empty
+    // 2. Restore persisted orders, slots, and promo redemptions from Supabase (if configured)
+    await hydrateFromSupabase(db);
+
+    // 3. Seed initial slots if slots table is empty
     const slotCount = (db.prepare(`SELECT count(*) as count FROM slots`).get() as any).count;
     if (slotCount === 0) {
       const seedRes = seedDefaultSlots();

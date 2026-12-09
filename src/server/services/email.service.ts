@@ -696,6 +696,7 @@ export class EmailService {
     if (isCall) return null;
 
     const cardCountByTier: Record<string, number> = {
+      'consulta_rapida': 1,
       '1_carta': 1,
       '3_cartas': 3,
       '5_cartas': 5,
@@ -749,6 +750,8 @@ export class EmailService {
     } else {
       body += `Tu orden para ${tierInfo.name} ha sido confirmada.\n`;
       body += `Recibirás tu lectura grabada en audio por WhatsApp al número que registraste, en un plazo máximo de 24 horas.\n\n`;
+      body += `¿Quieres profundizar en vivo con Claudia?\n`;
+      body += `Si después de recibir tu audio quieres hacer preguntas ilimitadas y conversar 1 a 1, puedes agendar una Sesión por Llamada de 30 minutos ($450 MXN) en nuestro portal.\n\n`;
     }
 
     body += `--- Resumen de tu pedido ---\n`;
@@ -761,6 +764,7 @@ export class EmailService {
     body += `Incluye siempre tu nombre registrado y tu Número de Orden.\n`;
     body += `WhatsApp: ${config.supportWhatsApp}\n`;
     body += `Correo: ${config.supportEmail}\n\n`;
+    body += `Aviso: Las lecturas de tarot tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.\n\n`;
     body += `Con luz y gratitud,\nLumina Umay`;
 
     return body;

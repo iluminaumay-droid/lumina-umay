@@ -4,6 +4,7 @@ import { MercadoPagoService } from '../services/mercadopago.service.js';
 import { SlotService } from '../services/slot.service.js';
 import { EmailService } from '../services/email.service.js';
 import { syncOrderToSupabase, syncSlotToSupabase, syncWebhookToSupabase } from '../db/supabase.js';
+import { config } from '../config.js';
 import { Order } from '../types/checkout.types.js';
 
 export const webhookRouter = Router();
@@ -121,6 +122,8 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
         return {
           isDuplicate: true,
           orderNotFound: false,
+          amountMismatch: false,
+          mismatchReason: '',
           orderId,
           finalStatus: 'PROCESSED',
           slotDetails: null,
@@ -147,6 +150,8 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
         return {
           isDuplicate: false,
           orderNotFound: true,
+          amountMismatch: false,
+          mismatchReason: '',
           orderId,
           finalStatus: 'UNKNOWN',
           slotDetails: null,
@@ -173,6 +178,8 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
         return {
           isDuplicate: true,
           orderNotFound: false,
+          amountMismatch: false,
+          mismatchReason: '',
           orderId: order.id,
           finalStatus: orderStatusUpper,
           slotDetails: null,
@@ -187,6 +194,45 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
 
       // 4d. Payment Approved State Transition
       if (payment.status === 'approved') {
+        const shouldVerifyAmount =
+          config.nodeEnv === 'production' || typeof payment.transaction_amount === 'number';
+        const hasValidAmount =
+          typeof payment.transaction_amount === 'number' &&
+          Number.isFinite(payment.transaction_amount) &&
+          payment.transaction_amount + 0.01 >= order.amount_mxn;
+        const hasValidCurrency =
+          !payment.currency_id || payment.currency_id.toUpperCase() === 'MXN';
+
+        if ((shouldVerifyAmount && !hasValidAmount) || !hasValidCurrency) {
+          const reason = `Payment mismatch for order ${order.id}: expected ${order.amount_mxn} MXN, got ${String(payment.transaction_amount)} ${String(payment.currency_id || 'unknown')}`;
+          console.error(`[Webhook Security] ${reason}`);
+
+          db.prepare(`
+            INSERT OR IGNORE INTO webhook_events (id, mp_payment_id, event_type, payload, signature, status, error_message, processed_at)
+            VALUES (?, ?, ?, ?, ?, 'failed', ?, ?)
+          `).run(
+            `evt_${paymentId}`,
+            String(paymentId),
+            eventType,
+            JSON.stringify(body),
+            signatureHeader || null,
+            reason,
+            nowIso
+          );
+
+          return {
+            isDuplicate: false,
+            orderNotFound: false,
+            amountMismatch: true,
+            mismatchReason: reason,
+            orderId: order.id,
+            finalStatus: orderStatusUpper,
+            slotDetails: null,
+            orderForEmail: null,
+            shouldSendEmail: false,
+          };
+        }
+
         finalOrderStatus = 'APPROVED';
 
         if (order.slot_id) {
@@ -298,6 +344,8 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
       return {
         isDuplicate: false,
         orderNotFound: false,
+        amountMismatch: false,
+        mismatchReason: '',
         orderId: order.id,
         finalStatus: finalOrderStatus,
         slotDetails,
@@ -311,6 +359,25 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
     })();
 
     // 5. Post-Transaction Response & Email Dispatching
+    if (processResult.amountMismatch) {
+      await Promise.allSettled([
+        syncWebhookToSupabase({
+          id: `evt_${paymentId}`,
+          mp_payment_id: String(paymentId),
+          event_type: eventType,
+          payload: body,
+          signature: signatureHeader || null,
+          status: 'failed',
+          error_message: processResult.mismatchReason,
+          processed_at: nowIso,
+        }),
+      ]);
+      return res.status(200).json({
+        success: false,
+        error: 'Monto o moneda de pago no coincide con la orden',
+      });
+    }
+
     if (processResult.isDuplicate) {
       return res.status(200).json({
         success: true,
@@ -340,43 +407,51 @@ webhookRouter.post('/mercadopago', async (req: Request, res: Response, next: Nex
 
         // Persist what actually happened — a rejected/fallback transport must
         // not leave the order claiming both emails went out.
+        const ownerFlag = ownerSent ? 1 : 0;
+        const clientFlag = clientSent ? 1 : 0;
         db.prepare(`
           UPDATE orders
           SET email_sent = ?,
               customer_email_sent = ?,
               updated_at = ?
           WHERE id = ?
-        `).run(ownerSent ? 1 : 0, clientSent ? 1 : 0, SlotService.getCurrentIso(), processResult.orderForEmail.id);
+        `).run(ownerFlag, clientFlag, SlotService.getCurrentIso(), processResult.orderForEmail.id);
+        processResult.orderForEmail.email_sent = ownerFlag;
+        processResult.orderForEmail.customer_email_sent = clientFlag;
       } catch (emailError) {
         console.error('[Webhook] Error sending notification emails:', emailError);
       }
     }
 
-    // Sync final state to Supabase in background. A slot lost to OVERBOOKED
-    // belongs to neither customer — don't mirror it. No Google Calendar event
-    // is created on purpose: calendar invites would email the customer a
-    // reservation they didn't ask for (owner decision, 2026-08-23).
+    // Sync final state to Supabase (awaited with allSettled so serverless/restarts
+    // don't drop the write). A slot lost to OVERBOOKED belongs to neither
+    // customer — don't mirror it. No Google Calendar event is created on
+    // purpose: calendar invites would email the customer a reservation they
+    // didn't ask for (owner decision, 2026-08-23).
+    const syncTasks: Promise<void>[] = [
+      syncWebhookToSupabase({
+        id: `evt_${paymentId}`,
+        mp_payment_id: String(paymentId),
+        event_type: eventType,
+        payload: body,
+        signature: signatureHeader || null,
+        status: processResult.orderNotFound ? 'ignored' : 'processed',
+        processed_at: nowIso,
+      }),
+    ];
     if (processResult.orderForEmail) {
-      syncOrderToSupabase(processResult.orderForEmail).catch(() => {});
+      syncTasks.push(syncOrderToSupabase(processResult.orderForEmail));
       if (
         processResult.orderForEmail.slot_id &&
         processResult.finalStatus !== 'OVERBOOKED_NEEDS_RESCHEDULING'
       ) {
         const updatedSlot = db.prepare(`SELECT * FROM slots WHERE id = ?`).get(processResult.orderForEmail.slot_id) as any;
         if (updatedSlot) {
-          syncSlotToSupabase(updatedSlot).catch(() => {});
+          syncTasks.push(syncSlotToSupabase(updatedSlot));
         }
       }
     }
-    syncWebhookToSupabase({
-      id: `evt_${paymentId}`,
-      mp_payment_id: String(paymentId),
-      event_type: eventType,
-      payload: body,
-      signature: signatureHeader || null,
-      status: processResult.orderNotFound ? 'ignored' : 'processed',
-      processed_at: nowIso,
-    }).catch(() => {});
+    await Promise.allSettled(syncTasks);
 
     return res.status(200).json({
       success: true,

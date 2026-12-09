@@ -1,4 +1,5 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
+import crypto from 'node:crypto';
 import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
@@ -37,6 +38,20 @@ export function createApp(): Express {
       console.error(
         `⚠️ [EmailService] EMAIL_PROVIDER='brevo' but BREVO_API_KEY is missing in PRODUCTION — emails WILL NOT BE SENT.`
       );
+    } else if (config.emailProvider === 'resend' && !config.resendApiKey) {
+      console.error(
+        `⚠️ [EmailService] EMAIL_PROVIDER='resend' but RESEND_API_KEY is missing in PRODUCTION — emails WILL NOT BE SENT.`
+      );
+    }
+
+    if (!config.mpAccessToken) {
+      console.error(`⚠️ [MercadoPago] MP_ACCESS_TOKEN is missing in PRODUCTION — checkouts and payment verification will fail.`);
+    }
+    if (!config.mpWebhookSecret) {
+      console.error(`⚠️ [MercadoPago] MP_WEBHOOK_SECRET is missing in PRODUCTION — incoming payment webhooks will be rejected.`);
+    }
+    if (config.welcomePromoEnabled && config.promoIpSalt === 'lumina-umay-promo-salt-v1') {
+      console.error(`⚠️ [Promo] WELCOME_PROMO_ENABLED is active with the default PROMO_IP_SALT — set a unique PROMO_IP_SALT in production.`);
     }
   }
 
@@ -103,8 +118,26 @@ export function createApp(): Express {
   // Promo Code Validation (must stay above the /api/* 404 catch-all)
   app.use('/api/promo', promoRouter);
 
-  // Live iCal Calendar Feed for Claudia
-  app.get('/api/calendar/feed.ics', (_req: Request, res: Response) => {
+  // Live iCal Calendar Feed for Claudia (token-protected to prevent client PII exposure)
+  app.get('/api/calendar/feed.ics', (req: Request, res: Response) => {
+    const authHeader = req.headers.authorization;
+    const bearerToken =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice('Bearer '.length).trim()
+        : '';
+    const queryToken = typeof req.query.token === 'string' ? req.query.token.trim() : '';
+    const providedToken = queryToken || bearerToken;
+
+    if (!config.calendarFeedToken || !config.calendarFeedToken.trim() || !providedToken) {
+      return res.status(403).json({ success: false, error: 'Acceso no autorizado' });
+    }
+
+    const expectedHash = crypto.createHash('sha256').update(config.calendarFeedToken.trim()).digest();
+    const providedHash = crypto.createHash('sha256').update(providedToken).digest();
+    if (!crypto.timingSafeEqual(expectedHash, providedHash)) {
+      return res.status(403).json({ success: false, error: 'Acceso no autorizado' });
+    }
+
     try {
       const bookedOrders = db.prepare(`
         SELECT o.*, s.start_time as slot_start, s.end_time as slot_end
@@ -114,19 +147,20 @@ export function createApp(): Express {
         ORDER BY s.start_time ASC
       `).all() as any[];
 
-      const icsEvents = bookedOrders.map((bo) =>
-        GoogleCalendarService.generateIcsContent({
+      const icsFeed = GoogleCalendarService.generateCalendarFeed(
+        bookedOrders.map((bo) => ({
+          uid: `order-${bo.id}@luminaumay.com`,
           summary: `🔮 Sesión de Tarot: ${bo.customer_name}`,
           description: `Cliente: ${bo.customer_name}\nPregunta: ${bo.question}\nTel: ${bo.customer_phone || 'N/A'}\nOrden: ${bo.id}`,
           startTime: bo.slot_start,
           endTime: bo.slot_end,
           attendeeEmail: bo.customer_email,
-        })
-      ).join('\n');
+        }))
+      );
 
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
       res.setHeader('Content-Disposition', 'inline; filename="lumina-claudia.ics"');
-      return res.status(200).send(icsEvents || 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Lumina Umay//Tarot//ES\nEND:VCALENDAR');
+      return res.status(200).send(icsFeed);
     } catch (err: any) {
       return res.status(500).send('Error generating calendar feed');
     }
@@ -201,7 +235,9 @@ export function createApp(): Express {
     return res.status(500).json({
       success: false,
       error: 'Error interno del servidor. Por favor intenta más tarde.',
-      debug: err instanceof Error ? err.message : String(err),
+      ...(config.nodeEnv !== 'production'
+        ? { debug: err instanceof Error ? err.message : String(err) }
+        : {}),
     });
   });
 

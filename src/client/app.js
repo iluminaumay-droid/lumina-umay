@@ -5,6 +5,14 @@
 
 // --- Tier Metadata & Pricing Definitions ---
 const TIER_METADATA = {
+  'consulta_rapida': {
+    name: 'Pregunta Rápida',
+    price: 50,
+    isCall: false,
+    turnaround: '24 horas',
+    title: 'Pregunta Rápida ($50 MXN)',
+    description: 'Una pregunta directa y concreta. Recibes una respuesta breve y clara grabada en audio por WhatsApp en máximo 24 horas.'
+  },
   '1_carta': {
     name: 'Lectura de 1 Carta',
     price: 150,
@@ -144,7 +152,7 @@ function selectTier(tierId) {
   const fieldCore = document.getElementById('field-core-focus');
   const inputCore = document.getElementById('core_focus');
 
-  if (tierId === '1_carta') {
+  if (tierId === 'consulta_rapida' || tierId === '1_carta') {
     if (fieldInvolved) fieldInvolved.classList.add('hidden');
     if (fieldCore) fieldCore.classList.add('hidden');
     if (inputCore) inputCore.removeAttribute('required');
@@ -963,10 +971,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Modal Close Buttons
+  // Modal Close Buttons & Upsell
   document.getElementById('btn-close-modal-async')?.addEventListener('click', closeModalAndGoHome);
   document.getElementById('btn-close-modal-call')?.addEventListener('click', closeModalAndGoHome);
   document.getElementById('btn-close-modal-overbooked')?.addEventListener('click', closeModalAndGoHome);
+  document.getElementById('btn-upsell-call')?.addEventListener('click', () => {
+    const modal = document.getElementById('confirmation-modal');
+    if (modal) modal.classList.add('hidden');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    navigateTo('screen-sesion');
+  });
+
+  // Aviso de Privacidad Modal
+  const privacyModal = document.getElementById('privacy-modal');
+  const openPrivacy = () => privacyModal?.classList.remove('hidden');
+  const closePrivacy = () => privacyModal?.classList.add('hidden');
+  document.querySelectorAll('.privacy-link-btn').forEach(btn => {
+    btn.addEventListener('click', openPrivacy);
+  });
+  document.getElementById('btn-close-privacy')?.addEventListener('click', closePrivacy);
+  privacyModal?.addEventListener('click', (e) => {
+    if (e.target === privacyModal) closePrivacy();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && privacyModal && !privacyModal.classList.contains('hidden')) {
+      closePrivacy();
+    }
+  });
+
+  // Deep-link tier preselection (e.g. /?tier=consulta_rapida for Meta ads)
+  const initialTier = new URLSearchParams(window.location.search).get('tier');
+  if (initialTier && !new URLSearchParams(window.location.search).get('order_id')) {
+    if (initialTier === 'llamada' || initialTier === 'call_session') {
+      navigateTo('screen-sesion');
+    } else if (TIER_METADATA[initialTier]) {
+      selectTier(initialTier);
+      navigateTo('screen-lectura');
+    }
+  }
 
   // Keyboard activation for role="button" elements (brand link, service cards)
   document.addEventListener('keydown', (e) => {

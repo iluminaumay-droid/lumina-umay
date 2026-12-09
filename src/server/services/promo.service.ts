@@ -50,6 +50,9 @@ function normalizeCode(raw: string): string {
 
 /** Constant-time comparison for secret-shaped codes (admin key). */
 export function isAdminCode(raw: string): boolean {
+  if (!config.adminSlotCode || !config.adminSlotCode.trim()) {
+    return false;
+  }
   const provided = Buffer.from(normalizeCode(raw));
   const expected = Buffer.from(normalizeCode(config.adminSlotCode));
   // Hash both sides to comparable fixed lengths so timingSafeEqual never throws.
@@ -99,8 +102,13 @@ function welcomeRedeemedByIp(ipHash: string): number {
 export function resolvePromo(raw: string): PromoResolution | null {
   const code = normalizeCode(raw);
   if (!code) return null;
-  if (code === 'WELCOME' || code === 'RICHARDTEST2004') {
-    return config.promoCodesEnabled ? { code, kind: 'free' } : null;
+  if (code === 'WELCOME') {
+    return config.promoCodesEnabled && config.welcomePromoEnabled
+      ? { code, kind: 'free' }
+      : null;
+  }
+  if (config.promoCodesEnabled && config.promoFreeCodes.includes(code)) {
+    return { code, kind: 'free' };
   }
   if (isAdminCode(code)) {
     return { code, kind: 'admin' };
@@ -119,8 +127,8 @@ export function checkPromo(raw: string): PromoCheckResult {
     return { valid: true, kind: 'admin', message: 'Modo administración activado para gestionar horarios.' };
   }
 
-  if (resolved.code === 'RICHARDTEST2004') {
-    return { valid: true, kind: 'free', message: 'Código de prueba activo: tu consulta será sin costo.' };
+  if (resolved.code !== 'WELCOME') {
+    return { valid: true, kind: 'free', message: 'Código promocional activo: tu consulta será sin costo.' };
   }
 
   // WELCOME

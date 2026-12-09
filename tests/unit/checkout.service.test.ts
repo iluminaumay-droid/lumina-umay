@@ -57,6 +57,27 @@ describe('Checkout Service & Preference Creation Unit Tests', () => {
   });
 
   describe('2. Server-Enforced Pricing Matrix', () => {
+    it('strictly enforces $50 MXN for consulta_rapida regardless of client input', async () => {
+      const res = await request(app)
+        .post('/api/checkout/create-preference')
+        .send({
+          tier_id: 'consulta_rapida',
+          category: 'Amor',
+          customer_name: 'Maria Lopez',
+          customer_email: 'maria@example.com',
+          customer_birthdate: '1993-07-11',
+          question: '¿Me conviene cambiar de ciudad?',
+          amount: 1, // Tamper attempt
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.amount).toBe(50);
+
+      const order = db.prepare(`SELECT * FROM orders WHERE id = ?`).get(res.body.order_id) as any;
+      expect(order.amount_mxn).toBe(50);
+    });
+
     it('strictly enforces $150 MXN for 1_carta regardless of client input', async () => {
       const res = await request(app)
         .post('/api/checkout/create-preference')

@@ -1,4 +1,4 @@
-export type TierId = '1_carta' | '3_cartas' | '5_cartas' | 'llamada' | 'call_session';
+export type TierId = 'consulta_rapida' | '1_carta' | '3_cartas' | '5_cartas' | 'llamada' | 'call_session';
 
 export type ReadingCategory = 'Amor' | 'Trabajo/Dinero' | 'Familia' | 'Otro';
 
@@ -65,25 +65,32 @@ export interface TierInfo {
 }
 
 export const TIER_CONFIG: Record<string, TierInfo> = {
+  'consulta_rapida': {
+    id: 'consulta_rapida',
+    price: 50,
+    name: 'Pregunta Rápida',
+    description: '1 pregunta concreta. Respuesta breve grabada en audio por WhatsApp en máximo 24 horas.',
+    isCall: false,
+  },
   '1_carta': {
     id: '1_carta',
     price: 150,
     name: 'Lectura de 1 Carta',
-    description: 'Lectura puntual de sí o no. Respuesta garantizada en 24 horas por correo electrónico.',
+    description: 'Lectura puntual de sí o no. Respuesta garantizada en 24 horas en audio por WhatsApp.',
     isCall: false,
   },
   '3_cartas': {
     id: '3_cartas',
     price: 350,
     name: 'Lectura de 3 Cartas',
-    description: 'Lectura general de situación. Respuesta garantizada en 24 horas por correo electrónico.',
+    description: 'Lectura general de situación. Respuesta garantizada en 24 horas en audio por WhatsApp.',
     isCall: false,
   },
   '5_cartas': {
     id: '5_cartas',
     price: 500,
     name: 'Lectura de 5 Cartas',
-    description: 'Lectura profunda con enfoque y personas involucradas. Respuesta garantizada en 24 horas por correo electrónico.',
+    description: 'Lectura profunda con enfoque y personas involucradas. Respuesta garantizada en 24 horas en audio por WhatsApp.',
     isCall: false,
   },
   'llamada': {

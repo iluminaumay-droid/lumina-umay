@@ -23,16 +23,6 @@
 <div class="site-shell">
 
   <!-- ═════════════════════════════════════════════════════════════
-       PROMO MARQUEE — WELCOME code (owner request, 2026-08-23)
-  ═════════════════════════════════════════════════════════════ -->
-  <div class="promo-banner" role="status" aria-label="Código WELCOME: cualquier lectura gratis para las primeras 50 personas">
-    <div class="promo-banner-track" aria-hidden="true">
-      <span class="promo-banner-item">✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas&nbsp;</span>
-      <span class="promo-banner-item">✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas ✦ Código WELCOME — Cualquier lectura GRATIS para las primeras 50 personas&nbsp;</span>
-    </div>
-  </div>
-
-  <!-- ═════════════════════════════════════════════════════════════
        DESKTOP TOP NAVIGATION BAR
   ═════════════════════════════════════════════════════════════ -->
   <header class="desktop-navbar" role="banner">
@@ -76,7 +66,7 @@
             </div>
 
             <h1 class="hero-main-title" id="hero-main-title">Lumina Umay</h1>
-            <p class="hero-subtitle">Claridad, Introspección y Paz para tu Camino</p>
+            <p class="hero-subtitle">El universo susurra, el tarot escucha</p>
 
             <p class="hero-description">
               Respuestas profundas y personalizadas para disipar dudas en el amor, trabajo y decisiones de vida. Consulta con Claudia de forma privada y en sintonía con tu energía.
@@ -126,7 +116,7 @@
         <div class="services-list">
 
           <!-- Row 1: Lecturas de Tarot -->
-          <article class="service-row" id="btn-goto-lectura" tabindex="0" role="button" aria-label="Lecturas de Tarot desde $150 MXN">
+          <article class="service-row" id="btn-goto-lectura" tabindex="0" role="button" aria-label="Lecturas de Tarot desde $50 MXN">
             <div class="service-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><path d="M12 7l3.2 5L12 17l-3.2-5z"/></svg>
             </div>
@@ -137,6 +127,7 @@
                 Tirada personalizada a distancia, grabada en audio y enviada por WhatsApp dentro de las próximas 24 horas.
               </p>
               <ul class="service-features">
+                <li><span>✦</span> Pregunta Rápida ($50 MXN) — 1 duda directa en audio</li>
                 <li><span>✦</span> 1 Carta ($150 MXN) — Respuesta puntual</li>
                 <li><span>✦</span> 3 Cartas ($350 MXN) — Pasado, presente y consejo</li>
                 <li><span>✦</span> 5 Cartas ($500 MXN) — Análisis profundo y desenlace</li>
@@ -146,7 +137,7 @@
             <div class="service-end">
               <div class="service-pricing">
                 <span class="price-label">Inversión</span>
-                <span class="price-value">Desde $150</span>
+                <span class="price-value">Desde $50</span>
               </div>
               <span class="service-action-pill"><span>Elegir Tirada</span> <span class="action-arrow" aria-hidden="true">›</span></span>
             </div>
@@ -224,6 +215,11 @@
 
             <!-- TIER SELECTOR SEGMENTS -->
             <div class="tier-segment-control" role="tablist" aria-label="Selector de modalidad de cartas">
+              <button type="button" class="tier-segment-btn" id="tab-consulta_rapida" data-tier="consulta_rapida" role="tab" aria-selected="false">
+                <span class="tier-badge-micro">Entrada</span>
+                <span class="tier-name-label">Pregunta Rápida</span>
+                <span class="tier-price-label">$50 MXN</span>
+              </button>
               <button type="button" class="tier-segment-btn active" id="tab-1_carta" data-tier="1_carta" role="tab" aria-selected="true">
                 <span class="tier-badge-micro">Puntual</span>
                 <span class="tier-name-label">1 Carta</span>
@@ -351,6 +347,8 @@
             <div class="form-contact-footer">
               <span>Tu pago se procesa de forma cifrada a través de Mercado Pago.<br>
               Todos los pagos son finales; las lecturas <strong>no son reembolsables</strong>.</span>
+              <span class="legal-disclaimer">Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</span>
+              <button type="button" class="privacy-link-btn">Aviso de Privacidad</button>
             </div>
 
           </form>
@@ -527,6 +525,8 @@
               <div class="form-contact-footer">
                 <span>Claudia te llamará al número registrado en el horario apartado.<br>
                 Todos los pagos son finales; las sesiones <strong>no son reembolsables</strong>.</span>
+                <span class="legal-disclaimer">Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</span>
+                <button type="button" class="privacy-link-btn">Aviso de Privacidad</button>
               </div>
             </section>
 
@@ -646,7 +646,7 @@
                 <span class="faq-chevron" aria-hidden="true">▾</span>
               </button>
               <div class="faq-content-panel">
-                <p><strong>1 carta ($150 MXN)</strong> es para dudas concretas de Sí/No. <strong>3 cartas ($350 MXN)</strong> brinda un panorama general (pasado, presente y consejo). <strong>5 cartas ($500 MXN)</strong> es un análisis profundo de bloqueos, dinamismos y desenlace óptimo.</p>
+                <p><strong>Pregunta Rápida ($50 MXN)</strong> responde 1 duda directa en audio breve. <strong>1 carta ($150 MXN)</strong> es para dudas concretas de Sí/No con mayor detalle. <strong>3 cartas ($350 MXN)</strong> brinda un panorama general (pasado, presente y consejo). <strong>5 cartas ($500 MXN)</strong> es un análisis profundo de bloqueos, dinamismos y desenlace óptimo.</p>
               </div>
             </div>
 
@@ -680,6 +680,10 @@
           <p class="footer-blessing">Con luz, gratitud y bendiciones — Claudia</p>
           <p class="footer-contact">Todas las consultas se agendan en línea con confirmación por correo.<br>
           Política de pagos: todas las ventas son finales y no se emiten reembolsos.</p>
+          <p class="legal-disclaimer">Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
+          <p class="footer-legal-row">
+            <button type="button" class="privacy-link-btn" id="btn-open-privacy">Aviso de Privacidad</button>
+          </p>
           <p class="footer-copy">© 2026 Lumina Umay. Todos los derechos reservados.</p>
         </footer>
 
@@ -739,6 +743,12 @@
           </div>
         </div>
 
+        <div class="modal-upsell-box">
+          <p class="upsell-title"><strong>¿Quieres profundizar en vivo con Claudia?</strong></p>
+          <p class="upsell-desc">Conversa 1 a 1 durante 30 minutos con preguntas ilimitadas en nuestra Sesión por Llamada ($450 MXN).</p>
+          <button type="button" class="btn-modal-upsell" id="btn-upsell-call">Agendar Sesión en Vivo ($450)</button>
+        </div>
+
         <button type="button" class="btn-modal-close" id="btn-close-modal-async">Volver al Inicio</button>
       </div>
 
@@ -775,6 +785,26 @@
         <button type="button" class="btn-modal-close" id="btn-close-modal-overbooked">Volver al Inicio</button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════════
+       AVISO DE PRIVACIDAD MODAL
+  ═════════════════════════════════════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-dialog modal-dialog-legal">
+      <div class="modal-state">
+        <h2 class="modal-title" id="privacy-modal-title">Aviso de Privacidad</h2>
+        <div class="modal-receipt-box legal-scroll-box">
+          <p><strong>Responsable:</strong> Lumina Umay (Claudia), Ciudad de México, México.</p>
+          <p><strong>Datos personales recabados:</strong> Nombre completo, correo electrónico, número de WhatsApp, fecha de nacimiento, categoría de consulta, pregunta personal y, cuando aplique, nombres de personas involucradas o tema principal.</p>
+          <p><strong>Finalidades del tratamiento:</strong> Realizar y entregar la lectura de tarot o sesión en vivo solicitada, procesar tu pago y enviarte la confirmación y seguimiento de tu orden. Tus datos personales y preguntas se tratan de manera estrictamente confidencial y nunca se venden ni comparten con fines publicitarios.</p>
+          <p><strong>Transferencias necesarias:</strong> Para procesar pagos en línea se utiliza Mercado Pago, y para el envío de confirmaciones se utiliza nuestro proveedor de correo transaccional, bajo sus respectivas políticas de seguridad.</p>
+          <p><strong>Derechos ARCO:</strong> Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiendo a <strong>iluminaumay@gmail.com</strong>.</p>
+          <p><strong>Deslinde de responsabilidad:</strong> Las lecturas de tarot tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
+        </div>
+        <button type="button" class="btn-modal-close" id="btn-close-privacy">Cerrar</button>
+      </div>
     </div>
   </div>
 

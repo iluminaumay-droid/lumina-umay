@@ -70,8 +70,10 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('id="confirmation-modal"');
   });
 
-  it('contains all 4 product tiers in index.html with exact pricing', async () => {
+  it('contains all 5 product tiers in index.html with exact pricing', async () => {
     const res = await request(app).get('/');
+    expect(res.text).toContain('consulta_rapida');
+    expect(res.text).toContain('$50');
     expect(res.text).toContain('1_carta');
     expect(res.text).toContain('$150');
     expect(res.text).toContain('3_cartas');
@@ -80,6 +82,15 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('$500');
     expect(res.text).toContain('llamada');
     expect(res.text).toContain('$450');
+  });
+
+  it('includes legal disclaimers, Aviso de Privacidad, call upsell, tagline, and no promo marquee', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).toContain('El universo susurra, el tarot escucha');
+    expect(res.text).toContain('Aviso de Privacidad');
+    expect(res.text).toContain('no sustituyen asesoría médica');
+    expect(res.text).toContain('id="btn-upsell-call"');
+    expect(res.text).not.toContain('promo-banner');
   });
 
   it('contains all 7 Mexican Spanish FAQ questions replacing WhatsApp CTA', async () => {

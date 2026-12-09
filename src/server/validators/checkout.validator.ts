@@ -44,7 +44,7 @@ export function isValidBirthdate(dateStr: string): boolean {
 
 export const createPreferenceSchema = z
   .object({
-    tier_id: z.enum(['1_carta', '3_cartas', '5_cartas', 'llamada', 'call_session'], {
+    tier_id: z.enum(['consulta_rapida', '1_carta', '3_cartas', '5_cartas', 'llamada', 'call_session'], {
       errorMap: () => ({ message: 'Tipo de lectura o servicio no válido' }),
     }),
     category: z
@@ -61,7 +61,7 @@ export const createPreferenceSchema = z
       .string({ required_error: 'Correo electrónico requerido' })
       .trim()
       .email('Correo electrónico válido requerido'),
-    customer_phone: z.string().trim().optional(),
+    customer_phone: z.string().trim().max(40).optional(),
     customer_birthdate: z
       .string({ required_error: 'Fecha de nacimiento requerida' })
       .trim()

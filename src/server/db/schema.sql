@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_slots_lock_token ON slots(lock_token);
 -- 2. Orders Table (Category A: 1, 3, 5 Cartas & Category B: Call Session)
 CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY,                              -- UUIDv4
-    tier_id TEXT NOT NULL CHECK(tier_id IN ('1_carta', '3_cartas', '5_cartas', 'call_session', 'llamada')),
+    tier_id TEXT NOT NULL CHECK(tier_id IN ('consulta_rapida', '1_carta', '3_cartas', '5_cartas', 'call_session', 'llamada')),
     category TEXT NOT NULL CHECK(category IN ('Amor', 'Trabajo/Dinero', 'Familia', 'Otro')),
     amount_mxn REAL NOT NULL CHECK(amount_mxn > 0),
     customer_name TEXT NOT NULL,

@@ -5,12 +5,40 @@ services:
     plan: free
     buildCommand: npm install && npm run build
     startCommand: npm start
+    # Note: On paid Render plans with a Persistent Disk mounted at /var/data,
+    # set DB_PATH=/var/data/lumina_umay.sqlite. On the free tier (ephemeral disk),
+    # Supabase hydration (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) restores
+    # orders, booked/cancelled slots, and promo redemptions on restart.
     envVars:
       - key: NODE_VERSION
         value: 22
       - key: NODE_ENV
         value: production
+      - key: AVAILABILITY_ENGINE
+        value: on
       - key: CLAUDIA_NOTIFICATION_EMAIL
         value: claudiamjw187@gmail.com
       - key: EMAIL_PROVIDER
-        value: mock
+        value: brevo
+      - key: EMAIL_FROM
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SUPPORT_WHATSAPP
+        value: "+52 870 171 3372"
+      - key: SUPPORT_EMAIL
+        value: iluminaumay@gmail.com
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_SLOT_CODE
+        sync: false
+      - key: CALENDAR_FEED_TOKEN
+        sync: false
+      - key: PROMO_IP_SALT
+        sync: false

@@ -37,10 +37,13 @@ export interface AppConfig {
   workdaysIso: number[];
   availabilityDaysAhead: number;
   availabilityCacheTtlSeconds: number;
-  // Promo codes & owner tools
+  // Promo codes, calendar feed & owner tools
   adminSlotCode: string;
+  calendarFeedToken: string;
   promoIpSalt: string;
   welcomeMaxRedemptions: number;
+  welcomePromoEnabled: boolean;
+  promoFreeCodes: string[];
   /** Kill switch for the free-booking codes (PROMO_CODES_OFF=1); admin key always works. */
   promoCodesEnabled: boolean;
 }
@@ -74,6 +77,17 @@ function parseWorkdays(raw: string | undefined): number[] {
     .map((d) => parseInt(d.trim(), 10))
     .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
   return parsed.length > 0 ? parsed : [0, 1, 2, 3, 4, 5, 6];
+}
+
+/**
+ * Parses comma-separated free promo codes into uppercase normalized strings.
+ */
+function parsePromoFreeCodes(raw: string | undefined, testFallback: string[]): string[] {
+  if (raw === undefined) return testFallback;
+  return raw
+    .split(',')
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
 }
 
 /**
@@ -116,9 +130,20 @@ export const config: AppConfig = {
   workdaysIso: parseWorkdays(process.env.WORKDAYS),
   availabilityDaysAhead: parseInt(process.env.AVAILABILITY_DAYS_AHEAD || '21', 10),
   availabilityCacheTtlSeconds: parseInt(process.env.AVAILABILITY_CACHE_TTL_SECONDS || '60', 10),
-  // Promo codes & owner tools (see services/promo.service.ts)
-  adminSlotCode: process.env.ADMIN_SLOT_CODE || 'CLAUDIAREMOVE7207',
+  // Promo codes, calendar feed & owner tools (see services/promo.service.ts)
+  // In production, sensitive codes default to disabled/empty unless set in env.
+  adminSlotCode: isTestRun
+    ? (process.env.ADMIN_SLOT_CODE || 'CLAUDIAREMOVE7207')
+    : (process.env.ADMIN_SLOT_CODE || ''),
+  calendarFeedToken: process.env.CALENDAR_FEED_TOKEN || '',
   promoIpSalt: process.env.PROMO_IP_SALT || 'lumina-umay-promo-salt-v1',
   welcomeMaxRedemptions: parseInt(process.env.WELCOME_MAX_REDEMPTIONS || '50', 10),
+  welcomePromoEnabled: isTestRun
+    ? process.env.WELCOME_PROMO_ENABLED !== '0'
+    : process.env.WELCOME_PROMO_ENABLED === '1',
+  promoFreeCodes: parsePromoFreeCodes(
+    process.env.PROMO_FREE_CODES,
+    isTestRun ? ['RICHARDTEST2004'] : []
+  ),
   promoCodesEnabled: process.env.PROMO_CODES_OFF !== '1',
 };
