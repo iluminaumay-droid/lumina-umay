@@ -134,7 +134,7 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('© 2026 Lumina Umay');
   });
 
-  it('serves /v2 Botanical Tarot redesign preview with valid JS, all tiers, and zero AI-tell/XSS violations', async () => {
+  it('serves /v2 Imprenta de Tarot broadsheet preview with valid JS, all tiers, and zero AI-slop/XSS violations', async () => {
     const v2AppPath = path.resolve(process.cwd(), 'src', 'client', 'v2', 'app.js');
     const v2Source = fs.readFileSync(v2AppPath, 'utf-8');
     expect(() => new vm.Script(v2Source, { filename: 'v2/app.js' })).not.toThrow();
@@ -157,9 +157,19 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(htmlRes.text).not.toContain('blackhole.js');
     expect(htmlRes.text).not.toMatch(/\bon\w+=/i);
 
+    // Anti-slop regression guards for /v2
+    expect(htmlRes.text).not.toContain('Cómo funciona');
+    expect(htmlRes.text).not.toContain('steps-grid');
+    expect(htmlRes.text).not.toContain('voice-wave');
+    expect(htmlRes.text).not.toContain('tier-tag');
+    expect(htmlRes.text).not.toContain('call-badge');
+    expect(htmlRes.text).not.toContain('empress-plate');
+
     const cssRes = await request(app).get('/v2/styles.css');
     expect(cssRes.status).toBe(200);
     expect(cssRes.headers['content-type']).toContain('text/css');
+    expect(cssRes.text).not.toContain('border-left-color');
+    expect(cssRes.text).not.toContain('border-left: 3px');
 
     const jsRes = await request(app).get('/v2/app.js');
     expect(jsRes.status).toBe(200);

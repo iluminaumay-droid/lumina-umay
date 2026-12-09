@@ -1,14 +1,34 @@
 /**
- * LUMINA UMAY /v2 — Botanical Tarot Manuscript Client Controller
- * Wired directly to the live /api/* endpoints without touching /.
+ * LUMINA UMAY /v2 — "Imprenta de Tarot" Client Controller
+ * Wired directly to /api/* endpoints without touching /.
  */
 
 const V2_TIERS = {
-  consulta_rapida: { name: 'Pregunta Rápida', price: 50 },
-  '1_carta': { name: 'Lectura de 1 Carta', price: 150 },
-  '3_cartas': { name: 'Lectura de 3 Cartas', price: 350 },
-  '5_cartas': { name: 'Lectura de 5 Cartas', price: 500 },
-  llamada: { name: 'Sesión por Llamada', price: 450 }
+  consulta_rapida: {
+    name: 'Pregunta Rápida',
+    price: 50,
+    desc: 'Una pregunta directa y concreta. Respuesta breve y clara en audio de WhatsApp.'
+  },
+  '1_carta': {
+    name: 'Lectura de 1 Carta',
+    price: 150,
+    desc: 'Para decidir entre dos caminos o aclarar una pregunta específica de sí o no con contexto.'
+  },
+  '3_cartas': {
+    name: 'Lectura de 3 Cartas',
+    price: 350,
+    desc: 'Pasado, energía actual y consejo directo. Ideal cuando sientes una situación en movimiento.'
+  },
+  '5_cartas': {
+    name: 'Lectura de 5 Cartas',
+    price: 500,
+    desc: 'Análisis completo: raíces, bloqueos, personas involucradas y hacia dónde se inclina el camino.'
+  },
+  llamada: {
+    name: 'Sesión por Llamada',
+    price: 450,
+    desc: 'Conversación en vivo 1 a 1 de 30 minutos con preguntas ilimitadas.'
+  }
 };
 
 const v2State = {
@@ -48,7 +68,7 @@ function setSelectedTier(tierId) {
   const tierInput = document.getElementById('v2-tier-input');
   if (tierInput) tierInput.value = tierId;
 
-  document.querySelectorAll('.tier-row').forEach(btn => {
+  document.querySelectorAll('.ledger-row[data-tier]').forEach(btn => {
     const active = btn.getAttribute('data-tier') === tierId;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-checked', active ? 'true' : 'false');
@@ -59,10 +79,15 @@ function setSelectedTier(tierId) {
 
   const titleEl = document.getElementById('v2-selected-tier-title');
   const priceEl = document.getElementById('v2-selected-tier-price');
+  const descEl = document.getElementById('v2-selected-tier-desc');
   const btnPriceEl = document.getElementById('v2-lectura-btn-price');
+  const continuePriceEl = document.getElementById('v2-continue-price');
+
   if (titleEl) titleEl.textContent = info.name;
   if (priceEl) priceEl.textContent = priceLabel;
+  if (descEl) descEl.textContent = info.desc;
   if (btnPriceEl) btnPriceEl.textContent = priceLabel;
+  if (continuePriceEl) continuePriceEl.textContent = priceLabel;
 
   const involvedWrap = document.getElementById('v2-field-involved');
   const coreWrap = document.getElementById('v2-field-core');
@@ -307,7 +332,7 @@ async function selectAndLockSlot(slot) {
     const dateEl = document.getElementById('v2-summary-date');
     const timeEl = document.getElementById('v2-summary-time');
     if (dateEl) dateEl.textContent = formatDayShort(slot.date);
-    if (timeEl) timeEl.textContent = `${slot.time_start} – ${slot.time_end} hrs`;
+    if (timeEl) timeEl.textContent = `${slot.time_start} a ${slot.time_end} hrs`;
 
     document.getElementById('v2-lock-banner')?.classList.remove('hidden');
     setWizardStep(3);
@@ -483,7 +508,7 @@ function checkOrderRedirect() {
     if (tries >= 15) {
       window.clearInterval(v2State.pollTimer);
       const heading = document.getElementById('v2-modal-heading');
-      if (heading) heading.textContent = 'Pago en proceso — revisa tu correo en unos minutos.';
+      if (heading) heading.textContent = 'Pago en proceso. Revisa tu correo en unos minutos.';
     }
   }, 2000);
 }
@@ -494,14 +519,16 @@ function closeConfirmModal() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Hero quick-start for $50 MXN tier
-  document.getElementById('v2-hero-start-50')?.addEventListener('click', () => {
-    setSelectedTier('consulta_rapida');
-    document.getElementById('lecturas')?.scrollIntoView({ behavior: 'smooth' });
+  // Primary CTA jumps directly from broadsheet ledger to order form and focuses name field
+  document.getElementById('v2-continue-consulta')?.addEventListener('click', () => {
+    const target = document.getElementById('consulta');
+    const nameInput = document.getElementById('v2-name');
+    target?.scrollIntoView({ behavior: 'smooth' });
+    window.setTimeout(() => nameInput?.focus({ preventScroll: true }), 260);
   });
 
-  // Tier selection rows
-  document.querySelectorAll('.tier-row').forEach(btn => {
+  // Ledger radio buttons
+  document.querySelectorAll('.ledger-row[data-tier]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tier = btn.getAttribute('data-tier');
       if (tier) setSelectedTier(tier);
