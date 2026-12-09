@@ -3,7 +3,7 @@ services:
     name: lumina-umay
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     # Note: On paid Render plans with a Persistent Disk mounted at /var/data,
     # set DB_PATH=/var/data/lumina_umay.sqlite. On the free tier (ephemeral disk),
