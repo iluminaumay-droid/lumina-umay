@@ -166,8 +166,20 @@ textarea:focus-visible {
 }
 
 @media (max-width: 560px) {
-  .site-nav { gap: 12px; }
-  .nav-link { font-size: 13px; }
+  .header-inner {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    padding-bottom: 6px;
+    gap: 6px;
+  }
+  .site-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 4px;
+  }
+  .nav-link { font-size: 13.5px; }
 }
 
 /* ── HERO ── */
@@ -224,6 +236,15 @@ textarea:focus-visible {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 28px;
+}
+
+@media (max-width: 560px) {
+  .hero-actions {
+    flex-direction: column;
+  }
+  .hero-actions > * {
+    width: 100%;
+  }
 }
 
 .hero-payment-note {
@@ -557,6 +578,7 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
+  align-items: end;
 }
 
 @media (min-width: 560px) {
