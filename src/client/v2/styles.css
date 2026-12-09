@@ -252,7 +252,7 @@ textarea:focus-visible {
   .woodcut-img {
     width: 100%;
     height: auto;
-    max-height: none;
+    max-height: calc(100dvh - 112px);
     object-fit: contain;
     align-self: center;
   }
@@ -268,8 +268,8 @@ textarea:focus-visible {
 
 @media (min-width: 900px) {
   .ledger-cell {
-    padding: 40px 44px;
-    gap: 28px;
+    padding: 30px 44px;
+    gap: 20px;
   }
 }
 
@@ -308,8 +308,8 @@ textarea:focus-visible {
   color: var(--ink);
   border: none;
   border-bottom: 1px solid var(--rule-strong);
-  padding: 15px 14px;
-  min-height: 60px;
+  padding: 13px 14px;
+  min-height: 54px;
   display: grid;
   grid-template-columns: 18px 1fr auto;
   align-items: start;
