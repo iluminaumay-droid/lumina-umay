@@ -38,8 +38,8 @@
           <img
             src="/images/claudia.jpg"
             alt="Ilustración de Claudia como La Emperatriz del tarot"
-            width="480"
-            height="676"
+            width="478"
+            height="664"
             class="empress-card-img"
           >
         </div>
@@ -81,7 +81,9 @@
 
           <div class="salon-action">
             <button type="button" class="btn-champagne" id="continue-consulta">
-              Comenzar consulta · <span id="continue-price">$50 MXN</span>
+              <span>Comenzar consulta</span>
+              <span aria-hidden="true">·</span>
+              <span id="continue-price">$50 MXN</span>
             </button>
             <p class="salon-payment-note">
               Entrega personal por audio de WhatsApp en máximo 24 horas · Mercado Pago (tarjeta, SPEI u&nbsp;OXXO).
@@ -109,6 +111,16 @@
               <li>Claudia graba cada lectura de manera personal, sin respuestas automáticas, en máximo 24&nbsp;horas.</li>
               <li>Pagas en línea con tarjeta de débito o crédito, transferencia SPEI o efectivo en OXXO vía Mercado&nbsp;Pago.</li>
             </ul>
+
+            <div class="summary-switcher-wrap">
+              <p class="summary-switcher-label">Cambiar tirada</p>
+              <div class="summary-switcher" role="group" aria-label="Cambiar tipo de lectura">
+                <button type="button" class="summary-tier-btn active" data-tier="consulta_rapida" aria-pressed="true">Rápida · $50</button>
+                <button type="button" class="summary-tier-btn" data-tier="1_carta" aria-pressed="false">1 Carta · $150</button>
+                <button type="button" class="summary-tier-btn" data-tier="3_cartas" aria-pressed="false">3 Cartas · $350</button>
+                <button type="button" class="summary-tier-btn" data-tier="5_cartas" aria-pressed="false">5 Cartas · $500</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -170,7 +182,9 @@
             </div>
 
             <button type="submit" class="btn-champagne btn-block" id="submit-btn">
-              Pagar con Mercado Pago (<span id="lectura-btn-price">$50 MXN</span>)
+              <span>Pagar con Mercado Pago</span>
+              <span aria-hidden="true">·</span>
+              <span id="lectura-btn-price">$50 MXN</span>
             </button>
 
             <div class="form-footnotes">
@@ -293,7 +307,9 @@
               </div>
 
               <button type="submit" class="btn-champagne btn-block" id="call-submit-btn">
-                Apartar horario y pagar (<span id="call-btn-price">$450 MXN</span>)
+                <span>Apartar horario y pagar</span>
+                <span aria-hidden="true">·</span>
+                <span id="call-btn-price">$450 MXN</span>
               </button>
 
               <div class="form-footnotes">
@@ -311,6 +327,14 @@
     <!-- ══ SECTION 4: SOBRE CLAUDIA ══ -->
     <section class="claudia-band" id="sobre-claudia" aria-labelledby="claudia-heading">
       <div class="claudia-shell">
+        <div class="claudia-ornament" aria-hidden="true">
+          <span class="ornament-rule"></span>
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path d="M14.5 4.5a7.5 7.5 0 1 0 5 13.1 6.4 6.4 0 0 1-5-13.1Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+            <path d="M17.5 6.5v3M16 8h3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          </svg>
+          <span class="ornament-rule"></span>
+        </div>
         <blockquote class="claudia-quote">
           "El tarot no dicta un destino fijo: es un espejo honesto para ver lo que hoy está en movimiento y elegir tu siguiente paso con calma y claridad."
         </blockquote>

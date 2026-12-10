@@ -79,6 +79,12 @@ function setSelectedTier(tierId) {
     btn.setAttribute('aria-checked', active ? 'true' : 'false');
   });
 
+  document.querySelectorAll('.summary-tier-btn[data-tier]').forEach(btn => {
+    const active = btn.getAttribute('data-tier') === tierId;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
   const info = TIER_METADATA[tierId];
   const priceLabel = appState.promo.lectura ? '$0 MXN' : `$${info.price} MXN`;
 
@@ -538,8 +544,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => nameInput?.focus({ preventScroll: true }), 260);
   });
 
-  // Borderless velvet menu tier buttons
-  document.querySelectorAll('.salon-tier[data-tier]').forEach(btn => {
+  // Borderless velvet menu tier buttons + in-form tier switcher
+  document.querySelectorAll('.salon-tier[data-tier], .summary-tier-btn[data-tier]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tier = btn.getAttribute('data-tier');
       if (tier) setSelectedTier(tier);

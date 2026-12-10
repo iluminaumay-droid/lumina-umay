@@ -333,6 +333,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 48px;
   padding: 13px 28px;
   border-radius: 8px;
@@ -400,7 +401,9 @@ textarea:focus-visible {
 
 /* ── SECTION 2: AUDIO READING ORDER FORM ── */
 .consulta-band {
-  background: var(--bg-deep);
+  background:
+    radial-gradient(ellipse 52% 48% at 18% 24%, rgba(72, 22, 34, 0.22) 0%, rgba(18, 9, 11, 0) 72%),
+    var(--bg-deep);
   border-top: 1px solid var(--line);
   padding: 56px 20px;
 }
@@ -460,6 +463,51 @@ textarea:focus-visible {
 
 .summary-notes li {
   text-wrap: pretty;
+}
+
+.summary-switcher-wrap {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.summary-switcher-label {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.summary-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.summary-tier-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  background: rgba(24, 12, 15, 0.6);
+  color: var(--ink-muted);
+  border: 1px solid rgba(219, 184, 115, 0.18);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.summary-tier-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.summary-tier-btn.active {
+  background: var(--bg-velvet-active);
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
 /* Forms */
@@ -843,7 +891,9 @@ textarea:focus-visible {
 
 /* ── SECTION 4: SOBRE CLAUDIA ── */
 .claudia-band {
-  background: var(--paper);
+  background:
+    radial-gradient(ellipse 58% 60% at 50% 42%, rgba(74, 24, 36, 0.24) 0%, rgba(24, 11, 16, 0) 74%),
+    var(--paper);
   border-top: 1px solid var(--line);
   padding: 64px 20px;
 }
@@ -858,6 +908,21 @@ textarea:focus-visible {
   max-width: 780px;
   margin: 0 auto;
   text-align: center;
+}
+
+.claudia-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--gold);
+  margin-bottom: 22px;
+}
+
+.ornament-rule {
+  width: 44px;
+  height: 1px;
+  background: rgba(219, 184, 115, 0.36);
 }
 
 .claudia-quote {
