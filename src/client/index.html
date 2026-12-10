@@ -51,7 +51,8 @@
           </p>
 
           <div class="salon-menu">
-            <div class="salon-radiogroup" role="radiogroup" aria-label="Opciones de lectura por audio de WhatsApp">
+            <div class="salon-radiogroup" id="salon-radiogroup" role="radiogroup" aria-label="Opciones de lectura por audio de WhatsApp">
+              <div class="salon-menu-indicator" id="salon-menu-indicator" aria-hidden="true"></div>
               <button type="button" class="salon-tier active" id="tier-consulta_rapida" data-tier="consulta_rapida" role="radio" aria-checked="true">
                 <span class="salon-tier-name">Pregunta Rápida</span>
                 <span class="salon-tier-price">$50 MXN</span>
@@ -159,14 +160,18 @@
                 </select>
               </div>
 
-              <div class="field field-full hidden" id="field-involved">
-                <label for="involved_names" class="field-label">Nombre(s) de persona(s) involucrada(s) <span class="opt">(Opcional)</span></label>
-                <input type="text" id="involved_names" name="involved_names" class="field-control">
+              <div class="field field-full field-collapse is-collapsed" id="field-involved" aria-hidden="true">
+                <div class="field-collapse-inner">
+                  <label for="involved_names" class="field-label">Nombre(s) de persona(s) involucrada(s) <span class="opt">(Opcional)</span></label>
+                  <input type="text" id="involved_names" name="involved_names" class="field-control" tabindex="-1">
+                </div>
               </div>
 
-              <div class="field field-full hidden" id="field-core">
-                <label for="core_focus" class="field-label">¿Qué es lo que más deseas saber? <span class="req" aria-hidden="true">*</span></label>
-                <textarea id="core_focus" name="core_focus" class="field-control field-textarea"></textarea>
+              <div class="field field-full field-collapse is-collapsed" id="field-core" aria-hidden="true">
+                <div class="field-collapse-inner">
+                  <label for="core_focus" class="field-label">¿Qué es lo que más deseas saber? <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="core_focus" name="core_focus" class="field-control field-textarea" tabindex="-1"></textarea>
+                </div>
               </div>
 
               <div class="field field-full">
@@ -217,11 +222,14 @@
 
         <div class="llamada-form-col" id="slots-container">
           <form id="call-form" class="salon-form">
-            <ol class="wizard-steps" aria-label="Pasos para agendar tu llamada">
-              <li class="wizard-step active" data-step="1"><span>1. Día</span></li>
-              <li class="wizard-step" data-step="2"><span>2. Horario</span></li>
-              <li class="wizard-step" data-step="3"><span>3. Tus datos</span></li>
-            </ol>
+            <div class="wizard-steps-wrap">
+              <ol class="wizard-steps" aria-label="Pasos para agendar tu llamada">
+                <li class="wizard-step active" data-step="1"><span>1. Día</span></li>
+                <li class="wizard-step" data-step="2"><span>2. Horario</span></li>
+                <li class="wizard-step" data-step="3"><span>3. Tus datos</span></li>
+              </ol>
+              <div class="wizard-step-bar" id="wizard-step-bar" aria-hidden="true"></div>
+            </div>
 
             <!-- Step 1: Day picker -->
             <div class="wizard-pane active" id="wizard-panel-1">
@@ -368,7 +376,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Una vez confirmado tu pago, Claudia realiza tu tirada de manera personalizada y te la envía grabada en audio por WhatsApp al número que registraste, dentro de las próximas 24&nbsp;horas.</p>
+              <div class="faq-body-inner">
+                <p>Una vez confirmado tu pago, Claudia realiza tu tirada de manera personalizada y te la envía grabada en audio por WhatsApp al número que registraste, dentro de las próximas 24&nbsp;horas.</p>
+              </div>
             </div>
           </div>
 
@@ -382,7 +392,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Todas las lecturas por audio se entregan en un máximo de 24 horas posteriores a la confirmación de tu pago. Si necesitas ayuda con tu orden, escribe a <strong>iluminaumay@gmail.com</strong> con tu nombre y Número de Orden.</p>
+              <div class="faq-body-inner">
+                <p>Todas las lecturas por audio se entregan en un máximo de 24 horas posteriores a la confirmación de tu pago. Si necesitas ayuda con tu orden, escribe a <strong>iluminaumay@gmail.com</strong> con tu nombre y Número de Orden.</p>
+              </div>
             </div>
           </div>
 
@@ -396,7 +408,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Tu sesión puede reprogramarse hacia otro horario disponible avisando con al menos 1 hora de anticipación al WhatsApp de Claudia que viene en tu correo de confirmación.</p>
+              <div class="faq-body-inner">
+                <p>Tu sesión puede reprogramarse hacia otro horario disponible avisando con al menos 1 hora de anticipación al WhatsApp de Claudia que viene en tu correo de confirmación.</p>
+              </div>
             </div>
           </div>
 
@@ -410,7 +424,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Sí. Todo se procesa de forma cifrada en Mercado Pago, donde puedes pagar con tarjeta de crédito o débito, transferencia SPEI o efectivo en OXXO.</p>
+              <div class="faq-body-inner">
+                <p>Sí. Todo se procesa de forma cifrada en Mercado Pago, donde puedes pagar con tarjeta de crédito o débito, transferencia SPEI o efectivo en OXXO.</p>
+              </div>
             </div>
           </div>
 
@@ -424,7 +440,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Sí. Escríbenos por WhatsApp al contacto de tu correo de confirmación o a <strong>iluminaumay@gmail.com</strong> indicando tu nombre y Número de Orden antes de que Claudia grabe tu audio.</p>
+              <div class="faq-body-inner">
+                <p>Sí. Escríbenos por WhatsApp al contacto de tu correo de confirmación o a <strong>iluminaumay@gmail.com</strong> indicando tu nombre y Número de Orden antes de que Claudia grabe tu audio.</p>
+              </div>
             </div>
           </div>
 
@@ -438,7 +456,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p><strong>Pregunta Rápida ($50 MXN)</strong> responde una duda puntual en un audio breve. <strong>1 carta ($150 MXN)</strong> profundiza en una decisión de sí o no. <strong>3 cartas ($350 MXN)</strong> cubre pasado, presente y consejo. <strong>5 cartas ($500 MXN)</strong> explora bloqueos, personas involucradas y desenlace.</p>
+              <div class="faq-body-inner">
+                <p><strong>Pregunta Rápida ($50 MXN)</strong> responde una duda puntual en un audio breve. <strong>1 carta ($150 MXN)</strong> profundiza en una decisión de sí o no. <strong>3 cartas ($350 MXN)</strong> cubre pasado, presente y consejo. <strong>5 cartas ($500 MXN)</strong> explora bloqueos, personas involucradas y desenlace.</p>
+              </div>
             </div>
           </div>
 
@@ -452,7 +472,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>Busca un espacio tranquilo y privado 5 minutos antes de tu hora. Claudia te llamará en el horario apartado; si en los primeros 5 minutos no entra la llamada, puedes marcarle directamente al WhatsApp de tu correo de confirmación.</p>
+              <div class="faq-body-inner">
+                <p>Busca un espacio tranquilo y privado 5 minutos antes de tu hora. Claudia te llamará en el horario apartado; si en los primeros 5 minutos no entra la llamada, puedes marcarle directamente al WhatsApp de tu correo de confirmación.</p>
+              </div>
             </div>
           </div>
 
@@ -466,7 +488,9 @@
               </span>
             </button>
             <div class="faq-body">
-              <p>No. Todos los pagos son finales y no reembolsables, ya que cada lectura requiere tiempo personal y tu horario queda reservado exclusivamente para ti.</p>
+              <div class="faq-body-inner">
+                <p>No. Todos los pagos son finales y no reembolsables, ya que cada lectura requiere tiempo personal y tu horario queda reservado exclusivamente para ti.</p>
+              </div>
             </div>
           </div>
         </div>

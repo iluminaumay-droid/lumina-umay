@@ -1,6 +1,7 @@
 /**
- * LUMINA UMAY — "Salón de Terciopelo" Client Controller
- * Wired directly to /api/slots, /api/promo, /api/checkout, and /api/orders endpoints.
+ * LUMINA UMAY — "Atelier de Terciopelo" Client Controller
+ * Wired directly to /api/slots, /api/promo, /api/checkout, and /api/orders endpoints
+ * with interruptible exponential ease-out click choreography.
  */
 
 const TIER_METADATA = {
@@ -38,6 +39,7 @@ window.VALID_CATEGORIES = VALID_CATEGORIES;
 
 const appState = {
   tier: 'consulta_rapida',
+  wizardStep: 1,
   slots: [],
   slotsByDay: {},
   selectedDay: null,
@@ -46,11 +48,16 @@ const appState = {
   promo: { lectura: null, llamada: null },
   adminCode: null,
   isSubmitting: false,
-  pollTimer: null
+  pollTimer: null,
+  modalTimers: new WeakMap()
 };
 
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MONTH_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function formatDayShort(isoDate) {
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -66,8 +73,55 @@ function showToast(msg) {
   window.setTimeout(() => el.classList.remove('visible'), 4200);
 }
 
-function setSelectedTier(tierId) {
+function triggerTextSwap(el) {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove('velvet-swap');
+  void el.offsetWidth;
+  el.classList.add('velvet-swap');
+}
+
+function positionMenuIndicator(tierId, instant) {
+  const group = document.getElementById('salon-radiogroup');
+  const indicator = document.getElementById('salon-menu-indicator');
+  const target = group?.querySelector(`.salon-tier[data-tier="${tierId}"]`);
+  if (!group || !indicator || !target) return;
+
+  if (instant) {
+    indicator.classList.add('is-instant');
+  }
+
+  indicator.style.height = `${target.offsetHeight}px`;
+  indicator.style.transform = `translateY(${target.offsetTop}px)`;
+  group.classList.add('has-indicator');
+
+  if (instant) {
+    void indicator.offsetHeight;
+    indicator.classList.remove('is-instant');
+  }
+}
+
+function setCollapsibleField(wrapId, inputId, visible, isRequired) {
+  const wrap = document.getElementById(wrapId);
+  const input = document.getElementById(inputId);
+  if (!wrap) return;
+
+  wrap.classList.toggle('is-collapsed', !visible);
+  wrap.setAttribute('aria-hidden', visible ? 'false' : 'true');
+
+  if (input) {
+    input.tabIndex = visible ? 0 : -1;
+    if (visible && isRequired) {
+      input.setAttribute('required', 'true');
+    } else {
+      input.removeAttribute('required');
+    }
+  }
+}
+
+function setSelectedTier(tierId, options) {
   if (!TIER_METADATA[tierId] || tierId === 'llamada') return;
+  const isInit = Boolean(options && options.instant);
+  const prevTier = appState.tier;
   appState.tier = tierId;
 
   const tierInput = document.getElementById('tier_id');
@@ -85,6 +139,8 @@ function setSelectedTier(tierId) {
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
+  positionMenuIndicator(tierId, isInit);
+
   const info = TIER_METADATA[tierId];
   const priceLabel = appState.promo.lectura ? '$0 MXN' : `$${info.price} MXN`;
 
@@ -100,18 +156,14 @@ function setSelectedTier(tierId) {
   if (btnPriceEl) btnPriceEl.textContent = priceLabel;
   if (continuePriceEl) continuePriceEl.textContent = priceLabel;
 
-  const involvedWrap = document.getElementById('field-involved');
-  const coreWrap = document.getElementById('field-core');
-  const coreInput = document.getElementById('core_focus');
+  if (!isInit && prevTier !== tierId) {
+    [titleEl, priceEl, descEl, continuePriceEl].forEach(triggerTextSwap);
+  }
 
   const showInvolved = tierId === '3_cartas' || tierId === '5_cartas';
   const showCore = tierId === '5_cartas';
-  involvedWrap?.classList.toggle('hidden', !showInvolved);
-  coreWrap?.classList.toggle('hidden', !showCore);
-  if (coreInput) {
-    if (showCore) coreInput.setAttribute('required', 'true');
-    else coreInput.removeAttribute('required');
-  }
+  setCollapsibleField('field-involved', 'involved_names', showInvolved, false);
+  setCollapsibleField('field-core', 'core_focus', showCore, true);
 }
 
 function updateCallPriceLabels() {
@@ -138,7 +190,7 @@ async function validatePromo(which) {
   if (!code) {
     appState.promo[which] = null;
     setPromoHint(which, 'Si tienes un código, escríbelo aquí.', '');
-    if (which === 'lectura') setSelectedTier(appState.tier);
+    if (which === 'lectura') setSelectedTier(appState.tier, { instant: true });
     if (which === 'llamada') updateCallPriceLabels();
     return;
   }
@@ -167,20 +219,38 @@ async function validatePromo(which) {
     setPromoHint(which, 'No pudimos verificar el código ahora.', 'err');
   }
 
-  if (which === 'lectura') setSelectedTier(appState.tier);
+  if (which === 'lectura') setSelectedTier(appState.tier, { instant: true });
   if (which === 'llamada') updateCallPriceLabels();
 }
 
 /* ── LIVE CALL WIZARD & SLOTS ── */
 function setWizardStep(step) {
+  const prevStep = appState.wizardStep;
+  const dirClass = step >= prevStep ? 'dir-forward' : 'dir-back';
+  appState.wizardStep = step;
+
   [1, 2, 3].forEach(n => {
-    document.getElementById(`wizard-panel-${n}`)?.classList.toggle('active', n === step);
+    const pane = document.getElementById(`wizard-panel-${n}`);
+    if (!pane) return;
+    pane.classList.remove('dir-forward', 'dir-back');
+    const isActive = n === step;
+    pane.classList.toggle('active', isActive);
+    if (isActive && prevStep !== step && !prefersReducedMotion()) {
+      void pane.offsetWidth;
+      pane.classList.add(dirClass);
+    }
   });
+
   document.querySelectorAll('.wizard-step').forEach(ind => {
     const n = Number(ind.getAttribute('data-step'));
     ind.classList.toggle('active', n === step);
     ind.classList.toggle('done', n < step);
   });
+
+  const bar = document.getElementById('wizard-step-bar');
+  if (bar) {
+    bar.style.transform = `translateX(${(step - 1) * 100}%)`;
+  }
 }
 
 async function loadSlots() {
@@ -357,10 +427,49 @@ async function handleSlotSelection(slotId) {
 
 window.handleSlotSelection = handleSlotSelection;
 
+/* ── INTERRUPTIBLE MODAL TRANSITIONS ── */
+function openModal(el) {
+  if (!el) return;
+  const pendingTimer = appState.modalTimers.get(el);
+  if (pendingTimer) {
+    window.clearTimeout(pendingTimer);
+    appState.modalTimers.delete(el);
+  }
+  el.classList.remove('hidden');
+  if (prefersReducedMotion()) {
+    el.classList.add('is-open');
+    return;
+  }
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      el.classList.add('is-open');
+    });
+  });
+}
+
+function closeModal(el) {
+  if (!el) return;
+  const pendingTimer = appState.modalTimers.get(el);
+  if (pendingTimer) {
+    window.clearTimeout(pendingTimer);
+    appState.modalTimers.delete(el);
+  }
+  el.classList.remove('is-open');
+  if (prefersReducedMotion()) {
+    el.classList.add('hidden');
+    return;
+  }
+  const timer = window.setTimeout(() => {
+    el.classList.add('hidden');
+    appState.modalTimers.delete(el);
+  }, 200);
+  appState.modalTimers.set(el, timer);
+}
+
 /* ── CHECKOUT & CONFIRMATION ── */
 function showConfirmationPane(paneId) {
   const backdrop = document.getElementById('confirmation-modal');
-  backdrop?.classList.remove('hidden');
+  openModal(backdrop);
   ['confirmation-polling', 'confirmation-success-async', 'confirmation-success-call', 'confirmation-overbooked'].forEach(id => {
     document.getElementById(id)?.classList.toggle('hidden', id !== paneId);
   });
@@ -531,7 +640,7 @@ function checkOrderRedirect() {
 }
 
 function closeConfirmModal() {
-  document.getElementById('confirmation-modal')?.classList.add('hidden');
+  closeModal(document.getElementById('confirmation-modal'));
   window.history.replaceState({}, document.title, '/');
 }
 
@@ -540,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('continue-consulta')?.addEventListener('click', () => {
     const target = document.getElementById('consulta');
     const nameInput = document.getElementById('customer_name');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    target?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     window.setTimeout(() => nameInput?.focus({ preventScroll: true }), 260);
   });
 
@@ -551,6 +660,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tier) setSelectedTier(tier);
     });
   });
+
+  // Keep sliding indicator aligned across resize and late font metrics
+  window.addEventListener('resize', () => positionMenuIndicator(appState.tier, true));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionMenuIndicator(appState.tier, true));
+  }
 
   // Promo fields
   ['lectura', 'llamada'].forEach(which => {
@@ -595,13 +710,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btn-upsell-call')?.addEventListener('click', () => {
     closeConfirmModal();
-    document.getElementById('llamada')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('llamada')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   });
 
   // Privacy modal
   const privacyModal = document.getElementById('privacy-modal');
-  const openPrivacy = () => privacyModal?.classList.remove('hidden');
-  const closePrivacy = () => privacyModal?.classList.add('hidden');
+  const openPrivacy = () => openModal(privacyModal);
+  const closePrivacy = () => closeModal(privacyModal);
   document.querySelectorAll('.open-privacy-btn').forEach(btn => btn.addEventListener('click', openPrivacy));
   document.getElementById('close-privacy-modal')?.addEventListener('click', closePrivacy);
   privacyModal?.addEventListener('click', e => {
@@ -616,11 +731,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Deep-link ?tier=...
   const tierParam = new URLSearchParams(window.location.search).get('tier');
   if (tierParam === 'llamada' || tierParam === 'call_session') {
-    document.getElementById('llamada')?.scrollIntoView({ behavior: 'smooth' });
+    setSelectedTier('consulta_rapida', { instant: true });
+    document.getElementById('llamada')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   } else if (tierParam && TIER_METADATA[tierParam]) {
-    setSelectedTier(tierParam);
+    setSelectedTier(tierParam, { instant: true });
   } else {
-    setSelectedTier('consulta_rapida');
+    setSelectedTier('consulta_rapida', { instant: true });
   }
 
   loadSlots();
