@@ -224,13 +224,14 @@
           <form id="call-form" class="salon-form">
             <div class="wizard-steps-wrap">
               <ol class="wizard-steps" aria-label="Pasos para agendar tu llamada">
-                <li class="wizard-step active" data-step="1"><span>1. Día</span></li>
-                <li class="wizard-step" data-step="2"><span>2. Horario</span></li>
-                <li class="wizard-step" data-step="3"><span>3. Tus datos</span></li>
+                <li class="wizard-step active" data-step="1"><button type="button" class="wizard-step-btn" data-step="1" aria-current="step">1. Día</button></li>
+                <li class="wizard-step" data-step="2"><button type="button" class="wizard-step-btn" data-step="2">2. Horario</button></li>
+                <li class="wizard-step" data-step="3"><button type="button" class="wizard-step-btn" data-step="3">3. Tus datos</button></li>
               </ol>
               <div class="wizard-step-bar" id="wizard-step-bar" aria-hidden="true"></div>
             </div>
 
+            <div class="wizard-stage" id="wizard-stage">
             <!-- Step 1: Day picker -->
             <div class="wizard-pane active" id="wizard-panel-1">
               <h3 class="wizard-heading">¿Qué día prefieres tu llamada?</h3>
@@ -325,6 +326,7 @@
                 <p>Las lecturas tienen fines de reflexión y orientación espiritual; no sustituyen asesoría médica, psicológica, legal ni financiera.</p>
                 <button type="button" class="text-link-btn open-privacy-btn">Aviso de Privacidad</button>
               </div>
+            </div>
             </div>
           </form>
         </div>

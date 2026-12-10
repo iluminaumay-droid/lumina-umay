@@ -395,7 +395,8 @@ textarea:focus-visible {
 .summary-tier-btn:active,
 .day-btn:active,
 .time-btn:active,
-.wizard-back:active {
+.wizard-back:active,
+.wizard-step-btn:active {
   transform: scale(0.985);
 }
 
@@ -549,7 +550,7 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color var(--dur-fast) var(--ease-velvet), border-color var(--dur-fast) var(--ease-velvet), color var(--dur-fast) var(--ease-velvet), transform 120ms var(--ease-velvet);
 }
 
 .summary-tier-btn:hover {
@@ -807,7 +808,7 @@ textarea:focus-visible {
 }
 
 .wizard-step {
-  padding: 10px 6px;
+  padding: 0;
   text-align: center;
   font-size: 13.5px;
   font-weight: 500;
@@ -815,7 +816,27 @@ textarea:focus-visible {
   transition: color var(--dur-fast) var(--ease-velvet);
 }
 
-.wizard-step.active {
+.wizard-step-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 6px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: color var(--dur-fast) var(--ease-velvet), transform 120ms var(--ease-velvet);
+}
+
+.wizard-step-btn:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.wizard-step.active,
+.wizard-step.active .wizard-step-btn {
   color: var(--gold);
 }
 
@@ -832,6 +853,15 @@ textarea:focus-visible {
   background: var(--gold);
   pointer-events: none;
   transition: transform var(--dur-mid) var(--ease-velvet);
+}
+
+.wizard-stage {
+  position: relative;
+  transition: height var(--dur-mid) var(--ease-velvet);
+}
+
+.wizard-stage.is-animating {
+  overflow: hidden;
 }
 
 .wizard-pane {
@@ -897,6 +927,7 @@ textarea:focus-visible {
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-velvet), color var(--dur-fast) var(--ease-velvet), background-color var(--dur-fast) var(--ease-velvet), transform 120ms var(--ease-velvet);
 }
 
 .wizard-back:hover {
@@ -930,12 +961,21 @@ textarea:focus-visible {
   gap: 2px;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--dur-fast) var(--ease-velvet), background-color var(--dur-fast) var(--ease-velvet), color var(--dur-fast) var(--ease-velvet), transform 120ms var(--ease-velvet);
 }
 
 .day-btn:hover {
   border-color: var(--gold);
   background: rgba(74, 28, 44, 0.88);
+}
+
+.day-btn.selected {
+  background: var(--bg-velvet-active);
+  border-color: var(--gold);
+}
+
+.day-btn.selected .day-btn-name {
+  color: var(--gold-bright);
 }
 
 .day-btn-name {
@@ -967,10 +1007,10 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--dur-fast) var(--ease-velvet), background-color var(--dur-fast) var(--ease-velvet), color var(--dur-fast) var(--ease-velvet), opacity var(--dur-fast) var(--ease-velvet), transform 120ms var(--ease-velvet);
 }
 
-.time-btn:hover {
+.time-btn:hover:not(:disabled) {
   border-color: var(--gold);
   background: rgba(74, 28, 44, 0.88);
 }
@@ -979,6 +1019,35 @@ textarea:focus-visible {
   background: var(--gold);
   border-color: var(--gold);
   color: var(--gold-ink);
+}
+
+.time-btn.is-locking {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--gold-ink);
+  opacity: 0.85;
+  cursor: progress;
+}
+
+.time-btn.is-dimmed {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.time-btn.chip-enter {
+  animation: chipReveal 200ms var(--ease-velvet) both;
+  animation-delay: var(--chip-delay, 0ms);
+}
+
+@keyframes chipReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .time-chip-admin {

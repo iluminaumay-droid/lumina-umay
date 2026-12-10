@@ -44,7 +44,11 @@ const appState = {
   slotsByDay: {},
   selectedDay: null,
   selectedSlotId: null,
+  selectedSlot: null,
   lockToken: null,
+  lockExpiresAt: 0,
+  isLockingSlot: false,
+  wizardHeightTimer: null,
   promo: { lectura: null, llamada: null },
   adminCode: null,
   isSubmitting: false,
@@ -224,9 +228,21 @@ async function validatePromo(which) {
 }
 
 /* ── LIVE CALL WIZARD & SLOTS ── */
+function syncSelectionHighlights() {
+  document.querySelectorAll('#day-strip .day-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.day === appState.selectedDay);
+  });
+  document.querySelectorAll('#slots-grid .time-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.slotId === appState.selectedSlotId);
+  });
+}
+
 function setWizardStep(step) {
   const prevStep = appState.wizardStep;
   const dirClass = step >= prevStep ? 'dir-forward' : 'dir-back';
+  const stage = document.getElementById('wizard-stage');
+  const prevHeight = stage ? stage.offsetHeight : 0;
+
   appState.wizardStep = step;
 
   [1, 2, 3].forEach(n => {
@@ -243,13 +259,47 @@ function setWizardStep(step) {
 
   document.querySelectorAll('.wizard-step').forEach(ind => {
     const n = Number(ind.getAttribute('data-step'));
-    ind.classList.toggle('active', n === step);
+    const isCurrent = n === step;
+    ind.classList.toggle('active', isCurrent);
     ind.classList.toggle('done', n < step);
+    const stepBtn = ind.querySelector('.wizard-step-btn');
+    if (stepBtn) {
+      if (isCurrent) {
+        stepBtn.setAttribute('aria-current', 'step');
+      } else {
+        stepBtn.removeAttribute('aria-current');
+      }
+    }
   });
 
   const bar = document.getElementById('wizard-step-bar');
   if (bar) {
     bar.style.transform = `translateX(${(step - 1) * 100}%)`;
+  }
+
+  syncSelectionHighlights();
+
+  if (stage && prevStep !== step && prevHeight > 0 && !prefersReducedMotion()) {
+    if (appState.wizardHeightTimer) {
+      window.clearTimeout(appState.wizardHeightTimer);
+      appState.wizardHeightTimer = null;
+    }
+    stage.style.height = 'auto';
+    const nextHeight = stage.offsetHeight;
+    if (nextHeight > 0 && Math.abs(nextHeight - prevHeight) > 1) {
+      stage.classList.add('is-animating');
+      stage.style.height = `${prevHeight}px`;
+      void stage.offsetHeight;
+      stage.style.height = `${nextHeight}px`;
+      appState.wizardHeightTimer = window.setTimeout(() => {
+        stage.style.height = '';
+        stage.classList.remove('is-animating');
+        appState.wizardHeightTimer = null;
+      }, 280);
+    } else {
+      stage.style.height = '';
+      stage.classList.remove('is-animating');
+    }
   }
 }
 
@@ -272,6 +322,18 @@ async function loadSlots() {
       const res = await fetch('/api/slots');
       const data = await res.json();
       slots = Array.isArray(data.slots) ? data.slots : [];
+    }
+
+    // Keep the user's own active soft-locked slot selectable in the UI if they revisit Step 2
+    if (
+      !appState.adminCode &&
+      appState.selectedSlot &&
+      appState.lockToken &&
+      Date.now() < appState.lockExpiresAt - 5000 &&
+      !slots.some(s => s.id === appState.selectedSlot.id)
+    ) {
+      slots.push({ ...appState.selectedSlot, status: 'AVAILABLE' });
+      slots.sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
     }
 
     appState.slots = slots;
@@ -298,6 +360,8 @@ async function loadSlots() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'day-btn';
+      btn.dataset.day = dateKey;
+      if (dateKey === appState.selectedDay) btn.classList.add('selected');
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'day-btn-name';
@@ -311,7 +375,8 @@ async function loadSlots() {
       btn.appendChild(countSpan);
       btn.addEventListener('click', () => {
         appState.selectedDay = dateKey;
-        renderTimeGrid(dateKey);
+        syncSelectionHighlights();
+        renderTimeGrid(dateKey, { animate: true });
         setWizardStep(2);
       });
       dayGrid?.appendChild(btn);
@@ -325,7 +390,7 @@ async function loadSlots() {
   }
 }
 
-function renderTimeGrid(dateKey) {
+function renderTimeGrid(dateKey, opts) {
   const label = document.getElementById('chosen-day-label');
   const grid = document.getElementById('slots-grid');
   if (label) label.textContent = formatDayShort(dateKey);
@@ -333,14 +398,20 @@ function renderTimeGrid(dateKey) {
 
   grid.replaceChildren();
   const daySlots = appState.slotsByDay[dateKey] || [];
+  const shouldAnimate = Boolean(opts && opts.animate && !prefersReducedMotion());
 
-  daySlots.forEach(slot => {
+  daySlots.forEach((slot, idx) => {
     const isCancelled = String(slot.status).toUpperCase() === 'CANCELLED';
     const timeBtn = document.createElement('button');
     timeBtn.type = 'button';
     timeBtn.className = 'time-btn';
+    timeBtn.dataset.slotId = slot.id;
     if (slot.id === appState.selectedSlotId) timeBtn.classList.add('selected');
     if (isCancelled) timeBtn.classList.add('time-btn-removed');
+    if (shouldAnimate) {
+      timeBtn.classList.add('chip-enter');
+      timeBtn.style.setProperty('--chip-delay', `${Math.min(idx * 18, 126)}ms`);
+    }
     timeBtn.textContent = `${slot.time_start} hrs`;
     if (!isCancelled) {
       timeBtn.addEventListener('click', () => handleSlotSelection(slot.id));
@@ -386,42 +457,84 @@ async function adminToggleSlot(slotId, currentlyCancelled) {
   }
 }
 
+function applySlotSummary(slot) {
+  const slotInput = document.getElementById('selected-slot-id');
+  if (slotInput) slotInput.value = slot.id;
+
+  const dateEl = document.getElementById('summary-date');
+  const timeEl = document.getElementById('summary-time');
+  if (dateEl) dateEl.textContent = formatDayShort(slot.date);
+  if (timeEl) timeEl.textContent = `${slot.time_start} a ${slot.time_end} hrs`;
+
+  document.getElementById('slot-lock-banner')?.classList.remove('hidden');
+  triggerTextSwap(document.querySelector('.chosen-slot-bar'));
+  syncSelectionHighlights();
+}
+
 async function handleSlotSelection(slotId) {
-  const slot = appState.slots.find(s => s.id === slotId);
+  if (appState.isLockingSlot) return;
+
+  const slot =
+    appState.slots.find(s => s.id === slotId) ||
+    (appState.selectedSlot && appState.selectedSlot.id === slotId ? appState.selectedSlot : null);
   if (!slot) return;
 
-  if (appState.selectedSlotId && appState.lockToken && appState.selectedSlotId !== slot.id) {
-    fetch(`/api/slots/${appState.selectedSlotId}/release`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lock_token: appState.lockToken })
-    }).catch(() => {});
+  // Idempotent fast-path: re-clicking the slot this user already holds
+  if (
+    appState.selectedSlotId === slot.id &&
+    appState.lockToken &&
+    Date.now() < appState.lockExpiresAt - 10000
+  ) {
+    applySlotSummary(slot);
+    setWizardStep(3);
+    return;
   }
+
+  appState.isLockingSlot = true;
+  const allTimeBtns = Array.from(document.querySelectorAll('#slots-grid .time-btn'));
+  allTimeBtns.forEach(btn => {
+    const isTarget = btn.dataset.slotId === slot.id;
+    btn.classList.toggle('selected', isTarget);
+    btn.classList.toggle('is-locking', isTarget);
+    btn.classList.toggle('is-dimmed', !isTarget);
+  });
+
+  const prevSlotId = appState.selectedSlotId;
+  const prevLockToken = appState.lockToken;
 
   try {
     const res = await fetch(`/api/slots/${slot.id}/lock`, { method: 'POST' });
     const data = await res.json();
     if (!res.ok || !data.success) {
+      syncSelectionHighlights();
       showToast(data.error || 'Ese horario se acaba de apartar. Elige otro.');
       await loadSlots();
       return;
     }
 
     appState.selectedSlotId = slot.id;
+    appState.selectedSlot = slot;
     appState.lockToken = data.lock_token;
+    appState.lockExpiresAt = data.expires_at ? Date.parse(data.expires_at) : Date.now() + 14 * 60 * 1000;
 
-    const slotInput = document.getElementById('selected-slot-id');
-    if (slotInput) slotInput.value = slot.id;
+    if (prevSlotId && prevLockToken && prevSlotId !== slot.id) {
+      fetch(`/api/slots/${prevSlotId}/release`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lock_token: prevLockToken })
+      }).catch(() => {});
+    }
 
-    const dateEl = document.getElementById('summary-date');
-    const timeEl = document.getElementById('summary-time');
-    if (dateEl) dateEl.textContent = formatDayShort(slot.date);
-    if (timeEl) timeEl.textContent = `${slot.time_start} a ${slot.time_end} hrs`;
-
-    document.getElementById('slot-lock-banner')?.classList.remove('hidden');
+    applySlotSummary(slot);
     setWizardStep(3);
   } catch {
+    syncSelectionHighlights();
     showToast('No se pudo apartar el horario. Intenta de nuevo.');
+  } finally {
+    appState.isLockingSlot = false;
+    document.querySelectorAll('#slots-grid .time-btn').forEach(btn => {
+      btn.classList.remove('is-locking', 'is-dimmed');
+    });
   }
 }
 
@@ -661,6 +774,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Hero "Llamada 30 min" link smooth scroll + subtle container swap highlight
+  document.querySelector('.salon-tier-link')?.addEventListener('click', e => {
+    const target = document.getElementById('llamada');
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    triggerTextSwap(document.getElementById('slots-container'));
+  });
+
   // Keep sliding indicator aligned across resize and late font metrics
   window.addEventListener('resize', () => positionMenuIndicator(appState.tier, true));
   if (document.fonts && document.fonts.ready) {
@@ -683,9 +805,50 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('booking-form')?.addEventListener('submit', handleLecturaSubmit);
   document.getElementById('call-form')?.addEventListener('submit', handleLlamadaSubmit);
 
-  // Wizard back buttons
+  // Wizard back buttons + interactive stepper tabs
   document.getElementById('back-day')?.addEventListener('click', () => setWizardStep(1));
-  document.getElementById('back-time')?.addEventListener('click', () => setWizardStep(2));
+  document.getElementById('back-time')?.addEventListener('click', () => {
+    if (appState.selectedDay && appState.slotsByDay[appState.selectedDay]) {
+      renderTimeGrid(appState.selectedDay, { animate: true });
+    }
+    setWizardStep(2);
+  });
+
+  document.querySelectorAll('.wizard-step-btn[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetStep = Number(btn.getAttribute('data-step'));
+      if (targetStep === 1) {
+        setWizardStep(1);
+        return;
+      }
+      if (targetStep === 2) {
+        const dates = Object.keys(appState.slotsByDay).sort();
+        if (!appState.selectedDay || !appState.slotsByDay[appState.selectedDay]) {
+          if (dates.length === 0) {
+            showToast('Primero elige un día disponible.');
+            return;
+          }
+          appState.selectedDay = dates[0];
+        }
+        renderTimeGrid(appState.selectedDay, { animate: true });
+        setWizardStep(2);
+        return;
+      }
+      if (targetStep === 3) {
+        if (appState.selectedSlotId) {
+          setWizardStep(3);
+          return;
+        }
+        showToast('Elige primero un día y un horario disponible.');
+        const dates = Object.keys(appState.slotsByDay).sort();
+        if (appState.wizardStep === 1 && dates.length > 0) {
+          appState.selectedDay = dates[0];
+          renderTimeGrid(appState.selectedDay, { animate: true });
+          setWizardStep(2);
+        }
+      }
+    });
+  });
 
   // FAQ accordion
   document.querySelectorAll('.faq-btn').forEach(btn => {
