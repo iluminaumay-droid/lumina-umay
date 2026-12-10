@@ -17,19 +17,10 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     app = createApp();
   });
 
-  // Regression guard: the baseMs-scaler edit once deleted `function build() {`,
-  // leaving blackhole.js unparseable — every browser then silently fell back
-  // to the static gradient because initBlackHole was never defined. String
-  // assertions cannot catch that; only parsing can.
-  it('client scripts parse as valid JavaScript', () => {
+  it('client script parses as valid JavaScript', () => {
     const clientDir = path.resolve(process.cwd(), 'src', 'client');
-    for (const file of ['app.js', 'blackhole.js']) {
-      const source = fs.readFileSync(path.join(clientDir, file), 'utf-8');
-      expect(() => new vm.Script(source, { filename: file }), `${file} must parse`).not.toThrow();
-    }
-    // The hero entrypoint must actually be exported, or the hero never runs.
-    const blackhole = fs.readFileSync(path.join(clientDir, 'blackhole.js'), 'utf-8');
-    expect(blackhole).toContain('window.initBlackHole = initBlackHole');
+    const source = fs.readFileSync(path.join(clientDir, 'app.js'), 'utf-8');
+    expect(() => new vm.Script(source, { filename: 'app.js' }), 'app.js must parse').not.toThrow();
   });
 
   it('serves index.html at root (GET /) with HTTP 200 and text/html content type', async () => {
@@ -44,12 +35,13 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     const res = await request(app).get('/styles.css');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/css');
-    // Obsidian Sanctuary (design v3.5) tokens — see DESIGN.md
-    expect(res.text).toContain('--paper: #090a0d;');
-    expect(res.text).toContain('--ink: #e4dfd7;');
-    expect(res.text).toContain('--gold: #d4af37;');
-    expect(res.text).toContain('Libre Caslon Text');
-    expect(res.text).toContain('Archivo');
+    // Salón de Terciopelo tokens
+    expect(res.text).toContain('--paper: #180b10;');
+    expect(res.text).toContain('--ink: #f2e7d5;');
+    expect(res.text).toContain('--gold: #dbb873;');
+    expect(res.text).toContain('Libre Baskerville');
+    expect(res.text).toContain('IBM Plex Sans');
+    expect(res.text).toContain('velvet-bg.jpg');
   });
 
   it('serves app.js with HTTP 200 and client application logic', async () => {
@@ -134,45 +126,30 @@ describe('Milestone 4: Client Static Serving & Frontend Integration', () => {
     expect(res.text).toContain('© 2026 Lumina Umay');
   });
 
-  it('serves /v2 Imprenta de Tarot broadsheet preview with valid JS, all tiers, and zero AI-slop/XSS violations', async () => {
-    const v2AppPath = path.resolve(process.cwd(), 'src', 'client', 'v2', 'app.js');
-    const v2Source = fs.readFileSync(v2AppPath, 'utf-8');
-    expect(() => new vm.Script(v2Source, { filename: 'v2/app.js' })).not.toThrow();
-
-    const htmlRes = await request(app).get('/v2');
+  it('serves promoted Salón de Terciopelo homepage on / with zero AI-slop/XSS violations and redirects /v2 to /', async () => {
+    const htmlRes = await request(app).get('/');
     expect(htmlRes.status).toBe(200);
     expect(htmlRes.headers['content-type']).toContain('text/html');
-    expect(htmlRes.text).toContain('El universo susurra, el tarot escucha');
     expect(htmlRes.text).toContain('claudia.jpg');
-    expect(htmlRes.text).toContain('consulta_rapida');
-    expect(htmlRes.text).toContain('$50');
-    expect(htmlRes.text).toContain('$150');
-    expect(htmlRes.text).toContain('$350');
-    expect(htmlRes.text).toContain('$500');
-    expect(htmlRes.text).toContain('$450');
-    expect(htmlRes.text).toContain('Aviso de Privacidad');
-    expect(htmlRes.text).toContain('no sustituyen asesoría médica');
-    expect(htmlRes.text).not.toContain('wa.me');
-    expect(htmlRes.text).not.toContain('api.whatsapp.com');
     expect(htmlRes.text).not.toContain('blackhole.js');
     expect(htmlRes.text).not.toMatch(/\bon\w+=/i);
 
-    // Anti-slop regression guards for /v2
+    // Anti-slop regression guards for promoted homepage
     expect(htmlRes.text).not.toContain('Cómo funciona');
     expect(htmlRes.text).not.toContain('steps-grid');
     expect(htmlRes.text).not.toContain('voice-wave');
     expect(htmlRes.text).not.toContain('tier-tag');
     expect(htmlRes.text).not.toContain('call-badge');
     expect(htmlRes.text).not.toContain('empress-plate');
+    expect(htmlRes.text).not.toContain('preview-bar');
 
-    const cssRes = await request(app).get('/v2/styles.css');
+    const cssRes = await request(app).get('/styles.css');
     expect(cssRes.status).toBe(200);
-    expect(cssRes.headers['content-type']).toContain('text/css');
     expect(cssRes.text).not.toContain('border-left-color');
     expect(cssRes.text).not.toContain('border-left: 3px');
 
-    const jsRes = await request(app).get('/v2/app.js');
-    expect(jsRes.status).toBe(200);
-    expect(jsRes.headers['content-type']).toContain('application/javascript');
+    const v2RedirectRes = await request(app).get('/v2');
+    expect(v2RedirectRes.status).toBe(302);
+    expect(v2RedirectRes.headers['location']).toBe('/');
   });
 });

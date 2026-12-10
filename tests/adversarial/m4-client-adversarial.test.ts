@@ -470,12 +470,12 @@ describe('Milestone 4: Adversarial Client Logic & Form Validation Suite', () => 
     it('M4-ADV-5.1: Verifies CSS design tokens in styles.css', () => {
       const styles = fs.readFileSync(stylesCssPath, 'utf8');
 
-      // Ivory Sanctuary (design v3) tokens — see DESIGN.md
+      // Salón de Terciopelo tokens
       expect(styles).toContain('--paper:');
       expect(styles).toContain('--ink:');
       expect(styles).toContain('--gold:');
-      expect(styles).toContain('Libre Caslon Text');
-      expect(styles).toContain('Archivo');
+      expect(styles).toContain('Libre Baskerville');
+      expect(styles).toContain('IBM Plex Sans');
       expect(styles).toMatch(/(\.app|\.app-container)/);
     });
 

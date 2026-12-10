@@ -71,9 +71,9 @@ describe('Milestone 4 Adversarial Challenger Suite: Slot Soft-Lock Lifecycle, St
       expect(res.status).toBe(200);
       expect(res.headers['content-type']).toMatch(/html/);
       expect(res.text).toContain('Lumina Umay');
-      // Ivory Sanctuary type pairing (design v3)
-      expect(res.text).toMatch(/Libre\s+Caslon/i);
-      expect(res.text).toMatch(/Archivo/i);
+      // Salón de Terciopelo type pairing
+      expect(res.text).toMatch(/Libre\s+Baskerville/i);
+      expect(res.text).toMatch(/IBM\s+Plex\s+Sans/i);
       expect(res.text).toContain('booking-form');
       expect(res.text).toContain('faq-accordion');
     });

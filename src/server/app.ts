@@ -89,9 +89,9 @@ export function createApp(): Express {
     res.sendFile(path.join(clientPath, 'styles.css'));
   });
 
-  // Redesign preview route (/v2) — served alongside / for side-by-side comparison
+  // Redirect old /v2 redesign preview URL to the promoted production homepage
   app.get(['/v2', '/v2/'], (_req: Request, res: Response) => {
-    res.sendFile(path.join(clientPath, 'v2', 'index.html'));
+    res.redirect(302, '/');
   });
 
   app.use(express.static(clientPath));
